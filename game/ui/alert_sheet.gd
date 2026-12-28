@@ -24,7 +24,7 @@ static func fill(sheet: Sheet, state: GameState, answer: Callable, open: Callabl
 	if facts:
 		sheet.facts(facts)
 	if alert.has("goto"):
-		var place := "research"
+		var place: String = str(alert.goto)
 		if alert.goto is int:
 			place = state.districts[alert.goto].title()
 		sheet.add(Look.button("Open " + place, open))

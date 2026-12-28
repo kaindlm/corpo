@@ -2,8 +2,12 @@ class_name SimPlayer
 extends RefCounted
 ## Plays whole games by simple habits, for balance checks.
 
-## "adjusts" plays like the rival. The others do the same but fix the tier they charge.
-const HABITS: Array[String] = ["adjusts", "gentle", "steady", "hardest"]
+## "adjusts" plays like the rival. The next three do the same but fix the tier they charge, and the
+## last two never start a war or start one whenever they can.
+const HABITS: Array[String] = ["adjusts", "gentle", "steady", "hardest", "peaceful", "warlike"]
+
+const FIXED_TIERS := {"gentle": 0, "steady": 1, "hardest": 3}
+const WAR_CHANCES := {"peaceful": 0.0, "warlike": 1.0}
 
 
 static func play_game(corp: String, habit: String, game_seed: int) -> Dictionary:
@@ -15,13 +19,10 @@ static func play_game(corp: String, habit: String, game_seed: int) -> Dictionary
 			_answer(state)
 		if state.is_over():
 			break
-		Rival.play(state, state.player(), 1.0)
-		var tier := HABITS.find(habit) - 1
-		if habit == "steady":
-			tier = 1
-		elif habit == "hardest":
-			tier = 3
-		if habit != "adjusts":
+		var war_chance: float = WAR_CHANCES.get(habit, Rival.WAR_CHANCE)
+		Rival.play(state, state.player(), 1.0, war_chance)
+		var tier: int = FIXED_TIERS.get(habit, -1)
+		if tier >= 0:
 			for district in state.owned_by(state.player()):
 				Actions.set_tier(state.player(), district, tier)
 		TurnRunner.end_turn(state)

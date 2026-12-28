@@ -346,6 +346,7 @@ static func _theirs(sheet: Sheet, state: GameState, district: District, act: Cal
 			not Actions.can_force_sale(state, player, district)
 		)
 	)
+	sheet.add(MercSheet.war_row(state, "district", district, act))
 
 
 ## Why no scheme is possible at all right now, or an empty string.

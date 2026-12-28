@@ -2,7 +2,7 @@ class_name Main
 extends Node
 ## Connects the rules, the city and the interface, and saves after every move.
 
-enum Showing { NOTHING, ALERT, DISTRICT, RESEARCH, RIVAL, MENU }
+enum Showing { NOTHING, ALERT, DISTRICT, RESEARCH, RIVAL, MERCS, MENU }
 
 ## Moves districts down a little on the screen, because their towers reach up.
 const LABEL_ROOM := 40.0
@@ -127,6 +127,10 @@ func open_rival() -> void:
 	_open(Showing.RIVAL)
 
 
+func open_mercs() -> void:
+	_open(Showing.MERCS)
+
+
 func open_menu() -> void:
 	_open(Showing.MENU)
 
@@ -174,6 +178,8 @@ func _open_alert_subject() -> void:
 	refresh()
 	if about is int:
 		open_district(about)
+	elif about == "mercs":
+		open_mercs()
 	else:
 		open_research()
 
@@ -189,6 +195,8 @@ func _open(what: Showing, keep_scroll := false) -> void:
 		tab = Hud.Tab.RESEARCH
 	elif what == Showing.RIVAL:
 		tab = Hud.Tab.RIVAL
+	elif what == Showing.MERCS:
+		tab = Hud.Tab.MERCS
 	_hud.show_turn(state, what == Showing.ALERT, tab)
 	_fit.call_deferred()
 
@@ -204,6 +212,8 @@ func _fill_sheet(keep_scroll := false) -> void:
 			CorpSheets.research(_sheet, state, act)
 		Showing.RIVAL:
 			CorpSheets.rival(_sheet, state, act)
+		Showing.MERCS:
+			MercSheet.fill(_sheet, state, act)
 		Showing.MENU:
 			CorpSheets.menu(_sheet, _toggle_music, show_start)
 
@@ -298,6 +308,7 @@ func _dress() -> void:
 	_hud.menu_pressed.connect(open_menu)
 	_hud.research_pressed.connect(open_research)
 	_hud.rival_pressed.connect(open_rival)
+	_hud.mercs_pressed.connect(open_mercs)
 	_hud.turn_pressed.connect(press_turn)
 	_ui.add_child(_hud)
 	_ui.move_child(_hud, 0)

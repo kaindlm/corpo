@@ -5,7 +5,8 @@ extends RefCounted
 ## "tech", a finished project,
 ## "facts", a list of [icon, figure, name, explanation], shown as icons,
 ## "earned", what each district and the rival made, which the interface shows as a table,
-## "goto", the index of a district or "research", for a button that opens it, and
+## "goto", the index of a district or "research" or
+## "mercs", for a button that opens it, and
 ## "options", which makes it a decision. See Events.
 
 
@@ -133,6 +134,83 @@ static func income_level(district: District, change: int) -> Dictionary:
 		"text": text,
 		"facts": [["coin", "%d%%" % pay, "Income", "What people here pay of the normal price."]],
 		"goto": district.index,
+	}
+
+
+static func war_declared(state: GameState) -> Dictionary:
+	var wants := "up to $%dM" % Rules.REPARATIONS
+	if state.war.aim == "district":
+		wants = state.districts[state.war.target].title()
+	return {
+		"title": "%s has declared war" % state.rival().title(),
+		"text": "It wants %s." % wants,
+		"facts":
+		[
+			["clock", str(Rules.WAR_TURNS), "Length", "The most quarters a war can last."],
+			[
+				"anger",
+				"+%d" % Rules.WAR_ANGER,
+				"Anger",
+				"Added every quarter in every district either corp owns, until the war ends."
+			],
+		],
+		"goto": "mercs",
+	}
+
+
+## News is what War.fight returned.
+static func war_news(state: GameState, news: Dictionary) -> Dictionary:
+	if news.has("winner"):
+		return _war_over(state, news)
+	var plans: Array[String] = []
+	for corp in state.corps:
+		var plan: String = Rules.PLAN_NAMES[news.plans[corp.index]]
+		plans.append(plan.to_lower() if corp.team_level else "nobody")
+	return {
+		"title": "War, quarter %d of %d" % [state.war.turns, Rules.WAR_TURNS],
+		"text": "You sent %s. They sent %s." % plans,
+		"facts":
+		[
+			[
+				"swords",
+				"%+d" % War.player_score(state),
+				"War score",
+				"You win at +%d and lose at −%d." % [Rules.WAR_GOAL, Rules.WAR_GOAL]
+			],
+		],
+		"goto": "mercs",
+	}
+
+
+static func _war_over(state: GameState, news: Dictionary) -> Dictionary:
+	if news.winner == District.NOBODY:
+		return {"title": "The war ended in a draw", "text": "Both sides have announced a victory."}
+	var won: bool = news.winner == GameState.PLAYER
+	var alert := {"title": "You won the war" if won else "You lost the war", "text": ""}
+	if news.district >= 0:
+		var place := state.districts[news.district].title()
+		alert.text = "%s is yours now." % place if won else "%s belongs to them now." % place
+		alert.goto = news.district
+	else:
+		var figure := ("+$%dM" if won else "−$%dM") % news.paid
+		alert.facts = [["coin", figure, "Reparations", "Paid by the corp that lost."]]
+	return alert
+
+
+static func unpaid_team(corp: Corp) -> Dictionary:
+	return {
+		"title": "Mercs walked out",
+		"text": "You couldn't pay them, so some found an employer with cash.",
+		"facts":
+		[
+			[
+				"swords",
+				str(corp.team_level),
+				"Team level",
+				"The team loses a level each quarter you can't pay it."
+			]
+		],
+		"goto": "mercs",
 	}
 
 

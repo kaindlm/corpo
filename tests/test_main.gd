@@ -1,77 +1,5 @@
-extends GutTest
+extends AppTest
 ## Plays the real game scene through its buttons.
-
-const SAVE := "user://test_main.save"
-
-var _main: Main
-
-
-func before_each() -> void:
-	SaveFile.delete_game(SAVE)
-	_main = _open_app()
-
-
-func after_all() -> void:
-	SaveFile.delete_game(SAVE)
-
-
-func _open_app() -> Main:
-	var main: Main = load("res://game/main.tscn").instantiate()
-	main.save_path = SAVE
-	add_child_autofree(main)
-	return main
-
-
-func _buttons() -> Array:
-	return _main.find_children("*", "Button", true, false).filter(
-		func(b: Button) -> bool: return b.is_visible_in_tree() and not b.is_queued_for_deletion()
-	)
-
-
-## A button by its words, or the row that has them as its name.
-func _find(words: String) -> Button:
-	for button: Button in _buttons():
-		if button.get_parent() is ActionRow and words in button.get_parent().title:
-			return button
-		var labels := button.find_children("*", "Label", true, false)
-		if labels and words.to_upper() in labels[0].text:
-			return button
-	return null
-
-
-func _facts() -> Array:
-	return _buttons().filter(func(b: Button) -> bool: return b is Fact)
-
-
-func _fact(title: String) -> Fact:
-	for fact: Fact in _facts():
-		if fact.title == title:
-			return fact
-	return null
-
-
-func _press(words: String) -> void:
-	var button := _find(words)
-	assert_not_null(button, words)
-	if button:
-		assert_false(button.disabled, words)
-		button.pressed.emit()
-
-
-func _touch(at: Vector2) -> void:
-	for pressed: bool in [true, false]:
-		var touch := InputEventScreenTouch.new()
-		touch.position = at
-		touch.pressed = pressed
-		get_viewport().push_input(touch, true)
-
-
-func _start() -> void:
-	_press("Lagoon Network")
-	_press("Start")
-	_press("Next")
-	_press("Done")
-	assert_true(_main.state.alerts.is_empty())
 
 
 func test_pick_a_corp_and_buy_a_lot() -> void:
@@ -217,7 +145,9 @@ func test_a_fact_explains_itself_without_doing_anything() -> void:
 
 func test_every_fact_has_something_to_say() -> void:
 	_start()
-	var openers: Array[Callable] = [_main.open_research, _main.open_rival, _main.open_menu]
+	var openers: Array[Callable] = [
+		_main.open_research, _main.open_rival, _main.open_mercs, _main.open_menu
+	]
 	for i in Rules.DISTRICTS:
 		openers.append(_main.open_district.bind(i))
 	for opener in openers:
@@ -265,7 +195,9 @@ func test_the_interface_takes_the_color_of_the_corp() -> void:
 
 func test_buttons_are_big_enough_and_text_is_readable() -> void:
 	_start()
-	var openers: Array[Callable] = [_main.open_research, _main.open_rival, _main.open_menu]
+	var openers: Array[Callable] = [
+		_main.open_research, _main.open_rival, _main.open_mercs, _main.open_menu
+	]
 	for i in [0, 4, 6, 8]:
 		openers.append(_main.open_district.bind(i))
 	for opener in openers:

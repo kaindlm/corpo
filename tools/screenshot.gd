@@ -25,6 +25,8 @@ var _screens := {
 	"note": _open_note,
 	"warning": _open_warning,
 	"bridge": _open_bridge,
+	"mercs": _open_mercs,
+	"war": _open_war,
 	"rival": func(main: Main) -> void: main.open_rival(),
 	"end": _end_game,
 }
@@ -116,6 +118,19 @@ func _open_warning(main: Main) -> void:
 func _open_bridge(main: Main) -> void:
 	main.play(GameState.start("bridge", 1))
 	main.open_district(8)
+
+
+func _open_mercs(main: Main) -> void:
+	main.state.player().team_level = 2
+	main.state.rival().team_level = 1
+	main.open_mercs()
+
+
+func _open_war(main: Main) -> void:
+	main.state.war = {
+		"attacker": GameState.RIVAL, "aim": "district", "target": 5, "score": -24.0, "turns": 2
+	}
+	_open_mercs(main)
 
 
 func _open_decision(main: Main) -> void:

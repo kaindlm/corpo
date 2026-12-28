@@ -10,7 +10,9 @@ static func can_end(state: GameState) -> bool:
 static func end_turn(state: GameState) -> bool:
 	if not can_end(state):
 		return false
+	var was_at_war := state.is_at_war()
 	var rival_moves := Rival.play(state, state.rival())
+	var war_news := War.fight(state) if was_at_war else {}
 	if _check_control(state):
 		return true
 	var earned := 0
@@ -22,6 +24,7 @@ static func end_turn(state: GameState) -> bool:
 		corp.cash += amount
 		if corp.index == GameState.PLAYER:
 			earned = amount
+	var unpaid := _pay_teams(state)
 	_shift_moods(state)
 	losses = _revolts(state)
 	var moves := Neighborhoods.end_turn(state)
@@ -29,6 +32,12 @@ static func end_turn(state: GameState) -> bool:
 	state.alerts.append(report)
 	if not rival_moves.is_empty():
 		state.alerts.append(Alerts.rival_moves(state, rival_moves))
+	if state.is_at_war() and not was_at_war:
+		state.alerts.append(Alerts.war_declared(state))
+	elif war_news:
+		state.alerts.append(Alerts.war_news(state, war_news))
+	if unpaid:
+		state.alerts.append(Alerts.unpaid_team(state.player()))
 	state.alerts.append_array(losses)
 	for index: int in moves.changed:
 		if state.districts[index].owner == GameState.PLAYER:
@@ -91,6 +100,18 @@ static func _revolts(state: GameState) -> Array[Dictionary]:
 		district.tier = 0
 		district.anger = Rules.ANGER_AFTER_REVOLT
 	return alerts
+
+
+## A team that can't be paid loses a level. Returns whether that happened to the player.
+static func _pay_teams(state: GameState) -> bool:
+	var unpaid := false
+	for corp in state.corps:
+		if corp.cash >= War.upkeep(corp):
+			corp.cash -= War.upkeep(corp)
+			continue
+		corp.team_level -= 1
+		unpaid = unpaid or corp.index == GameState.PLAYER
+	return unpaid
 
 
 static func _produce(state: GameState) -> void:

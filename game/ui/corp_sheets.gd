@@ -103,6 +103,8 @@ static func rival(sheet: Sheet, state: GameState, act: Callable) -> void:
 	var truce := "They get the money, and nobody schemes. It counts as your scheme this quarter."
 	if blocked:
 		truce = blocked
+	elif state.is_at_war():
+		truce = "It's too late for that during a war."
 	elif player.cash < Rules.TRUCE_COST:
 		truce = "You can't afford it yet."
 	sheet.add(
@@ -111,7 +113,7 @@ static func rival(sheet: Sheet, state: GameState, act: Callable) -> void:
 			act.bind(Actions.make_truce.bind(state, player), false),
 			[Fact.new("clock", str(Rules.TRUCE_TURNS), "Length", "Quarters the truce lasts.")],
 			Look.money(Rules.TRUCE_COST),
-			not Actions.can_scheme(state, player, Rules.TRUCE_COST)
+			not Actions.can_make_truce(state, player)
 		)
 	)
 

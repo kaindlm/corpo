@@ -42,7 +42,7 @@ const TRUCE_TURNS := 4
 const FORCED_SALE_PRICE := 1.8
 
 ## Quarter: income per quarter the board expects by then.
-const BOARD_TARGETS := {4: 35, 8: 60, 12: 90, 16: 120, 20: 150}
+const BOARD_TARGETS := {4: 35, 8: 55, 12: 80, 16: 110, 20: 140}
 const BOARD_BONUS := 30
 const BOARD_PATIENCE := 3
 
@@ -50,6 +50,32 @@ const SICKNESS_BONUS := 0.3
 const WORKERS_BONUS := 0.08
 const SMOG_ANGER := 2
 const MEDIA_CALM := 1
+
+const TEAM_COST := 25
+const TEAM_UPKEEP := 4
+const TRAIN_COST := 25
+const TRAIN_MATERIALS := 5
+const MAX_TEAM_LEVEL := 4
+## Each plan beats the next one, and the last beats the first.
+const PLANS: Array[String] = ["press", "raid", "guard"]
+const PLAN_NAMES := {"press": "Press", "raid": "Raid", "guard": "Guard"}
+const GUARD_SECURITY := 15
+const PRESS_ANGER := 1
+const RAID_CASH := 8
+
+const WAR_COST := 20
+const FIRST_WAR_TURN := 5
+const WAR_TURNS := 6
+const PEACE_TURNS := 5
+const WAR_ANGER := 2
+## A war ends at once when the score reaches WAR_GOAL. After WAR_TURNS, anything within WAR_DRAW of
+## zero is a draw.
+const WAR_GOAL := 60
+const WAR_DRAW := 12
+const WAR_SWING := 9
+const WAR_LUCK := 8
+const REPARATIONS := 60
+const OCCUPIED_ANGER := 45
 
 const START_MATERIALS := 6
 const BASE_SCIENCE := 1

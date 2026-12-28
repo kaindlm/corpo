@@ -4,7 +4,10 @@ extends AppTest
 
 func test_panels_stay_on_screen_and_clear_of_the_main_button() -> void:
 	_start()
-	var openers: Array[Callable] = [_main.open_research, _main.open_rival, _main.open_menu]
+	var openers: Array[Callable] = [
+		_main.open_research, _main.open_rival, _main.open_mercs, _main.open_menu
+	]
+	_main.state.player().team_level = 2
 	for i in Rules.DISTRICTS:
 		openers.append(_main.open_district.bind(i))
 	for notch: float in [0.0, 60.0]:

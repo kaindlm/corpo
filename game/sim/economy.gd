@@ -49,6 +49,10 @@ static func anger_change(state: GameState, district: District, tier := district.
 			change -= Rules.MEDIA_CALM
 	if corp.has_tech("sedatives"):
 		change -= Rules.SEDATIVES_CALM
+	if state.is_at_war():
+		change += Rules.WAR_ANGER
+		if corp.team_level > 0 and corp.plan == "press":
+			change += Rules.PRESS_ANGER
 	return change
 
 
@@ -128,6 +132,10 @@ static func security(state: GameState, district: District) -> int:
 	for other in state.neighbors(district):
 		if other.industry == "security" and other.owner == district.owner:
 			rating += Rules.NEXT_DOOR_SECURITY
+	if district.owner != District.NOBODY:
+		var corp := state.corps[district.owner]
+		if corp.team_level > 0 and corp.plan == "guard":
+			rating += Rules.GUARD_SECURITY
 	return mini(rating, Rules.MOST_SECURITY)
 
 

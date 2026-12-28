@@ -51,6 +51,7 @@ assets/fonts/ibm_plex_sans_condensed_semibold.ttf,IBM Corp.,OFL-1.1,https://gith
 assets/fonts/ibm_plex_sans_condensed_ofl.txt,IBM Corp.,OFL-1.1,https://github.com/google/fonts/tree/main/ofl/ibmplexsanscondensed
 assets/icons/anger.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/bill.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/box.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/cash.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/check.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/clinic.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
@@ -73,14 +74,18 @@ assets/icons/lot.svg,Corpo project (made with Claude),Project-owned,art/icons/ic
 assets/icons/media.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/menu.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/music.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/people.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/pill.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/pin.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/power.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/press.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/protest.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/raid.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/restart.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/robot.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/security.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/strike.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/swords.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/tag.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/talk.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/target.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
@@ -88,6 +93,4 @@ assets/icons/trend.svg,Corpo project (made with Claude),Project-owned,art/icons/
 assets/icons/up.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/value.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/wall.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
-assets/icons/box.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
-assets/icons/people.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/wallet.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py

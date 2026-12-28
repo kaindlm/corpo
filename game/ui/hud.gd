@@ -6,9 +6,10 @@ extends Control
 signal menu_pressed
 signal research_pressed
 signal rival_pressed
+signal mercs_pressed
 signal turn_pressed
 
-enum Tab { NONE, RESEARCH, RIVAL }
+enum Tab { NONE, RESEARCH, RIVAL, MERCS }
 
 const TARGET_CELLS := 15
 const SPACE := 10.0
@@ -70,6 +71,7 @@ func show_turn(state: GameState, reading_alert: bool, tab := Tab.NONE) -> void:
 	var tabs: Array[Array] = [
 		[research_pressed, "flask", "Research", Tab.RESEARCH],
 		[rival_pressed, "eye", "Rival", Tab.RIVAL],
+		[mercs_pressed, "swords", "Mercs", Tab.MERCS],
 	]
 	for made: Array in tabs:
 		var opened: Signal = made[0]
