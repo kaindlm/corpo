@@ -8,7 +8,7 @@ signal panned(from: Vector2, to: Vector2)
 ## their distance changed by this factor.
 signal pinched(from: Vector2, to: Vector2, factor: float)
 
-## A finger that moves less than this is still tapping. The screen is 720 units wide.
+## A finger that moves less than this is still tapping. The short side of the screen is 720 units.
 const TAP_SLOP := 16.0
 const MIN_PINCH_DISTANCE := 20.0
 

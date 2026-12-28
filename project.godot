@@ -11,11 +11,17 @@ config/icon="res://assets/icon.svg"
 
 [display]
 
-window/size/viewport_width=720
-window/size/viewport_height=1280
+window/size/viewport_width=1280
+window/size/viewport_width.touch_test=720
+window/size/viewport_width.draw_test=720
+window/size/viewport_height=720
+window/size/viewport_height.touch_test=1280
+window/size/viewport_height.draw_test=1280
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-window/handheld/orientation=1
+window/handheld/orientation=4
+window/handheld/orientation.touch_test=1
+window/handheld/orientation.draw_test=1
 
 [input_devices]
 

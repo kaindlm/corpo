@@ -11,3 +11,4 @@
 | 2026-12-27 | Music follows the calm sample | Matt's choice from three samples |
 | 2026-12-27 | The first playable city is locked to portrait (Claude's choice) | The panels are made for one hand; landscape can come back later |
 | 2026-12-27 | Godot's Compatibility renderer on phones instead of Mobile (Claude's choice) | Matt's building sample and the screenshot check use it, and the Mobile renderer shows the same scene with different brightness |
+| 2026-12-28 | The game runs in landscape instead of portrait | Matt's request. The layout is in `docs/specs/interface.md` |

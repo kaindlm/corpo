@@ -1,6 +1,14 @@
 # Interface
 
-Goal: the playable city gets the framed cyber-corp look from the "Corpo game screens" designs, and icons replace the explanatory text. It also shows the resources, whose rules are in `resources-and-population.md`. The interface changes no rules or numbers.
+Goal: the playable city gets the framed cyber-corp look from the "Corpo game screens" designs, and icons replace the explanatory text. It also shows the resources, whose rules are in `resources-and-population.md`. The interface changes no rules or numbers. Matt asked for landscape on 2026-12-28, so the game no longer runs in portrait.
+
+## Layout
+
+- The game is held sideways, either way around. One row at the top holds the figures that matter every turn.
+- Buttons for the panels run down the left edge. The panel opens beside them, so the map stays visible and can be tapped on the right.
+- The main button (next alert, end the quarter) always sits at the bottom right.
+- A panel with a lot in it is wide and has two columns. On phones too short for that, it keeps one column and shows a scroll bar.
+- Both sides keep clear of the camera hole.
 
 ## What changes
 
@@ -22,13 +30,13 @@ Goal: the playable city gets the framed cyber-corp look from the "Corpo game scr
 
 "Stir up trouble" stays in the rival's district, where you pick the target, instead of on the Rival screen as drawn.
 
-Wars, merc teams and elections have their own spec. The bottom bar can take two more buttons by dropping its words and keeping the icons, and their events use the same alert panel.
+Wars, merc teams and elections have their own spec. The buttons on the left have room for theirs, and their events use the same alert panel.
 
 Fonts: Chakra Petch for names and figures, IBM Plex Sans Condensed for sentences. Both are free under the Open Font License and replace Barlow. The icons are drawn for this project.
 
 Influence stays hidden until elections are in the game.
 
-Limits: no screens for wars, mercs or elections, no landscape, no glitch or scan line effects, no sound changes, and no change to the city itself.
+Limits: no screens for wars, mercs or elections, no portrait, no glitch or scan line effects, no sound changes, and no change to the city itself.
 
 Done when:
 
@@ -36,6 +44,7 @@ Done when:
 - Every icon on a panel or in the top bar opens a note, and no tap on an icon also spends money or picks a choice.
 - The next quarter's anger shown for a service matches what the turn then does if nothing else changes.
 - Text is at least 12 points high on the phone and touch areas are at least 44 points, checked at Matt's phone size.
+- At Matt's phone size, no panel needs scrolling except quarter results with many districts.
 - Names and figures read clearly over both the run-down and the high-income city.
 - A whole game can be played as either corp, with the right colors throughout.
 

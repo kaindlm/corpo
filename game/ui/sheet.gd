@@ -1,28 +1,39 @@
 class_name Sheet
 extends VBoxContainer
-## The panel that rises from the bottom of the screen: a title bar with a framed body below it.
-## Each kind of sheet fills it in.
+## The panel beside the column of buttons: a title bar with a framed body below it. Each kind of
+## sheet fills it in. The city stays visible to the right.
 
 signal closed
 
-## The city stays visible above the sheet.
-const TALLEST := 0.68
-const WIDEST := 760.0
-const PADDING := 22
+const NARROW := 660.0
+const WIDE := 1040.0
+const PADDING := 18
+const ROW_GAP := 8
+const COLUMN_GAP := 26
+
+## The most room it can take. Whatever doesn't fit scrolls.
+var tallest := 500.0
+var is_wide := false
+## Small screens keep one column, which scrolls.
+var has_room_for_two := true
 
 var _bar := PanelContainer.new()
 var _bar_row := Look.row(0)
 var _body := PanelContainer.new()
 var _scroll := ScrollContainer.new()
-var _content := Look.column()
+var _content := Look.column(ROW_GAP)
+## Where add puts things: the whole body, or one of two columns.
+var _target: BoxContainer = _content
 
 
 func _init() -> void:
+	# Taps between the title and the body must not reach the map.
+	mouse_filter = Control.MOUSE_FILTER_STOP
 	add_theme_constant_override("separation", 8)
 	_bar.add_child(_bar_row)
 	add_child(_bar)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(_content)
 	_body.add_child(_scroll)
@@ -35,13 +46,41 @@ func clear(keep_scroll := false) -> void:
 		for child in box.get_children():
 			box.remove_child(child)
 			child.queue_free()
+	_target = _content
+	is_wide = false
 	if not keep_scroll:
 		_scroll.scroll_vertical = 0
 
 
 func add(control: Control) -> Control:
-	_content.add_child(control)
+	_target.add_child(control)
 	return control
+
+
+## Makes the sheet wide and starts the first of two columns, if there is room for them.
+func split() -> void:
+	if not has_room_for_two:
+		return
+	is_wide = true
+	var both := Look.row(COLUMN_GAP)
+	_content.add_child(both)
+	for i in 2:
+		var column := Look.column(ROW_GAP)
+		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		both.add_child(column)
+	_target = both.get_child(0)
+
+
+## Goes on in the second column, or below if there is only one.
+func next_column() -> void:
+	if _target != _content:
+		_target = _target.get_parent().get_child(1)
+
+
+func fit(width: float, height: float) -> void:
+	tallest = height
+	custom_minimum_size.x = width
+	_fit()
 
 
 ## The title bar. "color" is the color of the corp that the sheet is about.
@@ -73,7 +112,7 @@ func text(words: String) -> void:
 
 func facts(all: Array) -> void:
 	var row := HFlowContainer.new()
-	row.add_theme_constant_override("h_separation", 6)
+	row.add_theme_constant_override("h_separation", 0)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for fact: Fact in all:
 		row.add_child(fact)
@@ -92,8 +131,6 @@ func _close_button() -> Button:
 
 
 func _fit() -> void:
-	var room := 700.0
-	if is_inside_tree():
-		room = get_viewport_rect().size.y * TALLEST - Look.TOUCH - PADDING * 2
+	var room := tallest - _bar.get_combined_minimum_size().y - 8 - PADDING * 2
 	_scroll.custom_minimum_size.y = minf(_content.get_combined_minimum_size().y, room)
 	reset_size.call_deferred()

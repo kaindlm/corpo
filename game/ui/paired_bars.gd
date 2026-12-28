@@ -7,6 +7,7 @@ extends HBoxContainer
 func _init(about: Fact, mine: int, theirs: int, show: Callable, most := 0) -> void:
 	add_theme_constant_override("separation", 8)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_child(about)
 	var column := Look.column(0)
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -28,7 +29,7 @@ func _init(about: Fact, mine: int, theirs: int, show: Callable, most := 0) -> vo
 		bar.add_theme_stylebox_override("fill", _flat(side[1]))
 		row.add_child(bar)
 		var figure := Look.label(show.call(side[0]), Look.BODY, side[1], Look.TEXT_BOLD)
-		figure.custom_minimum_size.x = 104
+		figure.custom_minimum_size.x = 84
 		figure.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		row.add_child(figure)
 		column.add_child(row)

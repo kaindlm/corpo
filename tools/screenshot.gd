@@ -6,6 +6,8 @@ const SAVE := "user://screenshot.save"
 ## Lets the map finish sliding.
 const FRAMES := 40
 const DRAWN_FRAMES := 5
+## About what the camera hole of a Galaxy S23 takes.
+const NOTCH := 60.0
 
 ## The function that sets up each screen. Add new screens here.
 var _screens := {
@@ -40,6 +42,7 @@ func _capture_all() -> void:
 	for screen_name: String in _screens:
 		var main: Main = load("res://game/main.tscn").instantiate()
 		main.save_path = SAVE
+		main.notch = NOTCH
 		root.add_child(main)
 		if screen_name not in ["start", "saved"]:
 			main.play(_busy_city())
