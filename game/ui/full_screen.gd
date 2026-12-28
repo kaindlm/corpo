@@ -2,7 +2,7 @@ class_name FullScreen
 extends MarginContainer
 ## The start and end screens. They sit at the bottom of the screen, over the city.
 
-const WIDEST := 760.0
+const WIDEST := 1240.0
 const TITLE_SIZE := 112
 
 var _picked := "lagoon"
@@ -19,8 +19,8 @@ func _init() -> void:
 	var gradient := Gradient.new()
 	gradient.set_color(0, Color(Look.BASE, 0.0))
 	gradient.set_color(1, Color(Look.BASE, 0.96))
-	gradient.set_offset(0, 0.15)
-	gradient.set_offset(1, 0.55)
+	gradient.set_offset(0, 0.0)
+	gradient.set_offset(1, 0.5)
 	var picture := GradientTexture2D.new()
 	picture.gradient = gradient
 	picture.fill_to = Vector2(0, 1)
@@ -41,9 +41,9 @@ func _init() -> void:
 ## Keeps clear of the notch and the system bar.
 func fit_screen(safe: Rect2, screen: Vector2) -> void:
 	var inner: MarginContainer = get_child(1)
-	var side := maxf(Look.EDGE, (screen.x - WIDEST) / 2)
-	inner.add_theme_constant_override("margin_left", int(side + safe.position.x))
-	inner.add_theme_constant_override("margin_right", int(side + screen.x - safe.end.x))
+	var side := maxf(safe.position.x + Look.EDGE, (screen.x - WIDEST) / 2)
+	inner.add_theme_constant_override("margin_left", int(side))
+	inner.add_theme_constant_override("margin_right", int(side))
 	inner.add_theme_constant_override("margin_bottom", int(maxf(screen.y - safe.end.y, 28)))
 
 
@@ -57,13 +57,21 @@ func show_start(can_resume: bool, start: Callable, resume: Callable) -> void:
 
 func show_end(state: GameState, again: Callable) -> void:
 	var words := "You won" if state.result.won else "You lost"
-	_column.add_child(Look.label(words.to_upper(), TITLE_SIZE, Look.me, Look.DISPLAY_BOLD))
-	_column.add_child(Look.paragraph(state.result.reason, 34))
+	var both := Look.row(48)
+	var left := Look.column(20)
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.alignment = BoxContainer.ALIGNMENT_END
+	left.add_child(Look.label(words.to_upper(), TITLE_SIZE, Look.me, Look.DISPLAY_BOLD))
+	left.add_child(Look.paragraph(state.result.reason, 34))
+	left.add_child(Look.button("Play again", again, true))
+	both.add_child(left)
 	var bars := Look.column(0)
 	for pair in PairedBars.all(state, false):
 		bars.add_child(pair)
-	_column.add_child(bars)
-	_column.add_child(Look.button("Play again", again, true))
+	bars.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bars.size_flags_vertical = Control.SIZE_SHRINK_END
+	both.add_child(bars)
+	_column.add_child(both)
 
 
 func _fill_start() -> void:
@@ -73,9 +81,11 @@ func _fill_start() -> void:
 	Look.use_corp(_picked)
 	theme = Look.theme()
 	_column.add_child(Look.label("CORPO", TITLE_SIZE, Look.me, Look.DISPLAY_BOLD))
+	var cards := Look.row(20)
 	for id: String in Rules.CORPS:
-		_column.add_child(_card(id))
-	var row := Look.row(12)
+		cards.add_child(_card(id))
+	_column.add_child(cards)
+	var row := Look.row(20)
 	var start := Look.button(
 		"New game" if _can_resume else "Start",
 		func() -> void: _start.call(_picked),

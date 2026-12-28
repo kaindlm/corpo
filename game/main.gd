@@ -7,12 +7,15 @@ enum Showing { NOTHING, ALERT, DISTRICT, RESEARCH, RIVAL, MENU }
 ## Moves districts down a little on the screen, because their towers reach up.
 const LABEL_ROOM := 40.0
 const NOTICE_TIME := 3.0
+const NOTICE_WIDTH := 560.0
 ## Tapping quickly through the alerts must not also end the turn.
 const TURN_PAUSE := 500
 
 ## Tests and screenshots point this at another file, so they never touch a real game.
 var save_path := SaveFile.GAME
 var state: GameState
+## Room that tests and screenshots keep free at both sides, like a phone's camera hole.
+var notch := 0.0
 
 var _showing := Showing.NOTHING
 var _district := -1
@@ -36,7 +39,6 @@ func _ready() -> void:
 	_ui.add_child(_sheet)
 	_build_notice()
 	_sheet.closed.connect(close_sheet)
-	_sheet.resized.connect(_fit)
 	city.district_tapped.connect(open_district)
 	city.ground_tapped.connect(close_sheet)
 	get_viewport().size_changed.connect(_fit)
@@ -214,11 +216,10 @@ func _look_at(index: int) -> void:
 		await get_tree().process_frame
 	if state == null or not _sheet.visible:
 		return
-	var top := _hud.top_height()
-	var middle := (top + _ui.size.y - _hud.bottom_height() - _sheet.size.y) / 2
-	var label_drop := city.front_corner(index).y - city.middle(index).y + LABEL_ROOM
-	var lowest := _sheet.position.y - label_drop
-	city.look_at_district(index, Vector2(_ui.size.x / 2, minf(middle + LABEL_ROOM, lowest)))
+	var free := _hud.free_area()
+	var x := (_sheet.position.x + _sheet.size.x + free.end.x) / 2
+	var y := (free.position.y + free.end.y - Hud.TURN_SIZE.y) / 2
+	city.look_at_district(index, Vector2(x, y + LABEL_ROOM))
 
 
 func _toggle_music() -> void:
@@ -304,21 +305,27 @@ func _dress() -> void:
 	_ui.add_child(_notes)
 
 
-## Places the sheet above the bottom bar, and everything inside the safe area.
+## Places everything inside the safe area. Both sides keep the same distance, so nothing moves when
+## the phone is turned the other way around.
 func _fit() -> void:
 	var screen := _ui.size
 	var window := Vector2(DisplayServer.window_get_size())
-	var safe := Rect2(Vector2.ZERO, screen)
+	var safe := Rect2(notch, 0, screen.x - notch * 2, screen.y)
 	if OS.has_feature("mobile") and window.x > 0:
 		var part := Rect2(DisplayServer.get_display_safe_area())
 		safe = Rect2(part.position * screen / window, part.size * screen / window)
+		var side := maxf(safe.position.x, screen.x - safe.end.x)
+		safe.position.x = side
+		safe.size.x = screen.x - side * 2
 	_hud.fit_screen(safe)
 	if _screen:
 		_screen.fit_screen(safe, screen)
-	var width := minf(screen.x - Look.EDGE * 2, Sheet.WIDEST)
-	_sheet.size.x = width
-	_sheet.position = Vector2(
-		(screen.x - width) / 2, screen.y - _hud.bottom_height() - _sheet.size.y - 8
-	)
-	_notice_box.position = Vector2(Look.EDGE, _hud.top_height() + Look.GAP)
-	_notice_box.size.x = screen.x - Look.EDGE * 2
+	var free := _hud.free_area()
+	var beside_turn := free.size.x - Hud.TURN_SIZE.x - Look.GAP
+	_sheet.has_room_for_two = beside_turn >= Sheet.WIDE * 0.9
+	var width := minf(Sheet.WIDE if _sheet.is_wide else Sheet.NARROW, beside_turn)
+	_sheet.position = free.position
+	_sheet.fit(width, free.size.y)
+	var left := free.position.x + (width + Look.GAP if _sheet.visible else 0.0)
+	_notice_box.size.x = minf(NOTICE_WIDTH, free.end.x - left)
+	_notice_box.position = Vector2(free.end.x - _notice_box.size.x, free.position.y)

@@ -26,7 +26,7 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -b all -c
 adb shell am start -W -n "$package/com.godot.game.GodotAppLauncher"
 sleep 25
-adb shell input tap 540 1200
+adb shell input tap 540 900
 sleep 2
 adb logcat -d > "build/$name-logcat.txt"
 adb exec-out screencap -p > "build/$name-device.png"

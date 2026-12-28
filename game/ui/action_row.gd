@@ -14,7 +14,7 @@ func _init(
 	name_of_it: String, action: Callable, disabled := false, chosen := false, stacked := false
 ) -> void:
 	title = name_of_it
-	custom_minimum_size.y = Look.ROW
+	custom_minimum_size.y = Look.TOUCH
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var empty := StyleBoxEmpty.new()
@@ -70,4 +70,4 @@ func add_name() -> ActionRow:
 
 func _name_label() -> Label:
 	var color := Look.quiet if button.disabled else Look.text
-	return Look.paragraph(title, Look.BODY, color, Look.DISPLAY)
+	return Look.name_label(title, color)
