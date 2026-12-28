@@ -10,6 +10,7 @@ const DRAWN_FRAMES := 5
 ## The function that sets up each screen. Add new screens here.
 var _screens := {
 	"start": func(_main: Main) -> void: pass,
+	"saved": _open_saved_start,
 	"city": func(main: Main) -> void: main.close_sheet(),
 	"alert": func(main: Main) -> void: main.open_next_alert(),
 	"decision": _open_decision,
@@ -17,6 +18,14 @@ var _screens := {
 	"lot": func(main: Main) -> void: main.open_district(6),
 	"rival_district": func(main: Main) -> void: main.open_district(0),
 	"research": func(main: Main) -> void: main.open_research(),
+	"for_sale": func(main: Main) -> void: main.open_district(4),
+	"menu": func(main: Main) -> void: main.open_menu(),
+	"note": _open_note,
+	"warning": _open_warning,
+	"bridge": _open_bridge,
+	"mercs": _open_mercs,
+	"war": _open_war,
+	"election": _open_election,
 	"rival": func(main: Main) -> void: main.open_rival(),
 	"end": _end_game,
 }
@@ -33,7 +42,7 @@ func _capture_all() -> void:
 		var main: Main = load("res://game/main.tscn").instantiate()
 		main.save_path = SAVE
 		root.add_child(main)
-		if screen_name != "start":
+		if screen_name not in ["start", "saved"]:
 			main.play(_busy_city())
 		_screens[screen_name].call(main)
 		# Skips drawing while the map slides, which saves most of the time. Needs --fixed-fps, and
@@ -78,9 +87,56 @@ func _busy_city() -> GameState:
 		district.tier = changes[index][3]
 		district.anger = changes[index][4]
 		district.population = Economy.homes(district) * 4 / 5
-	state.alerts = [Alerts.report(state, 88)]
+	state.player().science = 7
+	state.player().researching = "billing"
+	state.districts[8].drift = -3
+	state.alerts = [Alerts.report(state, [0, 21, 14, 0, 0, 12, 0, 16, 12])]
+	state.alerts[0].facts = Alerts.report_facts(state, 7000)
 	state.alerts.append_array(Alerts.warnings(state))
 	return state
+
+
+func _open_note(main: Main) -> void:
+	main.open_district(8)
+	for i in 4:
+		await process_frame
+	var facts := main.find_children("*", "Button", true, false).filter(
+		func(b: Button) -> bool: return b is Fact and b.title == "Anger" and b.text
+	)
+	facts[0].pressed.emit()
+
+
+func _open_warning(main: Main) -> void:
+	main.state.alerts = Alerts.warnings(main.state).slice(0, 1)
+	main.state.alerts.append(Alerts.board(main.state, true, 102, 85))
+	main.state.alerts.reverse()
+	main.open_next_alert()
+
+
+func _open_bridge(main: Main) -> void:
+	main.play(GameState.start("bridge", 1))
+	main.open_district(8)
+
+
+func _open_mercs(main: Main) -> void:
+	main.state.player().team_level = 2
+	main.state.rival().team_level = 1
+	main.open_mercs()
+
+
+func _open_war(main: Main) -> void:
+	main.state.war = {
+		"attacker": GameState.RIVAL, "aim": "district", "target": 5, "score": -24.0, "turns": 2
+	}
+	_open_mercs(main)
+
+
+func _open_election(main: Main) -> void:
+	main.state.city_hall = GameState.RIVAL
+	main.state.landslides = [1, 0]
+	main.state.player().influence = 14
+	main.refresh()
+	main.open_election()
 
 
 func _open_decision(main: Main) -> void:
@@ -96,3 +152,7 @@ func _end_game(main: Main) -> void:
 	}
 	main.refresh()
 	main.open_next_alert()
+
+
+func _open_saved_start(main: Main) -> void:
+	main._new_screen().show_start(true, main.start_game, func() -> void: pass)

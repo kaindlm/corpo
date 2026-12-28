@@ -69,6 +69,11 @@ func front_corner(index: int) -> Vector2:
 	return camera.unproject_position(place(index) + Vector3(1.9, 0, 1.9))
 
 
+## Where the middle of a district is on the screen.
+func middle(index: int) -> Vector2:
+	return camera.unproject_position(place(index))
+
+
 static func place(index: int) -> Vector3:
 	var middle := (Rules.COLUMNS - 1) / 2.0
 	var row := floori(float(index) / Rules.COLUMNS)

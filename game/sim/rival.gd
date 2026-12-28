@@ -36,7 +36,7 @@ static func play(
 	_run_team(state, corp, moves)
 	_research(corp, moves)
 	if state.turn in Rules.ELECTION_TURNS:
-		Elections.pledge(state, corp, roundi(corp.influence * state.rng.randf_range(0.5, 1.0)))
+		Elections.pledge(state, corp, state.rng.randi_range(50, 100))
 	set_tiers(state, corp)
 	return moves
 

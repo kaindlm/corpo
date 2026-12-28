@@ -11,12 +11,22 @@ static func next_turn(turn: int) -> int:
 	return 0
 
 
-## Sets how much influence a corp will spend on the next election.
-static func pledge(state: GameState, corp: Corp, amount: int) -> bool:
-	if next_turn(state.turn) == 0 or amount < 0 or amount > corp.influence:
+## Sets what percentage of its influence a corp will spend on the next election.
+static func pledge(state: GameState, corp: Corp, percent: int) -> bool:
+	if next_turn(state.turn) == 0 or percent < 0 or percent > 100:
 		return false
-	corp.pledge = amount
+	corp.pledge = percent
 	return true
+
+
+static func pledged(corp: Corp) -> int:
+	return roundi(corp.influence * corp.pledge / 100.0)
+
+
+## Whether a corp can still win every election by a landslide.
+static func can_rule(state: GameState, corp: Corp) -> bool:
+	var held := Rules.ELECTION_TURNS.filter(func(due: int) -> bool: return due < state.turn).size()
+	return state.landslides[corp.index] == held
 
 
 ## Percent of the residents who vote for each corp, by index, and "undecided". Calm districts vote
@@ -42,9 +52,8 @@ static func hold(state: GameState) -> Dictionary:
 		return {}
 	var spent: Array[int] = []
 	for corp in state.corps:
-		var amount := mini(corp.pledge, corp.influence)
+		var amount := pledged(corp)
 		corp.influence -= amount
-		corp.pledge = 0
 		spent.append(amount)
 	var swayed := 0.5
 	if spent[0] + spent[1] > 0:
