@@ -134,6 +134,7 @@ func close_sheet() -> void:
 	_showing = Showing.NOTHING
 	_sheet.hide()
 	city.select(-1)
+	city.look_back()
 	if state:
 		_hud.show_turn(state, false)
 
@@ -207,7 +208,7 @@ func _look_at(index: int) -> void:
 	# The sheet knows its height once its text has wrapped.
 	await get_tree().process_frame
 	await get_tree().process_frame
-	if state == null:
+	if state == null or not _sheet.visible:
 		return
 	var top := _hud.top_height()
 	var middle := (top + _ui.size.y - _hud.bottom_height() - _sheet.size.y) / 2

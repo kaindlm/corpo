@@ -12,6 +12,8 @@ const LOOK_TIME := 0.45
 var _districts: Array[DistrictView] = []
 var _gestures := GestureReader.new()
 var _look: Tween
+## Where the player left the map before it slid to a district.
+var _left_at := Vector3.INF
 
 @onready var camera: MapCamera = $Camera
 
@@ -50,10 +52,16 @@ func select(index: int) -> void:
 
 ## Slides the map until the district sits at this point of the screen.
 func look_at_district(index: int, screen: Vector2) -> void:
-	_stop_looking()
-	_look = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	var move := place(index) - camera.ground_at(screen)
-	_look.tween_property(camera, "position", camera.position + move, LOOK_TIME)
+	if _left_at == Vector3.INF:
+		_left_at = camera.position
+	_slide_to(camera.position + place(index) - camera.ground_at(screen))
+
+
+## Slides back after look_at_district, unless the player has moved the map since.
+func look_back() -> void:
+	if _left_at != Vector3.INF:
+		_slide_to(_left_at)
+		_left_at = Vector3.INF
 
 
 ## Where the front corner of a district is on the screen.
@@ -84,18 +92,26 @@ func _on_tapped(screen: Vector2) -> void:
 
 
 func _on_panned(from: Vector2, to: Vector2) -> void:
-	_stop_looking()
+	_take_over()
 	camera.pan(from, to)
 
 
 func _on_pinched(from: Vector2, to: Vector2, factor: float) -> void:
-	_stop_looking()
+	_take_over()
 	camera.pinch(from, to, factor)
 
 
-func _stop_looking() -> void:
+func _take_over() -> void:
+	_left_at = Vector3.INF
 	if _look:
 		_look.kill()
+
+
+func _slide_to(target: Vector3) -> void:
+	if _look:
+		_look.kill()
+	_look = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_look.tween_property(camera, "position", target, LOOK_TIME)
 
 
 ## Fills the blocks around the city. Towers in front stay low so they don't hide it.

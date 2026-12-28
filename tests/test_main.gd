@@ -133,6 +133,26 @@ func test_touching_the_sheet_does_not_reach_the_map() -> void:
 	assert_signal_emitted(_main.city, "district_tapped")
 
 
+func test_the_map_slides_back_unless_the_player_moved_it() -> void:
+	_start()
+	await wait_process_frames(40)
+	var camera := _main.city.camera
+	var home := camera.position
+	_main.city.district_tapped.emit(2)
+	await wait_seconds(CityView.LOOK_TIME + 0.2)
+	assert_gt(camera.position.distance_to(home), 1.0)
+	_main.close_sheet()
+	await wait_seconds(CityView.LOOK_TIME + 0.2)
+	assert_almost_eq(camera.position, home, Vector3.ONE * 0.01)
+	_main.city.district_tapped.emit(2)
+	await wait_seconds(CityView.LOOK_TIME + 0.2)
+	_main.city._on_panned(Vector2(300, 300), Vector2(320, 300))
+	var moved := camera.position
+	_main.close_sheet()
+	await wait_seconds(CityView.LOOK_TIME + 0.2)
+	assert_almost_eq(camera.position, moved, Vector3.ONE * 0.01)
+
+
 func test_tapping_each_district_finds_it() -> void:
 	for i in Rules.DISTRICTS:
 		assert_eq(CityView.district_at(CityView.place(i)), i)
