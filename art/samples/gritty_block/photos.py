@@ -13,6 +13,7 @@ import bpy
 import numpy as np
 
 FOLDER = Path(__file__).resolve().parent
+TEXTURES = FOLDER.parents[2] / "game/prototypes/gritty_block/textures"
 SITE = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k"
 SIZE = 1024
 # surface: Poly Haven name, and how much of its color to keep
@@ -63,7 +64,7 @@ def save(name, pixels):
     rgba = np.ones((SIZE, SIZE, 4), dtype=np.float32)
     rgba[..., :3] = np.clip(pixels, 0, 1)
     image.pixels.foreach_set(rgba.ravel())
-    image.filepath_raw = str(FOLDER / "textures" / f"{name}.jpg")
+    image.filepath_raw = str(TEXTURES / f"{name}.jpg")
     image.file_format = "JPEG"
     image.save(quality=93)
 
@@ -73,16 +74,16 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         for surface, (name, keep) in PHOTOS.items():
             color = linear(fetch(name, "diff", folder))
-            before = linear(load(FOLDER / "textures" / f"{surface}_color.jpg")).mean()
+            before = linear(load(TEXTURES / f"{surface}_color.jpg")).mean()
             grey = color.mean(-1, keepdims=True)
             color = grey + (color - grey) * keep
             save(f"{surface}_color", encoded(color * before / color.mean()))
             detail = fetch(name, "nor_gl", folder)
             detail[..., 2] = fetch(name, "rough", folder)[..., 0]
             save(f"{surface}_detail", detail)
-            rows.append(f"textures/{surface}_*.jpg,Poly Haven,CC0,https://polyhaven.com/a/{name}")
+            rows.append(f"game/prototypes/gritty_block/textures/{surface}_*.jpg,Poly Haven,CC0,https://polyhaven.com/a/{name}")
             print(surface, name)
-    rows.append("textures/cloth_*.jpg,Corpo project (made with Claude),Project-owned,textures.py")
+    rows.append("game/prototypes/gritty_block/textures/cloth_*.jpg,Corpo project (made with Claude),Project-owned,textures.py")
     (FOLDER / "photo-licenses.csv").write_text("\n".join(rows) + "\n")
 
 

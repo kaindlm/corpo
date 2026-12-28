@@ -9,3 +9,4 @@
 | 2026-12-27 | The game starts with one mega city | Matt's choice from three directions; it can grow to more cities later |
 | 2026-12-27 | Buildings use the detailed style in `art/samples/building_styles` | Matt's choice from three samples, with a slow scrolling ad |
 | 2026-12-27 | Music follows the calm sample | Matt's choice from three samples |
+| 2026-12-27 | The city uses the realistic, gritty look in `art/samples/gritty_block`, with clean, high-income areas as well as run-down ones | Matt's choice after seeing the sample block; how much of it a phone can draw is still being measured |

@@ -11,6 +11,7 @@ import bpy
 import numpy as np
 
 FOLDER = Path(__file__).resolve().parent
+TEXTURES = FOLDER.parents[2] / "game/prototypes/gritty_block/textures"
 SIZE = 1024
 GRID = np.stack(np.meshgrid(np.arange(SIZE), np.arange(SIZE), indexing="ij")) / SIZE
 
@@ -226,13 +227,13 @@ def save(name, pixels, linear):
     rgba = np.ones((SIZE, SIZE, 4), dtype=np.float32)
     rgba[..., :3] = np.clip(pixels, 0, 1)
     image.pixels.foreach_set(rgba.ravel())
-    image.filepath_raw = str(FOLDER / "textures" / f"{name}.jpg")
+    image.filepath_raw = str(TEXTURES / f"{name}.jpg")
     image.file_format = "JPEG"
     image.save(quality=93)
 
 
 def main():
-    (FOLDER / "textures").mkdir(exist_ok=True)
+    TEXTURES.mkdir(exist_ok=True)
     for number, (name, make) in enumerate(SURFACES.items()):
         color, height, rough, bump = make(np.random.default_rng(number + 20))
         dx = (np.roll(height, -1, 1) - np.roll(height, 1, 1)) * bump

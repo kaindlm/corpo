@@ -1,0 +1,6 @@
+# Gritty look phone test
+
+Goal: a test app that shows the realistic city block on a phone and measures what each effect costs, so the look can be planned from real numbers.
+Limits: every block is the same one, and nothing in it can be played. It is a separate app and is not part of the game.
+Done when: the app adds blocks until the phone drops below 45 frames a second or reaches nine, then turns off shadows, reflections, steam and glow, and rain and color one at a time, and lists every result.
+How to test: install `corpo-gritty-test.apk`, close other apps, leave it for about 30 seconds until the buttons appear, and take a screenshot. Then drag, pinch and try the buttons. The automated tests cover the order of the steps with made-up frame rates.

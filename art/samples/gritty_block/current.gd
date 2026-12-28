@@ -3,7 +3,7 @@ extends SceneTree
 ## plan.json so that block.py can rebuild the same block. Run through render.sh.
 
 const City := preload("../city_look/city.gd")
-const View := preload("view.gd")
+const FOLDER := "res://art/samples/gritty_block"
 
 
 func _init() -> void:
@@ -17,11 +17,13 @@ func _run() -> void:
 	city.only = Rect2(-7, -7, 60, 60)
 	root.add_child(city)
 	city.build("res://art/samples/city_look")
-	var file := FileAccess.open(View.FOLDER + "/plan.json", FileAccess.WRITE)
+	var file := FileAccess.open(FOLDER + "/plan.json", FileAccess.WRITE)
 	file.store_string(JSON.stringify(city.plan, "\t"))
 	file.close()
 	_light()
-	root.add_child(View.camera())
+	var camera := Camera3D.new()
+	GrittyView.set_up(camera)
+	root.add_child(camera)
 	for i in 4:
 		await process_frame
 	await RenderingServer.frame_post_draw

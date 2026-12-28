@@ -9,13 +9,14 @@ uniform float clock = 0.0;
 uniform float baked = 1.0;
 uniform float smog = 1.0;
 uniform float wet = 1.0;
+uniform float clear_radius = 22.0;
 const vec3 SMOG = vec3(0.066, 0.063, 0.055);
 
 float smog_at(vec3 at) {
 	float up = abs(at.y);
 	float drift = texture(noise, at.xz / 70.0 + vec2(clock * 0.004, up / 60.0)).r;
 	float thick = 0.34 * exp(-up / 7.0) + 0.10 + 0.16 * smoothstep(20.0, 40.0, up);
-	float away = smoothstep(22.0, 46.0, length(at.xz - vec2(24.0)));
+	float away = smoothstep(clear_radius, clear_radius + 24.0, length(at.xz - vec2(24.0)));
 	return smog * clamp(thick * (0.35 + 1.3 * drift) + away, 0.0, 1.0);
 }
 "
@@ -47,7 +48,8 @@ void fragment() {
 	vec3 color = texture(color_map, UV).rgb * COLOR.rgb;
 	vec3 detail = texture(detail_map, UV).rgb;
 	vec2 bump = (detail.xy - 0.5) * 2.0;
-	NORMAL = normalize(TANGENT * bump.x - BINORMAL * bump.y + NORMAL * sqrt(max(0.05, 1.0 - dot(bump, bump))));
+	float straight = sqrt(max(0.05, 1.0 - dot(bump, bump)));
+	NORMAL = normalize(TANGENT * bump.x - BINORMAL * bump.y + NORMAL * straight);
 	float flat_top = smoothstep(0.6, 0.9, facing.y);
 	float along = place.x + place.z;
 	float run = texture(noise, vec2(along / 9.0, abs(place.y) / 90.0)).r;
@@ -56,7 +58,8 @@ void fragment() {
 	grime = max(grime, 0.75 * (1.0 - smoothstep(0.1, 0.6, light.a)));
 	grime = max(grime, 0.45 * exp(-abs(place.y) / 1.6) * (1.0 - flat_top));
 	color = mix(color, color * vec3(0.24, 0.21, 0.18), clamp(grime, 0.0, 1.0));
-	float pool = flat_top * smoothstep(0.52, 0.72, texture(pools, place.xz / 26.0).r) * wet * holds_water;
+	float pool = flat_top * smoothstep(0.52, 0.72, texture(pools, place.xz / 26.0).r) * wet;
+	pool *= holds_water;
 	color *= mix(1.0, 0.62, max(flat_top * 0.8, 0.35) * wet);
 	color *= mix(1.0, 0.55, pool);
 	// Soft light hits the bumps from above and to the left, as most of it comes from the sky.
@@ -114,12 +117,15 @@ void fragment() {
 			float across = on_x ? middle.y : middle.x;
 			float along = on_x ? place.x : place.z;
 			float gap = on_x ? middle.x : middle.y;
-			float paint = band(across, 0.22, 0.13) + band(across, 3.3, 0.12) * step(0.5, fract(along / 5.0));
+			float dash = step(0.5, fract(along / 5.0));
+			float paint = band(across, 0.22, 0.13) + band(across, 3.3, 0.12) * dash;
 			float cross_walk = step(7.2, gap) * step(gap, 10.2);
 			paint = mix(paint, step(0.5, fract(across / 1.25)), cross_walk);
 			float worn = smoothstep(0.42, 0.68, texture(noise, place.xz / 5.3).r + (fine - 0.5) * 0.5);
-			color = mix(color, vec3(0.62, 0.58, 0.50) * (0.6 + 0.6 * fine), clamp(paint, 0.0, 1.0) * (1.0 - 0.8 * worn));
-			float tyres = band(across, 1.1, 0.5) + band(across, 2.4, 0.5) + band(across, 4.2, 0.5) + band(across, 5.5, 0.5);
+			vec3 white = vec3(0.62, 0.58, 0.50) * (0.6 + 0.6 * fine);
+			color = mix(color, white, clamp(paint, 0.0, 1.0) * (1.0 - 0.8 * worn));
+			float tyres = band(across, 1.1, 0.5) + band(across, 2.4, 0.5);
+			tyres += band(across, 4.2, 0.5) + band(across, 5.5, 0.5);
 			color *= 1.0 - 0.25 * clamp(tyres, 0.0, 1.0);
 		}
 		pool = max(pool, smoothstep(5.4, 6.4, min(middle.x, middle.y)) * smoothstep(0.35, 0.5, wide));
@@ -130,7 +136,8 @@ void fragment() {
 	color *= mix(1.0, 0.55, wet);
 	color = mix(color, color * 0.45, pool * wet);
 	vec2 bump = (detail.xy - 0.5) * vec2(2.0, -2.0) * (1.0 - 0.9 * pool);
-	bump += (ring(place.xz * 1.7) + ring(place.xz * 2.3 + 5.5)) * 0.5 * ripples * (0.25 + 0.75 * pool);
+	vec2 rings = (ring(place.xz * 1.7) + ring(place.xz * 2.3 + 5.5)) * 0.5;
+	bump += rings * ripples * (0.25 + 0.75 * pool);
 	NORMAL = normalize((VIEW_MATRIX * vec4(bump.x, 1.0, bump.y, 0.0)).xyz);
 
 	// Reflections smear up and down on rough ground and turn sharp in puddles.
@@ -195,7 +202,8 @@ void fragment() {
 		float stain = texture(noise, spot.xy / 3.0 + seed).r;
 		paint *= 0.55 + 0.7 * stain;
 		vec2 frame = vec2(spot.x + spot.z, spot.y) / vec2(0.9, 0.8);
-		float picture = step(0.72, hash(floor(frame) + seed)) * step(0.2, fract(frame.x)) * step(0.35, fract(frame.y));
+		float picture = step(0.72, hash(floor(frame) + seed));
+		picture *= step(0.2, fract(frame.x)) * step(0.35, fract(frame.y));
 		paint = mix(paint, vec3(hash(floor(frame)), 0.3, 0.25) * 0.4, picture * 0.8);
 	}
 	// Furniture, shelves and people as flat shapes part way into the room.
@@ -206,7 +214,8 @@ void fragment() {
 	if (depth / max(way.z, 0.01) < far) {
 		if (shop) {
 			vec2 goods = vec2(mid.x / 0.22, mid.y / 0.42);
-			float item = step(0.25, hash(floor(goods) + seed)) * step(0.16, fract(goods.x)) * step(fract(goods.y), 0.35 + 0.45 * hash(floor(goods) * 1.7));
+			float item = step(0.25, hash(floor(goods) + seed)) * step(0.16, fract(goods.x));
+			item *= step(fract(goods.y), 0.35 + 0.45 * hash(floor(goods) * 1.7));
 			float shelf = step(0.92, fract(goods.y));
 			vec3 tone = vec3(hash(floor(goods)), hash(floor(goods) + 3.0), hash(floor(goods) + 7.0));
 			paint = mix(paint, mix(vec3(0.45), tone, 0.55) * 0.75, item * step(mid.y, 1.35));
@@ -221,14 +230,16 @@ void fragment() {
 	if (shape.w < 0.32) {
 		float open = 0.12 + 0.3 * fract(seed * 11.0);
 		cloth = 1.0 - smoothstep(open - 0.02, open, min(UV.x, 1.0 - UV.x + 0.1 * fract(seed * 3.0)));
-		room = mix(room, COLOR.rgb * COLOR.a * vec3(0.8, 0.6, 0.4) * (0.6 + 0.4 * sin(UV.x * 90.0)), cloth);
+		vec3 folds = vec3(0.8, 0.6, 0.4) * (0.6 + 0.4 * sin(UV.x * 90.0));
+		room = mix(room, COLOR.rgb * COLOR.a * folds, cloth);
 	} else if (shape.w < 0.55) {
 		cloth = step(1.0 - 0.9 * fract(seed * 7.0), UV.y);
 		float slat = step(0.45, fract(UV.y * shape.y / 0.09));
 		room = mix(room, mix(room * 0.5, COLOR.rgb * COLOR.a * vec3(0.9, 0.72, 0.5), slat), cloth);
 	}
 	float dust = texture(noise, place.xy / 2.7 + place.z / 2.7).r;
-	float dirt = clamp(0.25 + 0.75 * smoothstep(0.35, 0.8, dust) + 0.5 * smoothstep(0.75, 1.0, abs(UV.y - 0.5) * 2.0), 0.0, 1.0);
+	float dirt = 0.25 + 0.75 * smoothstep(0.35, 0.8, dust);
+	dirt = clamp(dirt + 0.5 * smoothstep(0.75, 1.0, abs(UV.y - 0.5) * 2.0), 0.0, 1.0);
 	vec3 outside = light.rgb * mix(vec3(0.02), vec3(0.10, 0.092, 0.08), dirt);
 	room *= 1.0 - 0.55 * dirt;
 	float haze = smog_at(place);
@@ -357,7 +368,8 @@ float drops(vec2 at, float across, float down, float speed, float share) {
 	at.x += at.y * 0.10;
 	vec2 grid = vec2(at.x * across, 0.0);
 	float lane = floor(grid.x);
-	float y = at.y * down - clock * speed * (0.8 + 0.4 * hash(vec2(lane, 3.0))) + hash(vec2(lane, 1.0)) * 17.0;
+	float pace = speed * (0.8 + 0.4 * hash(vec2(lane, 3.0)));
+	float y = at.y * down - clock * pace + hash(vec2(lane, 1.0)) * 17.0;
 	float cell = floor(y);
 	float on = step(1.0 - share, hash(vec2(lane, cell)));
 	float x = fract(grid.x) - 0.2 - 0.6 * hash(vec2(cell, lane));
@@ -370,7 +382,7 @@ void fragment() {
 	vec2 at = SCREEN_UV * vec2(0.75, 1.0);
 	float grey = dot(color, vec3(0.3, 0.59, 0.11));
 	vec3 graded = mix(vec3(grey), color, 0.86);
-	graded = mix(graded * vec3(0.93, 1.0, 0.97), graded * vec3(1.04, 1.0, 0.93), smoothstep(0.1, 0.6, grey));
+	graded *= mix(vec3(0.93, 1.0, 0.97), vec3(1.04, 1.0, 0.93), smoothstep(0.1, 0.6, grey));
 	graded = mix(graded, graded * graded * (3.0 - 2.0 * graded), 0.22);
 	vec2 edge = SCREEN_UV - 0.5;
 	graded *= 1.0 - 0.55 * smoothstep(0.35, 0.85, length(edge * vec2(0.95, 1.05)));

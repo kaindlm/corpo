@@ -1,0 +1,137 @@
+class_name GrittyTest
+extends Node3D
+## Test app that shows the realistic look on a phone and measures what each effect costs.
+
+## Seconds to let the frame rate settle after a change, then to measure it.
+const SETTLE := 0.7
+const MEASURE := 2.0
+const MAP_LIMITS := Rect2(-40, -40, 126, 126)
+
+var _meter: EffectMeter
+var _gestures := GestureReader.new()
+var _clock := 0.0
+var _time := 0.0
+var _frames := 0
+var _buttons := {}
+var _blocks := 1
+
+@onready var _camera: MapCamera = $Camera
+@onready var _block: GrittyBlock = $Block
+@onready var _status: Label = $Panel/Status
+@onready var _controls: GridContainer = $Panel/Controls
+
+
+func _ready() -> void:
+	get_viewport().msaa_3d = Viewport.MSAA_4X
+	GrittyView.set_up(_camera)
+	_camera.limits = MAP_LIMITS
+	_block.build(_camera)
+	_gestures.panned.connect(_camera.pan)
+	_gestures.pinched.connect(_on_pinched)
+	for effect in GrittyBlock.EFFECTS:
+		_buttons[effect] = _add_button(
+			effect, func(on: bool) -> void: _block.set_effect(effect, on)
+		)
+	_add_button("Add a block", _on_add_block, false)
+	_add_button("Test again", func(_on: bool) -> void: restart(), false)
+	restart()
+
+
+func _exit_tree() -> void:
+	get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	_gestures.read(event)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_gestures.reset()
+
+
+func _process(delta: float) -> void:
+	_clock += delta
+	_block.show_time(_clock)
+	_time += delta
+	if _time <= SETTLE:
+		return
+	_frames += 1
+	if _time < SETTLE + MEASURE:
+		return
+	_take_reading(_frames / (_time - SETTLE))
+
+
+func restart() -> void:
+	_meter = EffectMeter.new(GrittyBlock.EFFECTS)
+	_controls.hide()
+	_apply()
+
+
+func is_testing() -> bool:
+	return not _meter.finished
+
+
+func _take_reading(fps: float) -> void:
+	_time = 0.0
+	_frames = 0
+	if _meter.finished:
+		# After the test, keep showing the frame rate while the buttons are tried out.
+		_show("Now: %d" % roundi(fps))
+		return
+	_meter.read(fps)
+	_apply()
+	_controls.visible = _meter.finished
+
+
+func _apply() -> void:
+	_time = 0.0
+	_frames = 0
+	for effect in GrittyBlock.EFFECTS:
+		var on := effect not in _meter.turned_off
+		_block.set_effect(effect, on)
+		_buttons[effect].set_pressed_no_signal(on)
+	_set_blocks(1 if _meter.finished else _meter.blocks)
+	_show("" if _meter.finished else "Testing")
+
+
+func _show(last: String) -> void:
+	var lines: Array[String] = ["Frames a second"]
+	lines.append_array(_meter.results)
+	if last:
+		lines.append(last)
+	if _meter.finished:
+		lines.append("%s, %s" % [OS.get_model_name(), RenderingServer.get_video_adapter_name()])
+	_status.text = "\n".join(lines)
+
+
+func _set_blocks(count: int) -> void:
+	_blocks = count
+	_block.show_blocks(count)
+	GrittyView.set_up(_camera)
+	# Zoom out so that every block stays on screen.
+	_camera.size = GrittyView.size_for(count)
+
+
+func _on_add_block(_on: bool) -> void:
+	_set_blocks(
+		EffectMeter.BLOCKS[(EffectMeter.BLOCKS.find(_blocks) + 1) % EffectMeter.BLOCKS.size()]
+	)
+
+
+func _on_pinched(from: Vector2, to: Vector2, factor: float) -> void:
+	if _meter.finished:
+		_camera.pinch(from, to, factor)
+
+
+func _add_button(text: String, action: Callable, toggles := true) -> Button:
+	var button: Button = CheckButton.new() if toggles else Button.new()
+	button.text = text
+	button.custom_minimum_size = Vector2(330, 72)
+	button.add_theme_font_size_override("font_size", 26)
+	if toggles:
+		button.toggled.connect(action)
+	else:
+		button.pressed.connect(action.bind(true))
+	_controls.add_child(button)
+	return button

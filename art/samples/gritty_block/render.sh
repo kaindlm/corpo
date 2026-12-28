@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Renders the gritty block sample to build/gritty/. Usage: render.sh current|gritty [options]
+# Renders the gritty block sample to build/gritty/. Usage: render.sh pack|current|gritty [options]
 set -euo pipefail
 source "$(dirname "$0")/../../../tools/env.sh"
 cd "$ROOT"

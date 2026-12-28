@@ -1,0 +1,64 @@
+extends GutTest
+
+const EFFECTS: Array[String] = ["Shadows", "Rain"]
+
+
+func _run(speed: Callable) -> EffectMeter:
+	var meter := EffectMeter.new(EFFECTS)
+	for i in 50:
+		if meter.finished:
+			break
+		meter.read(speed.call(meter.blocks, meter.turned_off))
+	return meter
+
+
+func test_a_fast_phone_compares_effects_on_the_most_blocks() -> void:
+	var meter := _run(func(_blocks: int, _off: Array) -> float: return 60.0)
+	assert_true(meter.finished)
+	assert_eq(meter.blocks, 9)
+	assert_eq(meter.results.size(), EffectMeter.BLOCKS.size() + EFFECTS.size() + 1)
+
+
+func test_stops_adding_blocks_once_it_is_slow() -> void:
+	var meter := _run(
+		func(blocks: int, off: Array) -> float: return 120.0 / blocks + 10.0 * off.size()
+	)
+	assert_eq(
+		meter.results,
+		(
+			[
+				"1 block: 120",
+				"2 blocks: 60",
+				"4 blocks: 30",
+				"Shadows off: 40",
+				"Rain off: 40",
+				"All effects off: 50"
+			]
+			as Array[String]
+		)
+	)
+
+
+func test_turns_everything_back_on_at_the_end() -> void:
+	var meter := _run(func(_blocks: int, _off: Array) -> float: return 20.0)
+	assert_eq(meter.turned_off.size(), 0)
+
+
+func test_the_app_opens_and_starts_testing() -> void:
+	var app: GrittyTest = load("res://game/prototypes/gritty_block/gritty_test.tscn").instantiate()
+	add_child_autofree(app)
+	await wait_process_frames(3)
+	assert_true(app.is_testing())
+
+
+func test_only_the_asked_number_of_blocks_shows() -> void:
+	var block := GrittyBlock.new()
+	var camera := Camera3D.new()
+	add_child_autofree(camera)
+	add_child_autofree(block)
+	block.build(camera)
+	block.show_blocks(4)
+	var copies := block.find_children("*", "Node3D", true, false).filter(
+		func(node: Node) -> bool: return node.is_in_group("block_copy") and node.visible
+	)
+	assert_eq(copies.size(), 4)
