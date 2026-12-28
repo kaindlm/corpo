@@ -4,8 +4,18 @@ extends RefCounted
 
 const PLAYER := 0
 const RIVAL := 1
-const SAVE_VERSION := 3
-const FIELDS: Array[String] = ["turn", "truce_until", "war", "peace_until", "used_events", "result"]
+const SAVE_VERSION := 4
+const FIELDS: Array[String] = [
+	"turn",
+	"truce_until",
+	"war",
+	"peace_until",
+	"city_hall",
+	"landslides",
+	"vote_shift",
+	"used_events",
+	"result"
+]
 
 var turn := 1
 var corps: Array[Corp] = []
@@ -14,11 +24,17 @@ var districts: Array[District] = []
 var alerts: Array[Dictionary] = []
 ## Schemes are off until this turn.
 var truce_until := 0
-## Empty in peacetime, then {"attacker": corp, "aim": "money" or "district", "target": district
+## Empty in peacetime, then {"attacker": corp, "aim": a Rules.WAR_AIMS, "target": district
 ## or -1, "score": float, "turns": int}. A positive score favors the attacker.
 var war := {}
 ## No war can start before this turn.
 var peace_until := Rules.FIRST_WAR_TURN
+## The corp that won the last election, or District.NOBODY before the first one.
+var city_hall := District.NOBODY
+## Elections each corp has won by a landslide.
+var landslides: Array = [0, 0]
+## Percent of the vote a won war moves to the player in the next election, or away from them.
+var vote_shift := 0
 var used_events: Array = []
 ## Empty while the game is on, then {"won": bool, "reason": String}.
 var result := {}

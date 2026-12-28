@@ -49,17 +49,21 @@ static func can_declare_war(state: GameState, corp: Corp) -> bool:
 	)
 
 
-## With a target the attacker wants that district, and otherwise it wants money.
-static func declare_war(state: GameState, corp: Corp, target: District = null) -> bool:
-	if not can_declare_war(state, corp):
+## The aim is one of Rules.WAR_AIMS, and only a district needs a target.
+static func declare_war(state: GameState, corp: Corp, aim: String, target: District = null) -> bool:
+	if not can_declare_war(state, corp) or aim not in Rules.WAR_AIMS:
+		return false
+	if (aim == "district") != (target != null):
 		return false
 	if target != null and target.owner != state.opponent(corp).index:
+		return false
+	if aim == "votes" and Elections.next_turn(state.turn) == 0:
 		return false
 	corp.cash -= Rules.WAR_COST
 	corp.schemed = true
 	state.war = {
 		"attacker": corp.index,
-		"aim": "money" if target == null else "district",
+		"aim": aim,
 		"target": -1 if target == null else target.index,
 		"score": 0.0,
 		"turns": 0,

@@ -5,7 +5,11 @@ extends AppTest
 func test_panels_stay_on_screen_and_clear_of_the_main_button() -> void:
 	_start()
 	var openers: Array[Callable] = [
-		_main.open_research, _main.open_rival, _main.open_mercs, _main.open_menu
+		_main.open_research,
+		_main.open_rival,
+		_main.open_mercs,
+		_main.open_election,
+		_main.open_menu
 	]
 	_main.state.player().team_level = 2
 	for i in Rules.DISTRICTS:

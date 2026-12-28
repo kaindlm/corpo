@@ -16,8 +16,8 @@ func before_each() -> void:
 
 
 ## Starts a war for the player, with the score almost where it ends.
-func _nearly_over(score: float, target: District = null) -> void:
-	assert_true(WarActions.declare_war(_state, _state.player(), target))
+func _nearly_over(score: float, aim := "money", target: District = null) -> void:
+	assert_true(WarActions.declare_war(_state, _state.player(), aim, target))
 	_state.war.score = score
 	_state.war.turns = Rules.WAR_TURNS - 1
 
@@ -69,26 +69,28 @@ func test_each_plan_beats_one_other() -> void:
 func test_war_needs_a_team_money_and_peace() -> void:
 	var player := _state.player()
 	player.team_level = 0
-	assert_false(WarActions.declare_war(_state, player))
+	assert_false(WarActions.declare_war(_state, player, "money"))
 	player.team_level = 1
 	_state.turn = Rules.FIRST_WAR_TURN - 1
-	assert_false(WarActions.declare_war(_state, player), "too early")
+	assert_false(WarActions.declare_war(_state, player, "money"), "too early")
 	_state.turn = Rules.FIRST_WAR_TURN
 	_state.truce_until = _state.turn + 2
-	assert_false(WarActions.declare_war(_state, player), "truce")
+	assert_false(WarActions.declare_war(_state, player, "money"), "truce")
 	_state.truce_until = 0
-	assert_false(WarActions.declare_war(_state, player, _state.districts[8]), "own district")
-	assert_true(WarActions.declare_war(_state, player, _state.districts[0]))
+	assert_false(
+		WarActions.declare_war(_state, player, "district", _state.districts[8]), "own district"
+	)
+	assert_true(WarActions.declare_war(_state, player, "district", _state.districts[0]))
 	assert_eq(player.cash, 500 - Rules.WAR_COST)
 	assert_true(player.schemed)
-	assert_false(WarActions.declare_war(_state, _state.rival()), "one war at a time")
+	assert_false(WarActions.declare_war(_state, _state.rival(), "money"), "one war at a time")
 	assert_false(Actions.make_truce(_state, _state.rival()), "too late for a truce")
 
 
 func test_war_angers_everyone_and_pressing_angers_more() -> void:
 	var mine := _state.districts[8]
 	var change := Economy.anger_change(_state, mine)
-	WarActions.declare_war(_state, _state.player())
+	WarActions.declare_war(_state, _state.player(), "money")
 	assert_eq(Economy.anger_change(_state, mine), change + Rules.WAR_ANGER)
 	_state.player().plan = "press"
 	assert_eq(Economy.anger_change(_state, mine), change + Rules.WAR_ANGER + Rules.PRESS_ANGER)
@@ -103,7 +105,7 @@ func test_guarding_adds_security_only_with_a_team() -> void:
 
 func test_raids_take_money_during_a_war() -> void:
 	var player := _state.player()
-	WarActions.declare_war(_state, player)
+	WarActions.declare_war(_state, player, "money")
 	WarActions.set_plan(player, "raid")
 	var cash := player.cash
 	War.fight(_state)
@@ -114,7 +116,7 @@ func test_raids_take_money_during_a_war() -> void:
 func test_winning_takes_the_district() -> void:
 	var target := _state.districts[0]
 	target.anger = 10
-	_nearly_over(Rules.WAR_GOAL, target)
+	_nearly_over(Rules.WAR_GOAL, "district", target)
 	var news := War.fight(_state)
 	assert_eq(news.winner, GameState.PLAYER)
 	assert_eq(target.owner, GameState.PLAYER)
@@ -124,7 +126,7 @@ func test_winning_takes_the_district() -> void:
 
 func test_a_district_that_left_the_loser_is_replaced_by_money() -> void:
 	var target := _state.districts[0]
-	_nearly_over(Rules.WAR_GOAL, target)
+	_nearly_over(Rules.WAR_GOAL, "district", target)
 	target.owner = District.NOBODY
 	var news := War.fight(_state)
 	assert_eq(news.paid, Rules.REPARATIONS)
@@ -152,13 +154,27 @@ func test_a_close_war_is_a_draw_and_peace_follows() -> void:
 
 
 func test_the_score_is_shown_from_the_players_side() -> void:
-	WarActions.declare_war(_state, _state.rival())
+	WarActions.declare_war(_state, _state.rival(), "money")
 	_state.war.score = 20.0
 	assert_eq(War.player_score(_state), -20)
 
 
+func test_votes_won_in_a_war_count_once() -> void:
+	_nearly_over(Rules.WAR_GOAL, "votes")
+	assert_eq(War.fight(_state).votes, Rules.WAR_VOTES)
+	assert_eq(_state.vote_shift, Rules.WAR_VOTES)
+	_state.turn = Rules.ELECTION_TURNS[0]
+	Elections.hold(_state)
+	assert_eq(_state.vote_shift, 0)
+	_state.turn = Rules.LAST_TURN
+	_state.player().schemed = false
+	assert_false(WarActions.declare_war(_state, _state.player(), "votes"), "no election left")
+
+
 func test_every_quarter_of_a_war_has_one_alert() -> void:
-	WarActions.declare_war(_state, _state.player(), _state.districts[0])
+	WarActions.declare_war(_state, _state.player(), "district", _state.districts[0])
+	# Without cash the rival can't buy enough of the city to end the game early.
+	_state.rival().cash = 0
 	var quarters := 0
 	while _state.is_at_war():
 		_state.alerts.clear()
@@ -175,7 +191,7 @@ func test_every_quarter_of_a_war_has_one_alert() -> void:
 
 
 func test_a_war_survives_saving() -> void:
-	WarActions.declare_war(_state, _state.player(), _state.districts[0])
+	WarActions.declare_war(_state, _state.player(), "district", _state.districts[0])
 	War.fight(_state)
 	var copy := GameState.from_data(bytes_to_var(var_to_bytes(_state.to_data())))
 	assert_eq(copy.to_data(), _state.to_data())

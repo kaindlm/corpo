@@ -48,3 +48,14 @@ func test_a_war_alert_opens_the_mercs() -> void:
 	assert_string_contains(_main.state.alerts[0].text, _main.state.districts[8].title())
 	_press("Open mercs")
 	assert_not_null(_fact("War score"))
+
+
+func test_fight_for_votes() -> void:
+	_start()
+	var state := _main.state
+	state.player().team_level = 1
+	state.turn = Rules.FIRST_WAR_TURN
+	_main.open_mercs()
+	_press("Fight for votes")
+	assert_eq(state.war.aim, "votes")
+	assert_string_contains(_fact("War aim").text, "vote")

@@ -7,11 +7,13 @@ signal menu_pressed
 signal research_pressed
 signal rival_pressed
 signal mercs_pressed
+signal election_pressed
 signal turn_pressed
 
-enum Tab { NONE, RESEARCH, RIVAL, MERCS }
+enum Tab { NONE, RESEARCH, RIVAL, MERCS, ELECTION }
 
 const TARGET_CELLS := 15
+const NARROWEST_BAR := 60.0
 const SPACE := 10.0
 const TURN_SIZE := Vector2(280, 100)
 
@@ -72,6 +74,7 @@ func show_turn(state: GameState, reading_alert: bool, tab := Tab.NONE) -> void:
 		[research_pressed, "flask", "Research", Tab.RESEARCH],
 		[rival_pressed, "eye", "Rival", Tab.RIVAL],
 		[mercs_pressed, "swords", "Mercs", Tab.MERCS],
+		[election_pressed, "ballot", "Election", Tab.ELECTION],
 	]
 	for made: Array in tabs:
 		var opened: Signal = made[0]
@@ -140,6 +143,10 @@ func _stocks(state: GameState) -> Array[Fact]:
 		"Pay for upgrades and new buildings. You make %d a quarter, and factories make more."
 		% made.materials
 	)
+	var influence := (
+		"Wins undecided votes in elections. You make %d a quarter, and media makes more."
+		% made.influence
+	)
 	var use := Economy.power_use(state, player)
 	var supply := Economy.power_supply(state, player)
 	var power := "What you use, out of what you have. Power districts add more."
@@ -149,6 +156,7 @@ func _stocks(state: GameState) -> Array[Fact]:
 	return [
 		Fact.new("flask", str(player.science), "Science", science),
 		Fact.new("box", str(player.materials), "Materials", materials),
+		Fact.new("star", str(player.influence), "Influence", influence),
 		Fact.new(
 			"power",
 			"%d/%d" % [use, supply],
@@ -186,6 +194,8 @@ func _show_board(state: GameState) -> void:
 	var share := minf(1, float(income) / target)
 	var bar := CellBar.new(TARGET_CELLS, 15).show_parts([[0.0, share, color]])
 	bar.size_flags_stretch_ratio = 4
+	# On a narrow screen a sliver of a bar would say nothing. The numbers next to it stay.
+	bar.resized.connect(func() -> void: bar.modulate.a = float(bar.size.x >= NARROWEST_BAR))
 	_figures.add_child(bar)
 	var words := Look.row(0)
 	words.add_child(Look.gap(12))

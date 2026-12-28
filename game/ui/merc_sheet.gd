@@ -25,6 +25,8 @@ static func fill(sheet: Sheet, state: GameState, act: Callable) -> void:
 		sheet.add(_train(player, act))
 	if not state.is_at_war():
 		sheet.add(war_row(state, "money", null, act))
+		if Elections.next_turn(state.turn):
+			sheet.add(war_row(state, "votes", null, act))
 	sheet.next_column()
 	var plans := Look.column(8)
 	for plan in Rules.PLANS:
@@ -49,12 +51,16 @@ static func war_row(state: GameState, aim: String, target: District, act: Callab
 		"Reparations",
 		"The most the loser pays, whoever started the war."
 	)
-	if aim == "district":
+	if aim == "votes":
+		name_of_it = "Fight for votes"
+		var note := "Added to your share of the next election if you win the war."
+		prize = Fact.new("ballot", "+%d%%" % Rules.WAR_VOTES, "Votes", note)
+	elif aim == "district":
 		name_of_it = "Fight for it"
 		prize = Fact.new("land", "+1", "District", "You get the district if you win the war.")
 	return ActionRow.listed(
 		Fact.new("swords", "", name_of_it, about),
-		act.bind(WarActions.declare_war.bind(state, player, target), false),
+		act.bind(WarActions.declare_war.bind(state, player, aim, target), false),
 		[prize],
 		Look.money(Rules.WAR_COST),
 		not WarActions.can_declare_war(state, player)
@@ -106,6 +112,8 @@ static func _score(sheet: Sheet, state: GameState) -> void:
 	var aim := "up to %s" % Look.money(Rules.REPARATIONS)
 	if war.aim == "district":
 		aim = state.districts[war.target].title()
+	elif war.aim == "votes":
+		aim = "%d%% of the vote" % Rules.WAR_VOTES
 	var quarter := "%d/%d" % [war.turns, Rules.WAR_TURNS]
 	var draw := "A score within %d of zero is a draw at the end." % Rules.WAR_DRAW
 	var anger := "Added every quarter in every district either corp owns."

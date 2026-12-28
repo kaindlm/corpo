@@ -5,8 +5,8 @@ extends RefCounted
 ## "tech", a finished project,
 ## "facts", a list of [icon, figure, name, explanation], shown as icons,
 ## "earned", what each district and the rival made, which the interface shows as a table,
-## "goto", the index of a district or "research" or
-## "mercs", for a button that opens it, and
+## "goto", the index of a district or "research",
+## "mercs" or "election", for a button that opens it, and
 ## "options", which makes it a decision. See Events.
 
 
@@ -79,6 +79,7 @@ static func report_facts(state: GameState, left: int) -> Array:
 	var facts := [
 		["flask", "+%d" % made.science, "Science", "What came in last quarter."],
 		["box", "+%d" % made.materials, "Materials", "What came in last quarter."],
+		["star", "+%d" % made.influence, "Influence", "What came in last quarter."],
 	]
 	if left:
 		var thousands := maxi(roundi(left / 1000.0), 1)
@@ -141,6 +142,8 @@ static func war_declared(state: GameState) -> Dictionary:
 	var wants := "up to $%dM" % Rules.REPARATIONS
 	if state.war.aim == "district":
 		wants = state.districts[state.war.target].title()
+	elif state.war.aim == "votes":
+		wants = "%d%% of the vote in the next election" % Rules.WAR_VOTES
 	return {
 		"title": "%s has declared war" % state.rival().title(),
 		"text": "It wants %s." % wants,
@@ -191,10 +194,57 @@ static func _war_over(state: GameState, news: Dictionary) -> Dictionary:
 		var place := state.districts[news.district].title()
 		alert.text = "%s is yours now." % place if won else "%s belongs to them now." % place
 		alert.goto = news.district
+	elif news.votes:
+		var side := "yours" if won else "theirs"
+		alert.text = "%d%% of the next vote is already %s." % [news.votes, side]
 	else:
 		var figure := ("+$%dM" if won else "−$%dM") % news.paid
 		alert.facts = [["coin", figure, "Reparations", "Paid by the corp that lost."]]
 	return alert
+
+
+static func election_due(state: GameState) -> Dictionary:
+	var votes := Elections.poll(state)
+	var split := "They follow whoever spends more influence, in proportion."
+	return {
+		"title": "Election this quarter",
+		"text": "Residents vote when the quarter ends.",
+		"facts":
+		[
+			[
+				"ballot",
+				"%d%%" % roundi(votes[GameState.PLAYER]),
+				"Your votes",
+				"Residents of your districts below %d anger." % Rules.PROTEST
+			],
+			["people", "%d%%" % roundi(votes.undecided), "Undecided", split],
+			[
+				"hall",
+				"+%d%%" % roundi(Rules.CITY_HALL_INCOME * 100),
+				"City hall",
+				"What the winner earns on top until the next election."
+			],
+		],
+		"goto": "election",
+	}
+
+
+## The election is what Elections.hold returned.
+static func election_result(state: GameState, election: Dictionary) -> Dictionary:
+	var won: bool = election.winner == GameState.PLAYER
+	var spent := (
+		"What you spent. %s spent %d." % [state.rival().title(), election.spent[GameState.RIVAL]]
+	)
+	return {
+		"title": "%s won city hall" % ("You" if won else state.rival().title()),
+		"text": "",
+		"facts":
+		[
+			["ballot", "%d%%" % election.votes, "Your votes", "Your share of the whole vote."],
+			["star", str(election.spent[GameState.PLAYER]), "Influence", spent],
+		],
+		"goto": "election",
+	}
 
 
 static func unpaid_team(corp: Corp) -> Dictionary:

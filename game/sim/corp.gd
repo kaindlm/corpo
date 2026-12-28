@@ -8,6 +8,8 @@ const FIELDS: Array[String] = [
 	"cash",
 	"science",
 	"materials",
+	"influence",
+	"pledge",
 	"techs",
 	"researching",
 	"schemed",
@@ -22,6 +24,9 @@ var id := ""
 var cash := Rules.START_CASH
 var science := 0
 var materials := Rules.START_MATERIALS
+var influence := Rules.START_INFLUENCE
+## Percent of its influence it will spend on the next election. It stays until it is changed.
+var pledge := 50
 var techs: Array[String] = []
 var researching := ""
 ## Whether this turn's one scheme has been used.

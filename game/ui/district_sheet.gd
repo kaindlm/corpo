@@ -47,7 +47,7 @@ static func effect_fact(industry: String, level := 1, color := Look.text) -> Fac
 		"factory": ["box", Look.change(Rules.FACTORY_MATERIALS * level)],
 		"clinic": ["flask", Look.change(Rules.CLINIC_SCIENCE * level)],
 		"housing": ["people", "%dk" % roundi(Rules.HOUSING_HOMES / 1000.0)],
-		"media": ["anger", Look.change(-Rules.MEDIA_CALM)],
+		"media": ["star", Look.change(Rules.MEDIA_INFLUENCE * level)],
 		"security": ["security", Look.change(Rules.NEXT_DOOR_SECURITY)],
 	}
 	var part: Array = parts[industry]

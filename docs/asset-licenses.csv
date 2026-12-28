@@ -50,6 +50,7 @@ assets/fonts/ibm_plex_sans_condensed_medium.ttf,IBM Corp.,OFL-1.1,https://github
 assets/fonts/ibm_plex_sans_condensed_semibold.ttf,IBM Corp.,OFL-1.1,https://github.com/google/fonts/tree/main/ofl/ibmplexsanscondensed
 assets/fonts/ibm_plex_sans_condensed_ofl.txt,IBM Corp.,OFL-1.1,https://github.com/google/fonts/tree/main/ofl/ibmplexsanscondensed
 assets/icons/anger.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/ballot.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/bill.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/box.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/cash.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
@@ -65,6 +66,7 @@ assets/icons/factory.svg,Corpo project (made with Claude),Project-owned,art/icon
 assets/icons/fire.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/flag.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/flask.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/hall.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/horn.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/housing.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/key.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
@@ -84,6 +86,7 @@ assets/icons/raid.svg,Corpo project (made with Claude),Project-owned,art/icons/i
 assets/icons/restart.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/robot.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/security.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/star.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/strike.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/swords.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/tag.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py

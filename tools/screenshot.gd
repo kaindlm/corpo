@@ -27,6 +27,7 @@ var _screens := {
 	"bridge": _open_bridge,
 	"mercs": _open_mercs,
 	"war": _open_war,
+	"election": _open_election,
 	"rival": func(main: Main) -> void: main.open_rival(),
 	"end": _end_game,
 }
@@ -131,6 +132,14 @@ func _open_war(main: Main) -> void:
 		"attacker": GameState.RIVAL, "aim": "district", "target": 5, "score": -24.0, "turns": 2
 	}
 	_open_mercs(main)
+
+
+func _open_election(main: Main) -> void:
+	main.state.city_hall = GameState.RIVAL
+	main.state.landslides = [1, 0]
+	main.state.player().influence = 14
+	main.refresh()
+	main.open_election()
 
 
 func _open_decision(main: Main) -> void:

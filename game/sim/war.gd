@@ -4,7 +4,7 @@ extends RefCounted
 
 
 ## Returns what happened: "plans" by corp index, and once the war is over "winner" (a corp index, or
-## -1 for a draw), "paid" and "district" (an index, or -1). Empty in peacetime.
+## -1 for a draw), "paid", "district" (an index, or -1) and "votes". Empty in peacetime.
 static func fight(state: GameState) -> Dictionary:
 	if not state.is_at_war():
 		return {}
@@ -53,13 +53,17 @@ static func _settle(state: GameState, attacker: Corp, defender: Corp) -> Diction
 	var war := state.war
 	state.war = {}
 	state.peace_until = state.turn + 1 + Rules.PEACE_TURNS
-	var news := {"winner": -1, "paid": 0, "district": -1}
+	var news := {"winner": -1, "paid": 0, "district": -1, "votes": 0}
 	if war.score > Rules.WAR_DRAW:
 		news.winner = attacker.index
-		# A district that left the loser during the war can't be handed over, so money has to do.
+		# The loser may no longer own the district, or the last election may be over. Then it pays.
 		if war.aim == "district" and state.districts[war.target].owner == defender.index:
 			WarActions.occupy(state.districts[war.target], attacker)
 			news.district = war.target
+		elif war.aim == "votes" and Elections.next_turn(state.turn) > 0:
+			var toward_player := 1 if attacker.index == GameState.PLAYER else -1
+			state.vote_shift = Rules.WAR_VOTES * toward_player
+			news.votes = Rules.WAR_VOTES
 		else:
 			news.paid = _pay(defender, attacker, Rules.REPARATIONS)
 	elif war.score < -Rules.WAR_DRAW:

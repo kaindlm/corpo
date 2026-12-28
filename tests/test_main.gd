@@ -146,7 +146,11 @@ func test_a_fact_explains_itself_without_doing_anything() -> void:
 func test_every_fact_has_something_to_say() -> void:
 	_start()
 	var openers: Array[Callable] = [
-		_main.open_research, _main.open_rival, _main.open_mercs, _main.open_menu
+		_main.open_research,
+		_main.open_rival,
+		_main.open_mercs,
+		_main.open_election,
+		_main.open_menu
 	]
 	for i in Rules.DISTRICTS:
 		openers.append(_main.open_district.bind(i))
@@ -196,7 +200,11 @@ func test_the_interface_takes_the_color_of_the_corp() -> void:
 func test_buttons_are_big_enough_and_text_is_readable() -> void:
 	_start()
 	var openers: Array[Callable] = [
-		_main.open_research, _main.open_rival, _main.open_mercs, _main.open_menu
+		_main.open_research,
+		_main.open_rival,
+		_main.open_mercs,
+		_main.open_election,
+		_main.open_menu
 	]
 	for i in [0, 4, 6, 8]:
 		openers.append(_main.open_district.bind(i))
