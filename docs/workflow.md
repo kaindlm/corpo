@@ -18,6 +18,10 @@ Done when: a list of results someone can check.
 How to test: steps on a phone, and what the automated tests cover.
 ```
 
+## Approved screens
+
+GitHub compares every screen with the approved image in `tests/screens/` and fails when one changes. The failed run links a before and after image. If the change is intended, run `tools/screenshot.sh` and `tools/compare_screens.sh --accept`, then commit the new images. Merging them is Matt's approval of the new look.
+
 ## Release checklist
 
 - All checks pass on the exact commit being released.

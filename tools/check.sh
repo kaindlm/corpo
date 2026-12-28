@@ -5,8 +5,8 @@ source "$(dirname "$0")/env.sh"
 cd "$ROOT"
 
 python3 tools/check_assets.py
-"$VENV/bin/gdformat" --check game tests
-"$VENV/bin/gdlint" game tests
+"$VENV/bin/gdformat" --check game tests tools
+"$VENV/bin/gdlint" game tests tools
 
 mkdir -p build && touch build/.gdignore
 "$GODOT" --headless --path . --import > build/import.log 2>&1 || { cat build/import.log; exit 1; }
