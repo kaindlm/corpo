@@ -20,6 +20,11 @@ const STEEL := Color(0.12, 0.125, 0.15)
 const CONCRETE := Color(0.15, 0.14, 0.15)
 const RUST := Color(0.3, 0.1, 0.045)
 
+## Leave empty for the whole city, or set to keep only what stands inside this area.
+var only := Rect2()
+## The main pieces inside that area, for building the same block in another style.
+var plan := []
+
 var _dice := RandomNumberGenerator.new()
 var _parts := {}
 var _low := PackedVector3Array()
@@ -35,6 +40,10 @@ func build(folder: String) -> void:
 		for z in range(-4, 4):
 			_block(Vector3(x + 0.5, 0, z + 0.5) * PITCH)
 	_streets()
+	for key: Array in _parts:
+		if key[0] in STYLES + ["sign", "tank"]:
+			for part: Array in _parts[key]:
+				_note_part(key[0], part[0], part[2])
 	_assemble(folder)
 
 
@@ -43,11 +52,27 @@ func scroll_ads(share: float) -> void:
 
 
 func _add(kind: String, at: Transform3D, color: Color, own := Color(0, 0, 0, 0)) -> void:
+	if only.has_area() and not only.has_point(Vector2(at.origin.x, at.origin.z)):
+		return
 	# Grouped in squares of two blocks, so whatever is off screen is skipped.
 	var key := [kind, floori(at.origin.x / PITCH / 2), floori(at.origin.z / PITCH / 2)]
 	if not _parts.has(key):
 		_parts[key] = []
 	_parts[key].append([at, color, own])
+
+
+func _note(kind: String, at: Vector3, more: Dictionary) -> void:
+	if only.has_point(Vector2(at.x, at.z)):
+		more.merge({"kind": kind, "at": [at.x, at.y, at.z]})
+		plan.append(more)
+
+
+func _note_part(kind: String, at: Transform3D, own: Color) -> void:
+	var size := at.basis.get_scale()
+	var more := {"size": [size.x, size.y, size.z], "side": absf(at.basis.z.z) > 0.5}
+	if kind == "sign":
+		more.merge({"wide": own.r > 0.5, "which": roundi(own.g), "scroll": own.a})
+	_note(kind, at.origin, more)
 
 
 func _box(kind: String, size: Vector3, at: Vector3, color: Color, own := Color(0, 0, 0, 0)) -> void:
@@ -68,6 +93,8 @@ func _glow(at: Vector3, size: float, color: Color) -> void:
 
 ## Paints a sign's light into the maps that the walls and streets read.
 func _shine(at: Vector3, color: Color, strength: float, reach: float, high := false) -> void:
+	if only.has_area() and not only.has_point(Vector2(at.x, at.z)):
+		return
 	var middle := Vector2(at.x, at.z) / (HALF_WIDTH * 2) * MAP + Vector2.ONE * MAP / 2.0
 	var wide := reach / (HALF_WIDTH * 2) * MAP
 	var most := ceili(wide * 2.2)
@@ -107,6 +134,7 @@ func _block(middle: Vector3) -> void:
 
 ## A low market in place of a building, which opens up the view between towers.
 func _market(at: Vector3) -> void:
+	_note("market", at, {})
 	for x in 4:
 		for z in 3:
 			var spot := at + Vector3((x - 1.5) * 3.8, 0, (z - 1) * 4.8)
@@ -359,6 +387,9 @@ func _blade(at: Vector3, out: Vector3, room: float) -> void:
 			if _chance(0.45):
 				var bar := side * 0.4 + out * 0.13 + Vector3.UP * _dice.randf_range(0.45, 0.95)
 				_box("light", bar, middle + out * edge * 0.42, tone * 2.2)
+	_note(
+		"blade", spot, {"count": count, "side": out.z > 0.5, "color": [color.r, color.g, color.b]}
+	)
 	_glow(spot + side * 0.4, 7.0, color * 0.16)
 	_shine(spot + out * 2, color, 0.6, 6.0)
 
