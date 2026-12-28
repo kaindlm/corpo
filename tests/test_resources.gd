@@ -146,7 +146,9 @@ func test_the_player_hears_about_income_levels() -> void:
 func test_the_report_mentions_shortages_and_people_leaving() -> void:
 	_mine().level = 3
 	_state.districts[7].level = 3
-	var text: String = Alerts.report(_state, 10, 4200).text
-	assert_string_contains(text, "4,000 people moved out")
-	assert_string_contains(text, "short of power")
-	assert_eq(Alerts.report(_state, 10).text.count("moved out"), 0)
+	var titles := func(facts: Array) -> Array:
+		return facts.map(func(f: Array) -> String: return f[2])
+	var facts := Alerts.report_facts(_state, 4200)
+	assert_has(titles.call(facts), "Power shortage")
+	assert_has(facts.map(func(f: Array) -> String: return f[1]), "−4k")
+	assert_does_not_have(titles.call(Alerts.report_facts(_state, 0)), "Moved out")
