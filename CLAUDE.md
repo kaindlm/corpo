@@ -1,0 +1,32 @@
+# Corpo
+
+Mobile game in Godot 4.8 with GDScript, Android first. The game design has not been chosen yet. The current scene is a placeholder, so don't treat it as design direction.
+
+## Commands
+
+- `tools/setup.sh` installs Godot and the Python tools. Add `--art` for Blender.
+- `tools/check.sh` runs asset, style and game tests. Run it before every push.
+- `tools/screenshot.sh` renders the main scene to `build/screenshot.png`. Look at it after any visual change.
+- `tools/build_android.sh` needs the Android SDK and normally runs on GitHub.
+
+## Layout
+
+- `game/` scenes and scripts, `tests/` GUT tests
+- `assets/` files the game loads, `art/` the scripts and source files that make them
+- `docs/` workflow, specs and decisions
+- `addons/` third-party code; don't edit it
+
+## Approvals
+
+Matt approves three things: the spec before building, the merge into `main`, and every release. Never merge, publish a release, or upload a build to a store or tester without Matt's explicit approval of that specific step. GitHub can't enforce this, because agents act through Matt's account.
+
+Also ask before spending money, accepting legal terms, or adding an outside service, plugin or dependency. See `docs/workflow.md`.
+
+## Rules
+
+- Use only free, open source tools and assets. Every file in `assets/` needs a row in `docs/asset-licenses.csv`.
+- Make generated assets reproducible: change the script in `art/`, then rerun it.
+- New game logic needs a test. Never skip or weaken a test to make a check pass.
+- Godot can exit with 0 after a script error, so read its output.
+- Never commit keys, passwords or signing files.
+- Record choices that would be costly to reverse in `docs/decisions.md`.

@@ -1,0 +1,97 @@
+name: Checks
+
+on: push
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests, style and licenses
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/corpo/godot-4.8-stable
+          key: godot-4.8-stable
+      - run: tools/setup.sh
+      - run: tools/check.sh
+      - name: Screenshot
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq xvfb libgl1-mesa-dri libxcursor1 libxinerama1 libxrandr2 libxi6
+          tools/screenshot.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          path: build/screenshot.png
+          archive: false
+          retention-days: 14
+
+  android:
+    name: Android build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/corpo/godot-4.8-stable
+          key: godot-4.8-stable
+      - uses: actions/cache@v6
+        with:
+          path: ~/.local/share/godot/export_templates
+          key: android-template-4.8-stable
+      # Keeping the same debug key lets a new build install over the last one.
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/corpo/debug.keystore
+          key: debug-keystore-1
+      - run: tools/setup.sh
+      - run: JAVA_HOME="$JAVA_HOME_17_X64" tools/build_android.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          path: build/corpo-debug.apk
+          archive: false
+          retention-days: 14
+
+  emulator:
+    name: Android install and launch
+    needs: android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: corpo-debug.apk
+          path: build
+          skip-decompress: true
+      - name: Start the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          image="system-images;android-34;google_apis;x86_64"
+          (yes || true) | sdkmanager --install emulator platform-tools "$image" > /dev/null
+          echo no | avdmanager create avd -n phone -k "$image" -d pixel_6
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim \
+            -no-snapshot -gpu swiftshader_indirect -memory 4096 > emulator.log 2>&1 &
+          "$ANDROID_HOME/platform-tools/adb" wait-for-device
+          timeout 300 bash -c 'until [[ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 3; done'
+      - name: Install and open the game
+        run: PATH="$ANDROID_HOME/platform-tools:$PATH" tools/smoke_android.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: emulator-results
+          path: |
+            build/device.png
+            build/logcat.txt
+            emulator.log
+          retention-days: 7
