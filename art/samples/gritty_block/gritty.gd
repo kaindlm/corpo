@@ -1,7 +1,7 @@
 extends SceneTree
 ## Renders the gritty block. Run through render.sh.
 ## Pass a number of frames to also save that many, 24 for each second, or "cost" to time each
-## effect. There is no graphics chip in the workspace, so those times only compare effects.
+## effect. Add "uptown" first for the high-income block. There is no graphics chip in the workspace, so those times only compare effects.
 
 
 func _init() -> void:
@@ -16,16 +16,17 @@ func _run() -> void:
 	root.add_child(camera)
 	var block := GrittyBlock.new()
 	root.add_child(block)
+	var request := OS.get_cmdline_user_args()
+	block.high_income = "uptown" in request
 	block.build(camera)
 	block.show_time(2.0)
-	await _save("res://build/gritty/gritty.png", 4)
+	await _save("res://build/gritty/%s.png" % ("uptown" if block.high_income else "gritty"), 4)
 	print("%d triangles in the block" % block.triangles())
 	var drawn := RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME
 	print("%d triangles drawn" % RenderingServer.get_rendering_info(drawn))
-	var request := OS.get_cmdline_user_args()
 	if "cost" in request:
 		await _compare_costs(block)
-	var frames := int(request[0]) if request else 0
+	var frames := int(request[-1]) if request else 0
 	for i in frames:
 		block.show_time(2.0 + i / 24.0)
 		await _save("res://build/gritty/frame_%03d.jpg" % i, 1)

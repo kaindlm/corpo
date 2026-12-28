@@ -3,15 +3,17 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bwunxla8xqa0"
-path="res://.godot/imported/ads.jpg-9396e2c0d1c4f161c8d7ad11f867f04f.ctex"
+path.s3tc="res://.godot/imported/ads.jpg-9396e2c0d1c4f161c8d7ad11f867f04f.s3tc.ctex"
+path.etc2="res://.godot/imported/ads.jpg-9396e2c0d1c4f161c8d7ad11f867f04f.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://game/prototypes/gritty_block/textures/ads.jpg"
-dest_files=["res://.godot/imported/ads.jpg-9396e2c0d1c4f161c8d7ad11f867f04f.ctex"]
+dest_files=["res://.godot/imported/ads.jpg-9396e2c0d1c4f161c8d7ad11f867f04f.s3tc.ctex", "res://.godot/imported/ads.jpg-9396e2c0d1c4f161c8d7ad11f867f04f.etc2.ctex"]
 
 [params]
 

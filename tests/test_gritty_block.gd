@@ -62,3 +62,13 @@ func test_only_the_asked_number_of_blocks_shows() -> void:
 		func(node: Node) -> bool: return node.is_in_group("block_copy") and node.visible
 	)
 	assert_eq(copies.size(), 4)
+
+
+func test_the_high_income_block_loads() -> void:
+	var block := GrittyBlock.new()
+	var camera := Camera3D.new()
+	add_child_autofree(camera)
+	add_child_autofree(block)
+	block.high_income = true
+	block.build(camera)
+	assert_gt(block.triangles(), 50000)

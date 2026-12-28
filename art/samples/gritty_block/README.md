@@ -4,6 +4,7 @@ One block of the city look sample, rebuilt to look realistic and worn, so Matt c
 
 - `textures.py` makes nine worn surfaces. `photos.py` then replaces all but the cloth with CC0 photo textures from Poly Haven, listed in `photo-licenses.csv`.
 - `block.py` rebuilds the block listed in `plan.json` and uses Blender to work out its soft light, which is stored at each corner. It writes `block.bin`, which is not committed.
+- `uptown.py` builds the high-income block on the same lot with cleaner surfaces, and writes `uptown.bin`. Add `ads` to remake its ads. `render.sh pack uptown` and `render.sh gritty uptown` then work as below. It has about 87,000 triangles.
 - `render.sh pack` turns `block.bin` into the meshes in `game/prototypes/gritty_block/`, which holds the scene, its shaders and the phone test app.
 - `render.sh gritty` renders the picture, `render.sh gritty 120` also saves 120 video frames, `render.sh gritty cost` compares the effects, and `render.sh current` renders the older look and rewrites `plan.json`.
 

@@ -1,4 +1,4 @@
-"""Replaces eight of the generated surfaces with photo textures from Poly Haven.
+"""Fetches photo textures from Poly Haven, eight of them in place of generated surfaces.
 
 Run after textures.py: python art/samples/gritty_block/photos.py
 Every Poly Haven texture is CC0, so it can be used and shared freely. photo-licenses.csv lists
@@ -26,6 +26,16 @@ PHOTOS = {
     "roof": ("bitumen", 0.8),
     "asphalt": ("asphalt_02", 0.7),
     "paving": ("large_square_pattern_01", 0.7),
+}
+# The same for the high-income block, with the brightness to aim for instead.
+UPTOWN = {
+    "stone": ("marble_01", 0.55, 0.4),
+    "pale": ("stone_tile_wall", 0.8, 0.45),
+    "slate": ("concrete_tile_facade", 0.6, 0.07),
+    "steel": ("clean_asphalt", 0.3, 0.25),
+    "flagstone": ("granite_tile_04", 0.5, 0.2),
+    "deck": ("wood_floor_deck", 0.65, 0.12),
+    "grass": ("leafy_grass", 0.9, 0.09),
 }
 
 
@@ -72,12 +82,15 @@ def save(name, pixels):
 def main():
     rows = ["path,author,license,source"]
     with tempfile.TemporaryDirectory() as folder:
-        for surface, (name, keep) in PHOTOS.items():
+        todo = {
+            surface: (name, keep, linear(load(TEXTURES / f"{surface}_color.jpg")).mean())
+            for surface, (name, keep) in PHOTOS.items()
+        } | UPTOWN
+        for surface, (name, keep, level) in todo.items():
             color = linear(fetch(name, "diff", folder))
-            before = linear(load(TEXTURES / f"{surface}_color.jpg")).mean()
             grey = color.mean(-1, keepdims=True)
             color = grey + (color - grey) * keep
-            save(f"{surface}_color", encoded(color * before / color.mean()))
+            save(f"{surface}_color", encoded(color * level / color.mean()))
             detail = fetch(name, "nor_gl", folder)
             detail[..., 2] = fetch(name, "rough", folder)[..., 0]
             save(f"{surface}_detail", detail)

@@ -44,11 +44,14 @@ SIGN_LIGHT = {
 WHITE = (1, 1, 1)
 
 dice = random.Random(4)
+# Lets another block use its own surfaces in place of these. See uptown.py.
+swaps = {}
 quads = {name: [] for name in MATERIALS}
 
 
 def quad(mat, a, b, c, d, tint=WHITE, uv=None, more=(0, 0, 0, 0), alpha=0.0, glow=None):
     """Corners run anticlockwise as seen from the front. glow is the light it gives off."""
+    mat = swaps.get(mat, mat)
     points = np.array([a, b, c, d], dtype=float)
     if uv is None:
         normal = np.abs(np.cross(points[1] - points[0], points[3] - points[0]))
@@ -202,7 +205,7 @@ def window(spot, x0, y0, wide, high, depth, along, out, lit, look):
         box(dice.choice(["corrugated", "metal"]), flat + UP * high, middle, (0.6, 0.55, 0.5))
         return
     on = dice.random() < lit
-    color = dice.choices([WARM, COLD, TUBE, (1.0, 0.75, 0.5)], [5, 2, 3, 4])[0]
+    color = dice.choices([WARM, COLD, TUBE, (1.0, 0.75, 0.5)], look["lamps"])[0]
     pane(spot(x0, y0, depth), along, wide, high, on, color, out)
     frame = look["frame"]
     parts = look["parts"]
@@ -212,7 +215,7 @@ def window(spot, x0, y0, wide, high, depth, along, out, lit, look):
     for y in (0, 0.68, 1) if look["ledges"] else (0, 1):
         size = np.abs(along) * wide + np.abs(out) * 0.09 + UP * 0.07
         box("metal", size, spot(x0 + wide / 2, y0 + high * y, depth - 0.04), frame, cell=9)
-    if kind < look["boarded"] + 0.13:
+    if kind < look["boarded"] + look["shuttered"]:
         cover = high * dice.uniform(0.3, 0.7)
         at = spot(x0 + wide / 2, y0 + high - cover / 2, depth - 0.1)
         box("corrugated", flat + UP * cover, at, (0.7, 0.68, 0.62))
@@ -324,7 +327,8 @@ def tower(low, size, floors, look, extras=True):
     if extras:
         pipes(left_front, X, Z, wide, high)
         pipes(right_front, -Z, X, deep, high)
-    parapet(low + UP * high, wide, deep, look)
+    if look["parapet"]:
+        parapet(low + UP * high, wide, deep, look)
 
 
 def parapet(at, wide, deep, look):
@@ -686,7 +690,7 @@ def dumpster(at, turn):
     rubbish(at + (0.3, 0, 1.0), 4)
 
 
-def streets():
+def streets(sidewalk="paving"):
     low, high = -16.0, 62.0
     sheet("asphalt", (low, 0, high), (high, 0, high), (high, 0, low), (low, 0, low), 1.0)
     far = 130.0
@@ -695,7 +699,7 @@ def streets():
         ((-far, low), (low, high)), ((high, low), (far, high)),
     ):  # fmt: skip
         sheet("asphalt", (a[0], 0, b[1]), (b[0], 0, b[1]), (b[0], 0, a[1]), (a[0], 0, a[1]), 13)
-    sheet("paving", (6.5, 0.17, 39.5), (39.5, 0.17, 39.5), (39.5, 0.17, 6.5), (6.5, 0.17, 6.5), 0.8)
+    sheet(sidewalk, (6.5, 0.17, 39.5), (39.5, 0.17, 39.5), (39.5, 0.17, 6.5), (6.5, 0.17, 6.5), 0.8)
     for s, x in ((-1, 6.4), (1, 39.6)):
         box("concrete", (0.25, 0.36, 33.3), (x, 0.0, 23), (0.8, 0.78, 0.74), cell=1.0)
         box("concrete", (33.3, 0.36, 0.25), (23, 0.0, x), (0.8, 0.78, 0.74), cell=1.0)
@@ -711,6 +715,7 @@ def look(**changes):
     base = dict(
         mat="brick", tint=WHITE, trim="concrete", bay=2.33, opening=(0.56, 1.65), sill=0.85, depth=0.28,
         lit=0.5, ledges=True, bands=False, boarded=0.07, frame=(0.3, 0.28, 0.26), parts=2,
+        shuttered=0.13, lamps=(5, 2, 3, 4), parapet=True,
     )  # fmt: skip
     return base | changes
 
@@ -880,12 +885,12 @@ def surface(color, glow):
     return mat
 
 
-def write(light, open_share):
+def write(light, open_share, name="block"):
     """One group per material: name, corner count, then 20 numbers for each corner."""
-    with open(FOLDER / "block.bin", "wb") as file:
+    with open(FOLDER / f"{name}.bin", "wb") as file:
         file.write(struct.pack("<I", sum(1 for items in quads.values() if items)))
         start = total = 0
-        for name, items in quads.items():
+        for kind, items in quads.items():
             if not items:
                 continue
             rows = []
@@ -900,11 +905,11 @@ def write(light, open_share):
             part = slice(start, start + size)
             data = np.hstack([np.concatenate(rows), light[part], open_share[part, None]])
             assert data.shape[1] == 20
-            file.write(struct.pack("<16sI", name.encode(), size))
+            file.write(struct.pack("<16sI", kind.encode(), size))
             file.write(data.astype("<f4").tobytes())
             start += size
             total += len(items) * 2
-            print(f"{name}: {len(items) * 2} triangles")
+            print(f"{kind}: {len(items) * 2} triangles")
     print(f"{total} triangles in all")
 
 

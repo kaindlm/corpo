@@ -1,6 +1,6 @@
 extends SceneTree
 ## Turns block.bin into the two meshes the test app loads, and the ads into a smaller image.
-## Run after block.py: render.sh pack
+## Run after block.py: render.sh pack. After uptown.py: render.sh pack uptown
 
 const APP := "res://game/prototypes/gritty_block/"
 const FOLDER := "res://art/samples/gritty_block/"
@@ -9,11 +9,20 @@ const ADS := "res://art/samples/city_look/ads.png"
 const STRIDE := 20
 ## Roofs, paving and the road are never seen in a reflection, so they are kept apart. The road
 ## is on its own because copies of the block share it.
-const MESHES := {"roof": "paving", "paving": "paving", "asphalt": "road"}
+const MESHES := {
+	"roof": "paving",
+	"paving": "paving",
+	"flagstone": "paving",
+	"grass": "paving",
+	"asphalt": "road"
+}
 
 
 func _init() -> void:
-	var file := FileAccess.open(FOLDER + "block.bin", FileAccess.READ)
+	var uptown := "uptown" in OS.get_cmdline_user_args()
+	var start := "uptown_" if uptown else ""
+	var source := FOLDER + ("uptown.bin" if uptown else "block.bin")
+	var file := FileAccess.open(source, FileAccess.READ)
 	var meshes := {}
 	for part: String in ["solid", "paving", "road"]:
 		meshes[part] = ArrayMesh.new()
@@ -23,10 +32,12 @@ func _init() -> void:
 		var data := file.get_buffer(count * STRIDE * 4).to_float32_array()
 		_add_surface(meshes[MESHES.get(kind, "solid")], kind, data)
 	for part: String in meshes:
-		ResourceSaver.save(meshes[part], APP + part + ".res", ResourceSaver.FLAG_COMPRESS)
-	var ads := Image.load_from_file(ProjectSettings.globalize_path(ADS))
+		ResourceSaver.save(meshes[part], APP + start + part + ".res", ResourceSaver.FLAG_COMPRESS)
+	var ads := Image.load_from_file(
+		ProjectSettings.globalize_path(FOLDER + "textures/uptown_ads.png" if uptown else ADS)
+	)
 	ads.convert(Image.FORMAT_RGB8)
-	ads.save_jpg(ProjectSettings.globalize_path(APP + "textures/ads.jpg"), 0.92)
+	ads.save_jpg(ProjectSettings.globalize_path(APP + "textures/%sads.jpg" % start), 0.92)
 	print("Packed the block")
 	quit()
 

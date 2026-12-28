@@ -10,6 +10,7 @@ uniform float baked = 1.0;
 uniform float smog = 1.0;
 uniform float wet = 1.0;
 uniform float clear_radius = 22.0;
+uniform float wear = 1.0;
 const vec3 SMOG = vec3(0.066, 0.063, 0.055);
 
 float smog_at(vec3 at) {
@@ -17,7 +18,7 @@ float smog_at(vec3 at) {
 	float drift = texture(noise, at.xz / 70.0 + vec2(clock * 0.004, up / 60.0)).r;
 	float thick = 0.34 * exp(-up / 7.0) + 0.10 + 0.16 * smoothstep(20.0, 40.0, up);
 	float away = smoothstep(clear_radius, clear_radius + 24.0, length(at.xz - vec2(24.0)));
-	return smog * clamp(thick * (0.35 + 1.3 * drift) + away, 0.0, 1.0);
+	return clamp(smog * thick * (0.35 + 1.3 * drift) + away, 0.0, 1.0);
 }
 "
 
@@ -28,6 +29,7 @@ render_mode ambient_light_disabled;
 uniform sampler2D color_map : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D detail_map : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float holds_water = 0.0;
+uniform float polish = 0.0;
 varying vec3 place;
 varying vec3 facing;
 varying vec4 light;
@@ -57,6 +59,7 @@ void fragment() {
 	float grime = smoothstep(0.32, 0.72, run) * (1.0 - flat_top) * 0.62;
 	grime = max(grime, 0.75 * (1.0 - smoothstep(0.1, 0.6, light.a)));
 	grime = max(grime, 0.45 * exp(-abs(place.y) / 1.6) * (1.0 - flat_top));
+	grime *= wear;
 	color = mix(color, color * vec3(0.24, 0.21, 0.18), clamp(grime, 0.0, 1.0));
 	float pool = flat_top * smoothstep(0.52, 0.72, texture(pools, place.xz / 26.0).r) * wet;
 	pool *= holds_water;
@@ -69,6 +72,7 @@ void fragment() {
 	float haze = smog_at(place);
 	ALBEDO = color * (1.0 - haze);
 	ROUGHNESS = mix(clamp(detail.b, 0.3, 1.0), 0.16, max(pool, flat_top * wet * 0.45));
+	ROUGHNESS = mix(ROUGHNESS, 0.25, polish);
 	SPECULAR = 0.5 * (1.0 - haze);
 	EMISSION = mix(color * soft, SMOG + light.rgb * 0.03, haze);
 }
@@ -123,7 +127,7 @@ void fragment() {
 			paint = mix(paint, step(0.5, fract(across / 1.25)), cross_walk);
 			float worn = smoothstep(0.42, 0.68, texture(noise, place.xz / 5.3).r + (fine - 0.5) * 0.5);
 			vec3 white = vec3(0.62, 0.58, 0.50) * (0.6 + 0.6 * fine);
-			color = mix(color, white, clamp(paint, 0.0, 1.0) * (1.0 - 0.8 * worn));
+			color = mix(color, white, clamp(paint, 0.0, 1.0) * (1.0 - 0.8 * worn * wear));
 			float tyres = band(across, 1.1, 0.5) + band(across, 2.4, 0.5);
 			tyres += band(across, 4.2, 0.5) + band(across, 5.5, 0.5);
 			color *= 1.0 - 0.25 * clamp(tyres, 0.0, 1.0);
@@ -132,7 +136,7 @@ void fragment() {
 	} else {
 		pool *= 0.75;
 	}
-	color *= mix(1.0, 0.3, 1.0 - smoothstep(0.1, 0.65, light.a));
+	color *= mix(1.0, 0.3, (1.0 - smoothstep(0.1, 0.65, light.a)) * mix(0.4, 1.0, wear));
 	color *= mix(1.0, 0.55, wet);
 	color = mix(color, color * 0.45, pool * wet);
 	vec2 bump = (detail.xy - 0.5) * vec2(2.0, -2.0) * (1.0 - 0.9 * pool);
@@ -240,7 +244,11 @@ void fragment() {
 	float dust = texture(noise, place.xy / 2.7 + place.z / 2.7).r;
 	float dirt = 0.25 + 0.75 * smoothstep(0.35, 0.8, dust);
 	dirt = clamp(dirt + 0.5 * smoothstep(0.75, 1.0, abs(UV.y - 0.5) * 2.0), 0.0, 1.0);
+	dirt *= wear;
 	vec3 outside = light.rgb * mix(vec3(0.02), vec3(0.10, 0.092, 0.08), dirt);
+	// Clean glass picks up a faint picture of the sky and the lights across the street.
+	float sky = texture(noise, vec2((place.x + place.z) / 60.0, place.y / 25.0)).r;
+	outside += vec3(0.05, 0.062, 0.07) * (1.0 - wear) * (0.3 + 1.4 * smoothstep(0.35, 0.7, sky));
 	room *= 1.0 - 0.55 * dirt;
 	float haze = smog_at(place);
 	ALBEDO = vec3(0.02) * (1.0 - haze);
@@ -296,13 +304,33 @@ void fragment() {
 	vec2 module = floor(metres / vec2(1.04, 0.78));
 	float health = hash(module * vec2(3.17, 7.31) + shape.y * 4.3 + 2.0);
 	float level = 0.82 + 0.25 * health;
-	level *= health > 0.992 ? 0.06 : 1.0;
-	level *= health < 0.05 ? 0.8 + 0.2 * step(0.4, fract(clock * 3.0 + health * 40.0)) : 1.0;
+	level = mix(1.0, level, wear);
+	level *= health > 0.992 && wear > 0.5 ? 0.06 : 1.0;
+	level *= health < 0.05 && wear > 0.5
+		? 0.8 + 0.2 * step(0.4, fract(clock * 3.0 + health * 40.0)) : 1.0;
 	vec2 joint = abs(fract(metres / vec2(1.04, 0.78)) - 0.5);
 	level *= 1.0 - 0.35 * smoothstep(0.478, 0.49, max(joint.x, joint.y));
 	float dirt = texture(noise, vec2((place.x + place.z) / 5.0, place.y / 34.0)).r;
-	level *= mix(1.0, 0.5, smoothstep(0.45, 0.75, dirt));
+	level *= mix(1.0, 0.5, smoothstep(0.45, 0.75, dirt) * wear);
 	ALBEDO = mix(color * lamps * level * 0.62 + 0.002, SMOG, smog_at(place) * 0.75);
+}
+"
+
+const WATER := "
+shader_type spatial;
+render_mode unshaded;
+#include_shared
+varying vec3 place;
+void vertex() {
+	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+void fragment() {
+	// Two sets of ripples cross, and where they meet the light gathers into bright lines.
+	float a = texture(noise, place.xz / 7.0 + clock * vec2(0.012, 0.008)).r;
+	float b = texture(noise, place.zx / 5.3 - clock * vec2(0.010, 0.013)).r;
+	float line = 1.0 - smoothstep(0.0, 0.09, abs(a - b));
+	vec3 color = COLOR.rgb * COLOR.rgb * (0.30 + 0.25 * a) + vec3(0.10, 0.20, 0.19) * line;
+	ALBEDO = mix(color, SMOG, smog_at(place) * 0.6);
 }
 "
 
