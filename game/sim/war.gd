@@ -1,0 +1,75 @@
+class_name War
+extends RefCounted
+## Fights one quarter of an ongoing war and settles it. WarActions.declare_war starts one.
+
+
+## Returns what happened: "plans" by corp index, and once the war is over "winner" (a corp index, or
+## -1 for a draw), "paid" and "district" (an index, or -1). Empty in peacetime.
+static func fight(state: GameState) -> Dictionary:
+	if not state.is_at_war():
+		return {}
+	var war := state.war
+	var attacker := state.corps[war.attacker]
+	var defender := state.opponent(attacker)
+	war.turns += 1
+	var luck := state.rng.randf_range(-Rules.WAR_LUCK, Rules.WAR_LUCK)
+	war.score += edge(attacker, defender) * Rules.WAR_SWING + luck
+	var news := {"plans": [state.player().plan, state.rival().plan]}
+	for corp in state.corps:
+		if corp.team_level > 0 and corp.plan == "raid":
+			_pay(state.opponent(corp), corp, Rules.RAID_CASH)
+	if absf(war.score) >= Rules.WAR_GOAL or war.turns >= Rules.WAR_TURNS:
+		news.merge(_settle(state, attacker, defender))
+	return news
+
+
+## What the corp's mercs cost each quarter.
+static func upkeep(corp: Corp) -> int:
+	return corp.team_level * Rules.TEAM_UPKEEP
+
+
+## How many team levels ahead a corp fights, counting a better plan as one level.
+static func edge(corp: Corp, other: Corp) -> int:
+	return corp.team_level - other.team_level + plan_edge(corp, other)
+
+
+## 1 if the corp's plan beats the other's, -1 if it loses, and 0 if neither does.
+static func plan_edge(corp: Corp, other: Corp) -> int:
+	if corp.team_level == 0 or other.team_level == 0 or corp.plan == other.plan:
+		return 0
+	var next := (Rules.PLANS.find(corp.plan) + 1) % Rules.PLANS.size()
+	return 1 if Rules.PLANS[next] == other.plan else -1
+
+
+## The war score as the player sees it, from -WAR_GOAL to WAR_GOAL.
+static func player_score(state: GameState) -> int:
+	var score := roundi(state.war.score) if state.is_at_war() else 0
+	if state.is_at_war() and state.war.attacker != GameState.PLAYER:
+		score = -score
+	return clampi(score, -Rules.WAR_GOAL, Rules.WAR_GOAL)
+
+
+static func _settle(state: GameState, attacker: Corp, defender: Corp) -> Dictionary:
+	var war := state.war
+	state.war = {}
+	state.peace_until = state.turn + 1 + Rules.PEACE_TURNS
+	var news := {"winner": -1, "paid": 0, "district": -1}
+	if war.score > Rules.WAR_DRAW:
+		news.winner = attacker.index
+		# A district that left the loser during the war can't be handed over, so money has to do.
+		if war.aim == "district" and state.districts[war.target].owner == defender.index:
+			WarActions.occupy(state.districts[war.target], attacker)
+			news.district = war.target
+		else:
+			news.paid = _pay(defender, attacker, Rules.REPARATIONS)
+	elif war.score < -Rules.WAR_DRAW:
+		news.winner = defender.index
+		news.paid = _pay(attacker, defender, Rules.REPARATIONS)
+	return news
+
+
+static func _pay(from: Corp, to: Corp, most: int) -> int:
+	var paid := mini(most, from.cash)
+	from.cash -= paid
+	to.cash += paid
+	return paid

@@ -97,6 +97,54 @@ static func income_level(district: District, change: int) -> Dictionary:
 	}
 
 
+static func war_declared(state: GameState) -> Dictionary:
+	var wants := "up to $%dM" % Rules.REPARATIONS
+	var alert := {"title": "%s has declared war" % state.rival().title()}
+	if state.war.aim == "district":
+		wants = state.districts[state.war.target].title()
+		alert.goto = state.war.target
+	alert.text = (
+		"It wants %s. The war lasts up to %d quarters, and anger rises everywhere until it ends."
+		% [wants, Rules.WAR_TURNS]
+	)
+	return alert
+
+
+## News is what War.fight returned.
+static func war_news(state: GameState, news: Dictionary) -> Dictionary:
+	if not news.has("winner"):
+		var plans: Array[String] = []
+		for corp in state.corps:
+			var plan: String = Rules.PLAN_NAMES[news.plans[corp.index]]
+			plans.append(plan.to_lower() if corp.team_level else "nobody")
+		var text := "You sent %s and they sent %s. The score is %+d, and %d ends it."
+		var score := War.player_score(state)
+		return {
+			"title": "War, quarter %d of %d" % [state.war.turns, Rules.WAR_TURNS],
+			"text": text % [plans[0], plans[1], score, Rules.WAR_GOAL],
+		}
+	if news.winner == -1:
+		return {"title": "The war ended in a draw", "text": "Both sides have announced a victory."}
+	var won: bool = news.winner == GameState.PLAYER
+	var alert := {"title": "You won the war" if won else "You lost the war"}
+	if news.district >= 0:
+		var place := state.districts[news.district].title()
+		alert.text = "%s is yours now." % place if won else "%s belongs to them now." % place
+		alert.goto = news.district
+	else:
+		alert.text = ("They paid you $%dM." if won else "You paid them $%dM.") % news.paid
+	return alert
+
+
+static func unpaid_team(corp: Corp) -> Dictionary:
+	var text := "You couldn't pay your mercs, so some found an employer with cash. "
+	if corp.team_level:
+		text += "The team is down to level %d." % corp.team_level
+	else:
+		text += "The team is gone."
+	return {"title": "Mercs walked out", "text": text}
+
+
 static func board(state: GameState, met: bool, earned: int, target: int) -> Dictionary:
 	var next := Economy.next_board_turn(state.turn + 1)
 	var text := "The board asked for $%dM and you earned $%dM. " % [target, earned]

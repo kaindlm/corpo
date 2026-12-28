@@ -4,8 +4,8 @@ extends RefCounted
 
 const PLAYER := 0
 const RIVAL := 1
-const SAVE_VERSION := 2
-const FIELDS: Array[String] = ["turn", "truce_until", "used_events", "result"]
+const SAVE_VERSION := 3
+const FIELDS: Array[String] = ["turn", "truce_until", "war", "peace_until", "used_events", "result"]
 
 var turn := 1
 var corps: Array[Corp] = []
@@ -14,6 +14,11 @@ var districts: Array[District] = []
 var alerts: Array[Dictionary] = []
 ## Schemes are off until this turn.
 var truce_until := 0
+## Empty in peacetime, then {"attacker": corp, "aim": "money" or "district", "target": district
+## or -1, "score": float, "turns": int}. A positive score favors the attacker.
+var war := {}
+## No war can start before this turn.
+var peace_until := Rules.FIRST_WAR_TURN
 var used_events: Array = []
 ## Empty while the game is on, then {"won": bool, "reason": String}.
 var result := {}
@@ -76,6 +81,10 @@ func is_over() -> bool:
 
 func has_truce() -> bool:
 	return turn < truce_until
+
+
+func is_at_war() -> bool:
+	return not war.is_empty()
 
 
 func to_data() -> Dictionary:

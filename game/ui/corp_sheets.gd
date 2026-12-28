@@ -82,7 +82,7 @@ static func rival(sheet: Sheet, state: GameState, act: Callable) -> void:
 		truce_detail,
 		act.bind(Actions.make_truce.bind(state, player), false)
 	)
-	truce.disabled = not Actions.can_scheme(state, player, Rules.TRUCE_COST)
+	truce.disabled = not Actions.can_make_truce(state, player)
 	sheet.add(truce)
 
 

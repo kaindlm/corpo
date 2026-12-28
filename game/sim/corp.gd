@@ -3,7 +3,17 @@ extends RefCounted
 ## One corporation. The player and the rival have exactly the same fields.
 
 const FIELDS: Array[String] = [
-	"index", "id", "cash", "science", "materials", "techs", "researching", "schemed", "strikes"
+	"index",
+	"id",
+	"cash",
+	"science",
+	"materials",
+	"techs",
+	"researching",
+	"schemed",
+	"strikes",
+	"team_level",
+	"plan"
 ]
 
 var index := 0
@@ -18,6 +28,10 @@ var researching := ""
 var schemed := false
 ## Board targets missed so far.
 var strikes := 0
+## The merc team, or 0 without one.
+var team_level := 0
+## A key of Rules.PLAN_NAMES. It stays until it is changed.
+var plan := "guard"
 
 
 func title() -> String:

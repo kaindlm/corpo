@@ -30,7 +30,7 @@ static func buy(state: GameState, corp: Corp, district: District, industry := ""
 	if district.is_vacant():
 		corp.materials -= Rules.BUILD_MATERIALS
 		district.industry = industry
-	_transfer(district, corp)
+	transfer(district, corp)
 	return true
 
 
@@ -141,12 +141,16 @@ static func force_sale(state: GameState, corp: Corp, district: District) -> bool
 	corp.cash -= Economy.forced_sale_price(state, corp, district)
 	corp.schemed = true
 	state.opponent(corp).cash += Economy.value(district)
-	_transfer(district, corp)
+	transfer(district, corp)
 	return true
 
 
+static func can_make_truce(state: GameState, corp: Corp) -> bool:
+	return not state.is_at_war() and can_scheme(state, corp, Rules.TRUCE_COST)
+
+
 static func make_truce(state: GameState, corp: Corp) -> bool:
-	if not can_scheme(state, corp, Rules.TRUCE_COST):
+	if not can_make_truce(state, corp):
 		return false
 	corp.cash -= Rules.TRUCE_COST
 	corp.schemed = true
@@ -161,7 +165,8 @@ static func _get_caught(state: GameState, corp: Corp) -> String:
 	return "caught"
 
 
-static func _transfer(district: District, corp: Corp) -> void:
+## Hands a district over. Its prices start again at the gentlest tier.
+static func transfer(district: District, corp: Corp) -> void:
 	district.owner = corp.index
 	district.tier = 0
 	district.campaigned = false

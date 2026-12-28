@@ -12,15 +12,28 @@ const LONGEST_PAYBACK := 9.0
 const UNIT_VALUE := 2.0
 ## It won't send agents into a district with worse odds than this.
 const WORST_ODDS := 0.3
+## How often it starts a war when it can and its team is at least as good as the other one.
+const WAR_CHANCE := 0.35
+const NEW_PLAN_CHANCE := 0.4
+## Cash it keeps after paying for mercs, so growing comes first.
+const TEAM_RESERVE := 40
+const MATERIAL_RESERVE := 5
+const FIRST_TEAM_TURN := 4
+## Even without a war it wants one more team level each time this many turns pass.
+const TURNS_PER_TEAM_LEVEL := 7
 
 
 ## Returns what the other corps would notice, as sentences.
-static func play(state: GameState, corp: Corp, scheme_chance := SCHEME_CHANCE) -> Array[String]:
+static func play(
+	state: GameState, corp: Corp, scheme_chance := SCHEME_CHANCE, war_chance := WAR_CHANCE
+) -> Array[String]:
 	var moves: Array[String] = []
 	_calm(corp, state)
+	_consider_war(state, corp, war_chance)
 	if state.rng.randf() < scheme_chance:
 		_scheme(state, corp, moves)
 	_invest(state, corp, moves)
+	_run_team(state, corp, moves)
 	_research(corp, moves)
 	set_tiers(state, corp)
 	return moves
@@ -114,6 +127,38 @@ static func _research(corp: Corp, moves: Array[String]) -> void:
 		if Actions.research(corp, tech):
 			moves.append("It is researching %s." % Rules.TECHS[tech].name.to_lower())
 			return
+
+
+static func _run_team(state: GameState, corp: Corp, moves: Array[String]) -> void:
+	var foe := state.opponent(corp)
+	if corp.team_level == 0:
+		if state.turn >= FIRST_TEAM_TURN and corp.cash >= Rules.TEAM_COST + TEAM_RESERVE:
+			WarActions.hire_team(corp)
+			moves.append("It hired a merc team.")
+	else:
+		var wanted := maxi(
+			foe.team_level + int(state.is_at_war()), 1 + state.turn / TURNS_PER_TEAM_LEVEL
+		)
+		var spare := corp.materials - Rules.TRAIN_MATERIALS
+		var can_spare := spare >= MATERIAL_RESERVE or state.is_at_war()
+		if corp.team_level < wanted and can_spare and corp.cash >= Rules.TRAIN_COST + TEAM_RESERVE:
+			if WarActions.train_team(corp):
+				moves.append("It trained its mercs to level %d." % corp.team_level)
+	if state.rng.randf() < NEW_PLAN_CHANCE:
+		WarActions.set_plan(corp, Rules.PLANS[state.rng.randi_range(0, Rules.PLANS.size() - 1)])
+
+
+static func _consider_war(state: GameState, corp: Corp, chance: float) -> void:
+	var foe := state.opponent(corp)
+	if corp.team_level < foe.team_level or not WarActions.can_declare_war(state, corp):
+		return
+	if state.rng.randf() >= chance:
+		return
+	var lands := state.owned_by(foe)
+	var target: District = null
+	if lands.size() > 2 and state.rng.randf() < 0.5:
+		target = lands[state.rng.randi_range(0, lands.size() - 1)]
+	WarActions.declare_war(state, corp, target)
 
 
 static func _scheme(state: GameState, corp: Corp, moves: Array[String]) -> void:
