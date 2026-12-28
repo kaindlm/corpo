@@ -6,10 +6,13 @@ const SAVE := "user://screenshot.save"
 ## Lets the map finish sliding.
 const FRAMES := 40
 const DRAWN_FRAMES := 5
+## About what the camera hole of a Galaxy S23 takes.
+const NOTCH := 60.0
 
 ## The function that sets up each screen. Add new screens here.
 var _screens := {
 	"start": func(_main: Main) -> void: pass,
+	"saved": _open_saved_start,
 	"city": func(main: Main) -> void: main.close_sheet(),
 	"alert": func(main: Main) -> void: main.open_next_alert(),
 	"decision": _open_decision,
@@ -17,6 +20,11 @@ var _screens := {
 	"lot": func(main: Main) -> void: main.open_district(6),
 	"rival_district": func(main: Main) -> void: main.open_district(0),
 	"research": func(main: Main) -> void: main.open_research(),
+	"for_sale": func(main: Main) -> void: main.open_district(4),
+	"menu": func(main: Main) -> void: main.open_menu(),
+	"note": _open_note,
+	"warning": _open_warning,
+	"bridge": _open_bridge,
 	"rival": func(main: Main) -> void: main.open_rival(),
 	"end": _end_game,
 }
@@ -32,8 +40,9 @@ func _capture_all() -> void:
 	for screen_name: String in _screens:
 		var main: Main = load("res://game/main.tscn").instantiate()
 		main.save_path = SAVE
+		main.notch = NOTCH
 		root.add_child(main)
-		if screen_name != "start":
+		if screen_name not in ["start", "saved"]:
 			main.play(_busy_city())
 		_screens[screen_name].call(main)
 		# Skips drawing while the map slides, which saves most of the time. Needs --fixed-fps, and
@@ -78,9 +87,35 @@ func _busy_city() -> GameState:
 		district.tier = changes[index][3]
 		district.anger = changes[index][4]
 		district.population = Economy.homes(district) * 4 / 5
-	state.alerts = [Alerts.report(state, 88)]
+	state.player().science = 7
+	state.player().researching = "billing"
+	state.districts[8].drift = -3
+	state.alerts = [Alerts.report(state, [0, 21, 14, 0, 0, 12, 0, 16, 12])]
+	state.alerts[0].facts = Alerts.report_facts(state, 7000)
 	state.alerts.append_array(Alerts.warnings(state))
 	return state
+
+
+func _open_note(main: Main) -> void:
+	main.open_district(8)
+	for i in 4:
+		await process_frame
+	var facts := main.find_children("*", "Button", true, false).filter(
+		func(b: Button) -> bool: return b is Fact and b.title == "Anger" and b.text
+	)
+	facts[0].pressed.emit()
+
+
+func _open_warning(main: Main) -> void:
+	main.state.alerts = Alerts.warnings(main.state).slice(0, 1)
+	main.state.alerts.append(Alerts.board(main.state, true, 102, 85))
+	main.state.alerts.reverse()
+	main.open_next_alert()
+
+
+func _open_bridge(main: Main) -> void:
+	main.play(GameState.start("bridge", 1))
+	main.open_district(8)
 
 
 func _open_decision(main: Main) -> void:
@@ -96,3 +131,7 @@ func _end_game(main: Main) -> void:
 	}
 	main.refresh()
 	main.open_next_alert()
+
+
+func _open_saved_start(main: Main) -> void:
+	main._new_screen().show_start(true, main.start_game, func() -> void: pass)

@@ -9,7 +9,7 @@ Each turn is a fiscal quarter with five steps: go through the alerts, squeeze (s
 - The board sets an income target every four quarters. Miss three and you are fired.
 - You win by owning six districts, by leaving the rival with none, or by having the higher value after quarter 24. The rival can win the same ways.
 
-Limits: no wars, merc teams, elections, fusion, hidden tech, wandering citizens to tap (each district has one resident who speaks) or difficulty levels yet. Portrait only. There are two corps to choose from. All numbers are first guesses, checked by simulated games and not yet by people.
+Limits: no wars, merc teams, elections, fusion, hidden tech, wandering citizens to tap (each district has one resident who speaks) or difficulty levels yet. Landscape only, since 2026-12-28. There are two corps to choose from. All numbers are first guesses, checked by simulated games and not yet by people.
 
 Done when: a game can be played from corp choice to an ending on a phone; every alert can be cleared; the rival buys, upgrades, researches and schemes under the player's rules; closing the app mid-game loses nothing; and in simulated games neither always squeezing hardest nor never squeezing beats adjusting the tiers.
 

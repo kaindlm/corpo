@@ -2,8 +2,6 @@ path,author,license,source
 assets/icon.svg,Corpo project (made with Claude),Project-owned,assets/icon.svg
 assets/audio/place.wav,Corpo project (made with Claude),Project-owned,art/audio/place.py
 assets/music/calm.ogg,Corpo project (made with Claude),Project-owned,art/samples/music/build.py
-assets/fonts/barlow_semi_condensed_regular.ttf,The Barlow Project Authors,OFL-1.1,https://github.com/google/fonts/tree/main/ofl/barlowsemicondensed
-assets/fonts/barlow_semi_condensed_semibold.ttf,The Barlow Project Authors,OFL-1.1,https://github.com/google/fonts/tree/main/ofl/barlowsemicondensed
 assets/models/districts/clinic_1.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
 assets/models/districts/clinic_2.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
 assets/models/districts/clinic_3.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
@@ -45,4 +43,51 @@ assets/ads/nobody_lot.png,Corpo project (made with Claude),Project-owned,art/tex
 assets/ads/nobody_media.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
 assets/ads/nobody_power.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
 assets/ads/nobody_security.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/fonts/OFL.txt,The Barlow Project Authors,OFL-1.1,https://github.com/google/fonts/tree/main/ofl/barlowsemicondensed
+assets/fonts/chakra_petch_semibold.ttf,The Chakra Petch Project Authors,OFL-1.1,https://github.com/google/fonts/tree/main/ofl/chakrapetch
+assets/fonts/chakra_petch_bold.ttf,The Chakra Petch Project Authors,OFL-1.1,https://github.com/google/fonts/tree/main/ofl/chakrapetch
+assets/fonts/chakra_petch_ofl.txt,The Chakra Petch Project Authors,OFL-1.1,https://github.com/google/fonts/tree/main/ofl/chakrapetch
+assets/fonts/ibm_plex_sans_condensed_medium.ttf,IBM Corp.,OFL-1.1,https://github.com/google/fonts/tree/main/ofl/ibmplexsanscondensed
+assets/fonts/ibm_plex_sans_condensed_semibold.ttf,IBM Corp.,OFL-1.1,https://github.com/google/fonts/tree/main/ofl/ibmplexsanscondensed
+assets/fonts/ibm_plex_sans_condensed_ofl.txt,IBM Corp.,OFL-1.1,https://github.com/google/fonts/tree/main/ofl/ibmplexsanscondensed
+assets/icons/anger.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/bill.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/cash.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/check.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/clinic.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/clock.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/close.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/coin.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/dice.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/exit.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/eye.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/factory.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/fire.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/flag.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/flask.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/horn.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/housing.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/key.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/land.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/level.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/lot.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/media.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/menu.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/music.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/pill.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/pin.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/power.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/protest.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/restart.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/robot.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/security.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/strike.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/tag.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/talk.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/target.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/trend.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/up.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/value.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/wall.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/box.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/people.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/wallet.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
