@@ -1,0 +1,174 @@
+class_name Actions
+extends RefCounted
+## Every move a corp can make during its turn. The player and the rival both go through here.
+## Each move checks its own rules and returns false, changing nothing, if it isn't allowed.
+
+
+static func set_tier(corp: Corp, district: District, tier: int) -> bool:
+	if district.owner != corp.index or tier < 0 or tier >= Rules.TIER_INCOME.size():
+		return false
+	district.tier = tier
+	return true
+
+
+## A vacant lot needs the industry to build on it. Other districts keep the one they have.
+static func can_buy(state: GameState, corp: Corp, district: District) -> bool:
+	return (
+		district.owner == District.NOBODY
+		and not district.refuses(corp.index, state.turn)
+		and corp.cash >= Economy.price(state, corp, district)
+	)
+
+
+static func buy(state: GameState, corp: Corp, district: District, industry := "") -> bool:
+	if not can_buy(state, corp, district):
+		return false
+	if district.is_vacant() != Rules.INDUSTRIES.has(industry):
+		return false
+	corp.cash -= Economy.price(state, corp, district)
+	if district.is_vacant():
+		district.industry = industry
+	_transfer(district, corp)
+	return true
+
+
+static func can_upgrade(corp: Corp, district: District) -> bool:
+	return (
+		district.owner == corp.index
+		and district.level < Rules.MAX_LEVEL
+		and corp.cash >= Economy.upgrade_cost(corp, district)
+	)
+
+
+static func upgrade(corp: Corp, district: District) -> bool:
+	if not can_upgrade(corp, district):
+		return false
+	corp.cash -= Economy.upgrade_cost(corp, district)
+	district.level += 1
+	return true
+
+
+static func can_campaign(corp: Corp, district: District) -> bool:
+	return (
+		district.owner == corp.index
+		and not district.campaigned
+		and district.anger > 0
+		and corp.cash >= Economy.campaign_cost(corp, district)
+	)
+
+
+static func campaign(corp: Corp, district: District) -> bool:
+	if not can_campaign(corp, district):
+		return false
+	corp.cash -= Economy.campaign_cost(corp, district)
+	district.campaigned = true
+	district.add_anger(-Economy.campaign_calm(corp))
+	return true
+
+
+static func can_research(corp: Corp, tech: String) -> bool:
+	return (
+		Rules.TECHS.has(tech)
+		and corp.researching.is_empty()
+		and not corp.has_tech(tech)
+		and corp.cash >= Rules.TECHS[tech].cost
+	)
+
+
+static func research(corp: Corp, tech: String) -> bool:
+	if not can_research(corp, tech):
+		return false
+	corp.cash -= Rules.TECHS[tech].cost
+	corp.researching = tech
+	corp.research_left = Rules.RESEARCH_TURNS
+	return true
+
+
+static func can_scheme(state: GameState, corp: Corp, cost: int) -> bool:
+	return not corp.schemed and not state.has_truce() and corp.cash >= cost
+
+
+static func can_stir(state: GameState, corp: Corp, district: District) -> bool:
+	return (
+		can_scheme(state, corp, Rules.STIR_COST)
+		and district.owner == state.opponent(corp).index
+		and not Economy.is_guarded(state, district)
+	)
+
+
+## Returns "worked", "caught", or "" if the move isn't allowed.
+static func stir(state: GameState, corp: Corp, district: District) -> String:
+	if not can_stir(state, corp, district):
+		return ""
+	corp.cash -= Rules.STIR_COST
+	corp.schemed = true
+	if state.rng.randf() >= Rules.STIR_CHANCE:
+		return _get_caught(state, corp)
+	district.add_anger(Rules.STIR_ANGER)
+	return "worked"
+
+
+static func stealable(state: GameState, corp: Corp) -> Array[String]:
+	return state.opponent(corp).techs.filter(
+		func(tech: String) -> bool: return not corp.has_tech(tech) and tech != corp.researching
+	)
+
+
+static func can_steal(state: GameState, corp: Corp) -> bool:
+	return can_scheme(state, corp, Rules.STEAL_COST) and not stealable(state, corp).is_empty()
+
+
+## Returns the stolen tech, "caught", or "" if the move isn't allowed.
+static func steal(state: GameState, corp: Corp) -> String:
+	if not can_steal(state, corp):
+		return ""
+	corp.cash -= Rules.STEAL_COST
+	corp.schemed = true
+	if state.rng.randf() >= Rules.STEAL_CHANCE:
+		return _get_caught(state, corp)
+	var options := stealable(state, corp)
+	var tech := options[state.rng.randi_range(0, options.size() - 1)]
+	corp.techs.append(tech)
+	return tech
+
+
+static func can_force_sale(state: GameState, corp: Corp, district: District) -> bool:
+	return (
+		district.owner == state.opponent(corp).index
+		and district.anger >= Rules.STRIKE
+		and can_scheme(state, corp, Economy.forced_sale_price(state, corp, district))
+	)
+
+
+## The old owner is paid what the district is worth. The rest goes to lawyers.
+static func force_sale(state: GameState, corp: Corp, district: District) -> bool:
+	if not can_force_sale(state, corp, district):
+		return false
+	corp.cash -= Economy.forced_sale_price(state, corp, district)
+	corp.schemed = true
+	state.opponent(corp).cash += Economy.value(district)
+	_transfer(district, corp)
+	return true
+
+
+static func make_truce(state: GameState, corp: Corp) -> bool:
+	if not can_scheme(state, corp, Rules.TRUCE_COST):
+		return false
+	corp.cash -= Rules.TRUCE_COST
+	corp.schemed = true
+	state.opponent(corp).cash += Rules.TRUCE_COST
+	state.truce_until = state.turn + Rules.TRUCE_TURNS
+	return true
+
+
+static func _get_caught(state: GameState, corp: Corp) -> String:
+	for district in state.owned_by(corp):
+		district.add_anger(Rules.CAUGHT_ANGER)
+	return "caught"
+
+
+static func _transfer(district: District, corp: Corp) -> void:
+	district.owner = corp.index
+	district.tier = 0
+	district.campaigned = false
+	district.grudge_against = District.NOBODY
