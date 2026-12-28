@@ -93,9 +93,6 @@ jobs:
             || { cat emulator.log; exit 1; }
       - name: Install and open the game
         run: PATH="$ANDROID_HOME/platform-tools:$PATH" tools/smoke_android.sh
-      - name: Print device image
-        if: always()
-        run: base64 -w 0 build/device.png
       - uses: actions/upload-artifact@v7
         if: always()
         with:
