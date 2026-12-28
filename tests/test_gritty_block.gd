@@ -1,6 +1,8 @@
 extends GutTest
 
 const EFFECTS: Array[String] = ["Shadows", "Rain"]
+## The most triangles that the zoomed-out version of a block may have.
+const FAR_TRIANGLES := 60000
 
 
 func _run(speed: Callable) -> EffectMeter:
@@ -67,6 +69,50 @@ func test_only_the_asked_number_of_blocks_shows() -> void:
 func test_every_income_level_loads() -> void:
 	for level: String in GrittyBlock.LEVELS:
 		assert_gt(_triangles_in(level), 50000, level)
+
+
+func test_every_look_loads_with_a_simpler_version() -> void:
+	for level: String in GrittyBlock.LEVELS:
+		var looks: Array = GrittyBlock.SKINS[level]
+		assert_eq(looks.size(), 5, level)
+		assert_eq(looks[0], level)
+		for look: String in looks:
+			var near := _count("%s_solid.res" % look)
+			var far := _count("%s_far.res" % look)
+			assert_between(near, 15000, 130000, look)
+			assert_gt(far, 4000, look)
+			assert_lt(far, mini(near, FAR_TRIANGLES), look)
+
+
+func test_blocks_around_the_middle_have_other_looks() -> void:
+	var block := GrittyBlock.new()
+	block.level = "middle"
+	block.skin = 3
+	assert_eq(block.look_of(0), "tram_plaza")
+	assert_eq(block.look_of(1), "townhouses")
+	assert_eq(block.look_of(2), "middle")
+	block.free()
+
+
+func test_only_the_first_low_look_can_burn() -> void:
+	var block := GrittyBlock.new()
+	var camera := Camera3D.new()
+	add_child_autofree(camera)
+	add_child_autofree(block)
+	block.level = "low"
+	block.skin = 1
+	block.build(camera)
+	for i in 3:
+		assert_ne(block.street.event, "fire")
+		block.street.next_event()
+
+
+func _count(file: String) -> int:
+	var mesh: ArrayMesh = load("res://game/prototypes/gritty_block/levels/" + file)
+	var total := 0
+	for i in mesh.get_surface_count():
+		total += int(mesh.surface_get_array_index_len(i) / 3.0)
+	return total
 
 
 func test_every_company_building_loads() -> void:

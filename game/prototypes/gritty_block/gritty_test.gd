@@ -16,6 +16,7 @@ var _buttons := {}
 var _blocks := 1
 var _area_button: Button
 var _company_button: Button
+var _look_button: Button
 var _event_button: Button
 var _block: GrittyBlock
 
@@ -37,6 +38,7 @@ func _ready() -> void:
 		)
 	_add_button("Add a block", _on_add_block, false)
 	_area_button = _add_button("", _on_next_area, false)
+	_look_button = _add_button("", _on_next_look, false)
 	_company_button = _add_button("Company", _on_next_company, false)
 	_event_button = _add_button("", _on_next_event, false)
 	_add_button("Test again", func(_on: bool) -> void: restart(), false)
@@ -69,8 +71,8 @@ func _process(delta: float) -> void:
 
 
 func restart() -> void:
-	# The test always measures the low income block, so that runs can be compared.
-	if _block.level != "low":
+	# The test always measures the low income blocks, so that runs can be compared.
+	if _block.level != "low" or _block.skin != 0:
 		_show_area("low")
 	_meter = EffectMeter.new(GrittyBlock.EFFECTS)
 	_controls.hide()
@@ -143,6 +145,14 @@ func _on_next_area(_on: bool) -> void:
 		_block.show_blocks(_blocks)
 
 
+func _on_next_look(_on: bool) -> void:
+	var looks: Array = GrittyBlock.SKINS[_block.level]
+	_show_area(_block.level, (_block.skin + 1) % looks.size())
+	for effect in GrittyBlock.EFFECTS:
+		_block.set_effect(effect, _buttons[effect].button_pressed)
+	_block.show_blocks(_blocks)
+
+
 func _on_next_event(_on: bool) -> void:
 	if _block.street:
 		_block.street.next_event()
@@ -157,12 +167,13 @@ func _on_next_company(_on: bool) -> void:
 	_set_blocks(1)
 
 
-func _show_area(level: String) -> void:
+func _show_area(level: String, skin := 0) -> void:
 	if _block:
 		remove_child(_block)
 		_block.free()
 	_block = GrittyBlock.new()
 	_block.level = level
+	_block.skin = skin
 	add_child(_block)
 	_block.build(_camera)
 	if _area_button:
@@ -171,6 +182,10 @@ func _show_area(level: String) -> void:
 		_company_button.text = level.capitalize() if company else "Company"
 		_event_button.text = "No events" if company else "Event: " + _block.street.event
 		_event_button.disabled = company
+		_look_button.disabled = company
+		_look_button.text = "Look"
+		if not company:
+			_look_button.text = "Look: " + _block.look_of(0).replace("_", " ")
 
 
 func _on_pinched(from: Vector2, to: Vector2, factor: float) -> void:

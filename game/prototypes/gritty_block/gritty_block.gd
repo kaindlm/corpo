@@ -21,6 +21,17 @@ const LEVELS := {
 	"low": {"wear": 1.0, "smog": 1.0, "shine": 1.0, "searchlight": true, "exposure": 5.0},
 	"slums": {"wear": 1.1, "smog": 1.25, "shine": 0.9, "searchlight": true, "exposure": 6.6},
 }
+## The looks of each level. The first one is the block Matt saw first, and shares the level's name.
+const SKINS := {
+	"high": ["high", "glass_spires", "deck_villas", "marina_club", "park_hotel"],
+	"high_middle": ["high_middle", "courtyard_flats", "condo_towers", "design_offices", "school"],
+	"middle": ["middle", "midrise_rows", "supermarket_tower", "tram_plaza", "townhouses"],
+	"low_middle": ["low_middle", "panel_blocks", "walk_ups", "garage_flats", "bus_depot"],
+	"low": ["low", "tenement_yard", "overpass_flats", "arcade_street", "capsule_hotel"],
+	"slums": ["slums", "pipeline_shacks", "collapsed_tower", "billboard_camp", "scrap_yard"],
+}
+## How many metres fit on screen before the simpler version of every block takes over.
+const FAR_VIEW := 75.0
 ## The companies in docs/world.md. Each has one building, on a small lot of its own.
 const COMPANIES: Array[String] = [
 	"gristwell",
@@ -51,6 +62,8 @@ const COPY_ORDER: Array[int] = [4, 1, 3, 0, 5, 7, 2, 6, 8]
 
 ## Which income level or company to show, from LEVELS or COMPANIES. Set it before calling build.
 var level := "low"
+## Which of the SKINS the middle block has. The blocks around it follow on from there.
+var skin := 0
 ## The people and events in the street. Company buildings have none.
 var street: StreetLife
 
@@ -58,6 +71,9 @@ var _camera: Camera3D
 var _solid: ArrayMesh
 var _paving: ArrayMesh
 var _road: ArrayMesh
+var _near: Array[MeshInstance3D] = []
+var _far: Array[MeshInstance3D] = []
+var _by_kind := {}
 var _moon := DirectionalLight3D.new()
 var _spotlight := SpotLight3D.new()
 var _mirror_view := SubViewport.new()
@@ -74,20 +90,17 @@ var _materials: Array[ShaderMaterial] = [_finish]
 func build(camera: Camera3D) -> void:
 	_camera = camera
 	_camera.cull_mask = MAIN_LAYER
-	var start := path_to(level) + "_"
-	_solid = load(start + "solid.res")
-	_paving = load(start + "paving.res")
-	_road = load(start + "road.res")
+	_solid = _part("solid", 0)
+	_paving = _part("paving", 0)
+	_road = _part("road", 0)
 	_mirror()
-	var solid := _dress(_solid)
-	var paving := _dress(_paving)
 	add_child(_copies)
 	for i in 9 if level in LEVELS else 1:
 		# The first copy is the block itself. The others fill in the city around it.
 		var at := Vector3(int(i / 3.0) - 1, 0, i % 3 - 1)
 		if level in COMPANIES:
 			at = Vector3.ZERO
-		_copies.add_child(_copy(solid, paving, at * PITCH + Vector3.DOWN * i * 0.01))
+		_copies.add_child(_copy(COPY_ORDER.find(i), at * PITCH + Vector3.DOWN * i * 0.01))
 	add_child(_shown(_road, _dress(_road)))
 	add_child(_sprites)
 	if level in LEVELS:
@@ -115,6 +128,7 @@ func _process(_delta: float) -> void:
 		return
 	_mirror_camera.global_transform = _camera.global_transform
 	_mirror_camera.size = _camera.size
+	show_far(_camera.size > FAR_VIEW)
 	var wanted := Vector2i(get_viewport().get_visible_rect().size)
 	if get_viewport() is Window:
 		wanted = (get_viewport() as Window).size
@@ -131,6 +145,20 @@ func show_blocks(count: int) -> void:
 		_copies.get_child(COPY_ORDER[i]).visible = i < count
 	street.show_blocks(count)
 	set_all("clear_radius", 22.0 if count == 1 else 70.0)
+
+
+## Swaps every block for its simpler version, for when the camera is far away.
+func show_far(on: bool) -> void:
+	for shown in _near:
+		shown.visible = not on
+	for shown in _far:
+		shown.visible = on
+
+
+## The name of the look that a copy of the block has, counting outwards from the middle one.
+func look_of(place: int) -> String:
+	var looks: Array = SKINS.get(level, [level])
+	return looks[(skin + place) % looks.size()]
 
 
 func set_effect(effect: String, on: bool) -> void:
@@ -191,7 +219,7 @@ func _add_street_life() -> void:
 	for number in COPY_ORDER:
 		places.append(_copies.get_child(number).position)
 	street = StreetLife.new()
-	street.build(level, places, _dress)
+	street.build(level, places, _dress, skin == 0)
 	_materials.append_array(street.materials)
 	add_child(street)
 
@@ -205,9 +233,9 @@ func _look() -> Dictionary:
 	return LEVELS.get(level, COMPANY_LOOK)
 
 
-## Company buildings carry their own glows, which lot.py works out from their signs.
+## Every other building carries its own glows, which lot.py works out from its signs.
 func _halos() -> Array:
-	if level in LEVELS:
+	if level in LEVELS and skin == 0:
 		return Mood.HALOS[level]
 	var halos := []
 	for spot: Array in _solid.get_meta("halos"):
@@ -219,17 +247,31 @@ func _halos() -> Array:
 func _dress(mesh: ArrayMesh) -> Array[ShaderMaterial]:
 	var list: Array[ShaderMaterial] = []
 	for i in mesh.get_surface_count():
-		list.append(_material(mesh.surface_get_name(i)))
+		var kind := mesh.surface_get_name(i)
+		if kind not in _by_kind:
+			_by_kind[kind] = _material(kind)
+		list.append(_by_kind[kind])
 	return list
 
 
-func _copy(solid: Array[ShaderMaterial], paving: Array[ShaderMaterial], at: Vector3) -> Node3D:
+func _part(part: String, place: int) -> ArrayMesh:
+	return load("%s_%s.res" % [path_to(look_of(place)), part])
+
+
+func _copy(place: int, at: Vector3) -> Node3D:
+	var solid := _part("solid", place)
+	var far := _part("far", place) if level in LEVELS else solid
+	var paving := _part("paving", place)
 	var copy := Node3D.new()
 	copy.position = at
 	copy.add_to_group("block_copy")
-	copy.add_child(_shown(_solid, solid))
-	copy.add_child(_shown(_paving, paving))
-	var below := _shown(_solid, solid)
+	_near.append(_shown(solid, _dress(solid)))
+	_far.append(_shown(far, _dress(far)))
+	copy.add_child(_near[-1])
+	copy.add_child(_far[-1])
+	copy.add_child(_shown(paving, _dress(paving)))
+	# A wet street hides small details, so its reflection always uses the simpler version.
+	var below := _shown(far, _dress(far))
 	below.scale.y = -1
 	below.layers = MIRROR_LAYER
 	below.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -352,7 +394,7 @@ func _add_halos() -> void:
 
 
 func _steam() -> void:
-	var spots: Array = Mood.STEAM.get(level, [])
+	var spots: Array = Mood.STEAM.get(level, []) if skin == 0 else []
 	for i in spots.size():
 		var material := Shaders.make(Shaders.STEAM)
 		var tint: Color = spots[i][2]

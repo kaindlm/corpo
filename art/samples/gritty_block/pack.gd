@@ -5,6 +5,9 @@ extends SceneTree
 const FOLDER := "res://art/samples/gritty_block/"
 ## Numbers stored for each corner in the .bin files. See write() in block.py.
 const STRIDE := 20
+## The simpler version leaves out everything narrower than this many metres. Lights stay longer.
+const FAR_LIMIT := 0.2
+const FAR_LIGHT_LIMIT := 0.055
 ## Roofs, paving and the road are never seen in a reflection, so they are kept apart. The road
 ## is on its own because copies of the block share it.
 const MESHES := {
@@ -18,16 +21,23 @@ const MESHES := {
 
 func _init() -> void:
 	var level := OS.get_cmdline_user_args()[0]
+	var home := level
+	for known: String in GrittyBlock.SKINS:
+		if level in GrittyBlock.SKINS[known]:
+			home = known
 	var event := level in StreetLife.FLASHES
 	var file := FileAccess.open(FOLDER + level + ".bin", FileAccess.READ)
 	var meshes := {}
-	for part: String in ["solid", "paving", "road"]:
+	for part: String in ["solid", "far", "paving", "road"]:
 		meshes[part] = ArrayMesh.new()
 	for i in file.get_32():
 		var kind := file.get_buffer(16).get_string_from_ascii()
 		var count := file.get_32()
 		var data := file.get_buffer(count * STRIDE * 4).to_float32_array()
-		_add_surface(meshes["solid" if event else MESHES.get(kind, "solid")], kind, data)
+		var part: String = "solid" if event else MESHES.get(kind, "solid")
+		_add_surface(meshes[part], kind, data)
+		if part == "solid" and home in GrittyBlock.LEVELS:
+			_add_surface(meshes.far, kind, _simpler(kind, data))
 	if event:
 		var target := StreetLife.EVENT_FOLDER + level + ".res"
 		ResourceSaver.save(meshes.solid, target, ResourceSaver.FLAG_COMPRESS)
@@ -39,19 +49,56 @@ func _init() -> void:
 		)
 		meshes.solid.set_meta("halos", halos)
 	for part: String in meshes:
+		if meshes[part].get_surface_count() == 0:
+			continue
 		var path := GrittyBlock.path_to(level) + "_" + part + ".res"
 		ResourceSaver.save(meshes[part], path, ResourceSaver.FLAG_COMPRESS)
+	if home == level:
+		_save_ads(level)
+	print("Packed the block")
+	quit()
+
+
+## Leaves out narrow things, and draws fewer but larger leaves.
+func _simpler(kind: String, data: PackedFloat32Array) -> PackedFloat32Array:
+	var kept := PackedFloat32Array()
+	var size := STRIDE * 4
+	var limit := FAR_LIGHT_LIMIT if kind == "light" else FAR_LIMIT
+	for i in int(data.size() / float(size)):
+		var part := data.slice(i * size, (i + 1) * size)
+		var spots: Array[Vector3] = []
+		for c in 4:
+			var at := c * STRIDE
+			spots.append(Vector3(part[at], part[at + 1], part[at + 2]))
+		if kind == "leaf" and spots[0].distance_to(spots[1]) < 0.4:
+			if i % 3:
+				continue
+			var middle := (spots[0] + spots[1] + spots[2] + spots[3]) / 4.0
+			for c in 4:
+				var spot := middle + (spots[c] - middle) * 1.7
+				for axis in 3:
+					part[c * STRIDE + axis] = spot[axis]
+		else:
+			var wide := maxf(spots[0].distance_to(spots[1]), spots[2].distance_to(spots[3]))
+			var high := maxf(spots[1].distance_to(spots[2]), spots[3].distance_to(spots[0]))
+			if minf(wide, high) < limit:
+				continue
+		kept.append_array(part)
+	return kept
+
+
+func _save_ads(level: String) -> void:
 	var ads := Image.load_from_file(
 		ProjectSettings.globalize_path(FOLDER + "textures/%s_ads.png" % level)
 	)
 	ads.convert(Image.FORMAT_RGB8)
 	ads.save_jpg(ProjectSettings.globalize_path(GrittyBlock.path_to(level) + "_ads.jpg"), 0.92)
-	print("Packed the block")
-	quit()
 
 
 func _add_surface(mesh: ArrayMesh, kind: String, data: PackedFloat32Array) -> void:
 	var count := int(data.size() / float(STRIDE))
+	if count == 0:
+		return
 	var spots := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var uvs := PackedVector2Array()

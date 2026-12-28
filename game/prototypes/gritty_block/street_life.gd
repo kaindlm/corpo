@@ -54,13 +54,16 @@ var _events := {}
 
 
 ## places holds the corner of each copy of the block, in the order the copies appear.
+## first_look says if the middle block has the first look of its level.
 ## dress turns a mesh into its materials, so that events share the block's surfaces.
-func build(level: String, places: Array[Vector3], dress: Callable) -> void:
+func build(level: String, places: Array[Vector3], dress: Callable, first_look: bool) -> void:
 	_each = LEVELS[level].people
 	_add_crowd(LEVELS[level].from_curb, places)
 	for title: String in LEVELS[level].events:
-		_add_event(title, dress)
-	show_event(LEVELS[level].events[0])
+		# The burning windows are in the first look of the Low level.
+		if title != "fire" or first_look:
+			_add_event(title, dress)
+	show_event(_events.keys()[0])
 
 
 func show_blocks(count: int) -> void:

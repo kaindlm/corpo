@@ -18,14 +18,24 @@ func _run() -> void:
 	root.add_child(block)
 	var request := OS.get_cmdline_user_args()
 	block.level = request[0] if request else "low"
+	for level: String in GrittyBlock.SKINS:
+		if block.level in GrittyBlock.SKINS[level]:
+			block.skin = GrittyBlock.SKINS[level].find(block.level)
+			block.level = level
 	block.build(camera)
 	if block.level in GrittyBlock.COMPANIES:
 		camera.size = GrittyView.LOT_SIZE
 		camera.position += Vector3.UP * 5
 	if block.street and len(request) > 1 and request[1] in StreetLife.FLASHES:
 		block.street.show_event(request[1])
+	if "quiet" in request:
+		block.set_effect("Street life", false)
 	block.show_time(2.0)
-	await _save("res://build/gritty/%s.png" % block.level, 4)
+	await _save("res://build/gritty/%s.png" % block.look_of(0), 4)
+	if "far" in request:
+		camera.size = GrittyView.size_for(9)
+		block.show_blocks(9)
+		await _save("res://build/gritty/%s_far.png" % block.look_of(0), 4)
 	print("%d triangles in the block" % block.triangles())
 	var drawn := RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME
 	print("%d triangles drawn" % RenderingServer.get_rendering_info(drawn))
