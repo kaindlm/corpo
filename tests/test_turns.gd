@@ -106,7 +106,7 @@ func test_every_event_has_a_choice_without_a_price() -> void:
 
 func test_every_event_can_be_written_and_described() -> void:
 	for event in Events.DECK:
-		var alert := Events._write(_state, event, _state.districts[8])
+		var alert := Events.write(_state, event, _state.districts[8])
 		assert_false("%" in alert.title + alert.text, event.id)
 		for i in alert.options.size():
 			assert_ne(Events.describe(_state, alert, i), "", event.id)

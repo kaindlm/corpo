@@ -64,7 +64,7 @@ const INDUSTRIES := {
 	{
 		"name": "Factory",
 		"income": 14,
-		"effect": "Smog adds 2 anger a turn next door.",
+		"effect": "Smog adds 2 anger a quarter next door.",
 		"tiers": ["Paid breaks", "Unpaid breaks", "Break subscriptions", "Indentured contracts"],
 	},
 	"clinic":
@@ -85,7 +85,7 @@ const INDUSTRIES := {
 	{
 		"name": "Media",
 		"income": 9,
-		"effect": "Calms your districts next door by 2 anger a turn.",
+		"effect": "Calms your districts next door by 2 anger a quarter.",
 		"tiers": ["Free feed", "Ads every minute", "Mute costs extra", "Ads in dreams"],
 	},
 	"security":
@@ -109,7 +109,7 @@ const TECHS := {
 	{
 		"name": "Ad-funded sedatives",
 		"cost": 45,
-		"effect": "Anger falls by 2 more each turn in all your districts.",
+		"effect": "Anger falls by 2 more each quarter in all your districts.",
 	},
 	"concrete":
 	{

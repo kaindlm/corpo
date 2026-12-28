@@ -40,6 +40,7 @@ static func start(player_corp: String, game_seed: int) -> GameState:
 	state._settle(PLAYER, Rules.PLAYER_START)
 	state._settle(RIVAL, Rules.RIVAL_START)
 	state.alerts.append(Alerts.welcome(state))
+	state.alerts.append(Alerts.how_to_squeeze())
 	return state
 
 

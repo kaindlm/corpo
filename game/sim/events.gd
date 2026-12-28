@@ -214,7 +214,7 @@ static func draw(state: GameState) -> Dictionary:
 		return {}
 	var pick := ready[state.rng.randi_range(0, ready.size() - 1)]
 	state.used_events.append(pick.event.id)
-	return _write(state, pick.event, pick.place)
+	return write(state, pick.event, pick.place)
 
 
 static func can_choose(state: GameState, alert: Dictionary, option: int) -> bool:
@@ -257,7 +257,7 @@ static func describe(state: GameState, alert: Dictionary, option: int) -> String
 	return "No change" if parts.is_empty() else ", ".join(parts)
 
 
-static func _write(state: GameState, event: Dictionary, place: District) -> Dictionary:
+static func write(state: GameState, event: Dictionary, place: District) -> Dictionary:
 	var alert := event.duplicate(true)
 	alert.goto = place.index
 	for field: String in ["title", "text"]:

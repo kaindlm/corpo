@@ -1,6 +1,6 @@
 # Corpo
 
-Mobile game in Godot 4.8 with GDScript, Android first. The game design has not been chosen yet. The current scene is a placeholder, so don't treat it as design direction.
+Mobile game in Godot 4.8 with GDScript, Android first. A turn-based satire about running a megacorp in one city. `docs/specs/first-playable-city.md` describes what is built so far.
 
 ## Commands
 
@@ -12,7 +12,9 @@ Mobile game in Godot 4.8 with GDScript, Android first. The game design has not b
 
 ## Layout
 
-- `game/` scenes and scripts, `tests/` GUT tests
+- `game/sim/` the rules, with no scenes or drawing; all numbers are in `rules.gd`
+- `game/city/` the map, `game/ui/` the interface, `game/main.gd` connects them to the rules
+- `tests/` GUT tests. After changing a number in `rules.gd`, run `tools/simulate.gd` to see how it shifts the balance
 - `game/prototypes/` test apps, left out of the game. Each has its own preset in `export_presets.cfg`
 - `assets/` files the game loads, `art/` the scripts and source files that make them
 - `docs/` workflow, specs and decisions

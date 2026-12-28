@@ -9,3 +9,4 @@
 | 2026-12-27 | The game starts with one mega city | Matt's choice from three directions; it can grow to more cities later |
 | 2026-12-27 | Buildings use the detailed style in `art/samples/building_styles` | Matt's choice from three samples, with a slow scrolling ad |
 | 2026-12-27 | Music follows the calm sample | Matt's choice from three samples |
+| 2026-12-27 | The first playable city is locked to portrait (Claude's choice) | The panels are made for one hand; landscape can come back later |

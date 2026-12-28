@@ -20,6 +20,22 @@ static func welcome(state: GameState) -> Dictionary:
 	}
 
 
+static func how_to_squeeze() -> Dictionary:
+	return {
+		"title": "How to squeeze",
+		"text":
+		(
+			(
+				"Tap a district to choose what it charges. Higher tiers earn more and raise "
+				+ "anger. At %d anger people protest, at %d they strike, and at %d they throw "
+				+ "you out. Buy land and upgrades while you can, because your rival is."
+			)
+			% [Rules.PROTEST, Rules.STRIKE, Rules.REVOLT]
+		),
+		"goto": Rules.PLAYER_START[0],
+	}
+
+
 static func report(state: GameState, earned: int) -> Dictionary:
 	var text := (
 		"You earned $%dM. %s earned $%dM."
