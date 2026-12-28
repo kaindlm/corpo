@@ -1,4 +1,4 @@
-"""Makes one image of ads for each income level: four tall ads that scroll and four wide ones.
+"""Makes one image of ads for each income level and company: four tall ads that scroll and four wide ones.
 
 Run: python art/samples/gritty_block/ads.py [level ...]
 The companies and their lines come from docs/world.md. The same company says different things in
@@ -72,6 +72,36 @@ LEVELS = {
     ),
 }  # fmt: skip
 
+# What each company shows on its own building: two tall ads that scroll and one wide ad.
+COMPANIES = {
+    "gristwell": ("GRISTWELL", "NOW / WITH / FOOD", "GROWN / FOR / YOU", "TWO FOR ONE / +ONE IS FOOD"),
+    "vantrel": ("VANTREL", "IT / ALREADY / KNOWS", "SAY / +NOTHING", "IT ALREADY / KNOWS"),
+    "betterkin": ("BETTERKIN", "YOU / REVISED", "GROW / NOW / PAY / FOREVER", "YOU / REVISED"),
+    "corvane": ("CORVANE", "DOORS / SOLD / +SEPARATELY", "NO / DOORS / +NO / +DEPOSIT", "DOORS / +SOLD SEPARATELY"),
+    "softglove": ("SOFTGLOVE", "FIRM / WHEN / BILLED", "WE / NEVER / LEFT", "FIRM / WHEN BILLED"),
+    "everwire": ("EVERWIRE", "SILENCE / FROM / $4 / AN HOUR", "TOTAL / SILENCE", "SILENCE / FROM $4 AN HOUR"),
+    "tolerable": ("TOLERABLE", "NOW IN / THREE / TIERS", "WE / CARE* / +*TERMS / +APPLY", "NOW IN / THREE TIERS"),
+    "unlikely": ("UNLIKELY", "IT / WON'T / HAPPEN / TO YOU", "+WE / +CHECKED", "IT WON'T HAPPEN TO YOU / +WE CHECKED"),
+    "probable": ("PROBABLE", "SIDE / EFFECTS / +ARE / +FINDINGS", "VOLUNTEERS / +PAID IN / +SNACKS", "SIDE EFFECTS / +ARE FINDINGS"),
+    "autoplay": ("AUTOPLAY", "STILL / WATCHING? / +YES", "NEXT / EPISODE / +NOW", "STILL WATCHING? / +YES"),
+    "lagoon": ("LAGOON", "YOU'RE / ON IN / +FIVE", "SMILE / +YOU'RE / +CONTENT", "YOU'RE ON / +IN FIVE"),
+    "ninth_bridge": ("NINTH BRIDGE", "YOUR / +REPLACEMENT / IS / FRIENDLY", "SLEEP / LESS / +OWE / +LESS", "YOUR REPLACEMENT / IS FRIENDLY"),
+    "evernoon": ("EVERNOON", "DAYLIGHT / BY / +SUBSCRIPTION", "NIGHT / IS A / +CHOICE", "DAYLIGHT / BY SUBSCRIPTION"),
+    "edelmark": ("EDELMARK", "NATURE / HAD ITS / TURN", "NATURE / HAD ITS / TURN", "NATURE / HAD ITS TURN"),
+    "goodnight": ("GOODNIGHT", "SLEEP / WE'LL / WATCH", "SLEEP / WE'LL / WATCH", "SLEEP / WE'LL WATCH"),
+    "tres_sombras": ("TRES SOMBRAS", "THE / GROUND / WAS IN / THE WAY", "WE / LEFT / YOU THE / +HOLE", "THE GROUND / WAS IN THE WAY"),
+}  # fmt: skip
+
+
+def ads_for(name):
+    """Four tall ads and four wide ones. A company fills the places it does not need with its first."""
+    if name in LEVELS:
+        return LEVELS[name]
+    company, first, second, wide_line = COMPANIES[name]
+    others = [("AUTOPLAY", "PRESS PLAY / +WE ALREADY DID"), ("LAGOON", "YOU'RE ON / +IN FIVE"),
+              ("GRISTWELL", "NOW / WITH FOOD")] if name == "autoplay" else [(company, wide_line)] * 3  # fmt: skip
+    return [(company, first), (company, second)] * 2, [(company, wide_line), *others]
+
 
 def lines_of(line):
     return [(part.strip().lstrip("+"), part.strip().startswith("+")) for part in line.split(" / ")]
@@ -108,7 +138,7 @@ def wide(company, line):
 
 def light(level):
     """How strongly each ad lights the walls near it, for the light that block.py works out."""
-    talls, wides = LEVELS[level]
+    talls, wides = ads_for(level)
     found = {}
     for shape, items in (("tall", talls), ("wide", wides)):
         for i, (company, _) in enumerate(items):
@@ -121,7 +151,7 @@ def draw(level):
     spec = importlib.util.spec_from_file_location("city_ads", FOLDER.parent / "city_look/build.py")
     city = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(city)
-    talls, wides = LEVELS[level]
+    talls, wides = ads_for(level)
     city.TALL = [tall(*item) for item in talls]
     city.WIDE = [wide(*item) for item in wides]
     city.FOLDER = FOLDER / "textures"
@@ -130,5 +160,5 @@ def draw(level):
 
 
 if __name__ == "__main__":
-    for name in sys.argv[1:] or LEVELS:
+    for name in sys.argv[1:] or [*LEVELS, *COMPANIES]:
         draw(name)

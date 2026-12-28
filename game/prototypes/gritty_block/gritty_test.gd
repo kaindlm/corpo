@@ -15,6 +15,7 @@ var _frames := 0
 var _buttons := {}
 var _blocks := 1
 var _area_button: Button
+var _company_button: Button
 var _block: GrittyBlock
 
 @onready var _camera: MapCamera = $Camera
@@ -35,6 +36,7 @@ func _ready() -> void:
 		)
 	_add_button("Add a block", _on_add_block, false)
 	_area_button = _add_button("", _on_next_area, false)
+	_company_button = _add_button("Company", _on_next_company, false)
 	_add_button("Test again", func(_on: bool) -> void: restart(), false)
 	restart()
 
@@ -116,6 +118,9 @@ func _set_blocks(count: int) -> void:
 	GrittyView.set_up(_camera)
 	# Zoom out so that every block stays on screen.
 	_camera.size = GrittyView.size_for(count)
+	if _block.level in GrittyBlock.COMPANIES:
+		_camera.size = GrittyView.LOT_SIZE
+		_camera.position += Vector3.UP * 5
 
 
 func _on_add_block(_on: bool) -> void:
@@ -126,10 +131,22 @@ func _on_add_block(_on: bool) -> void:
 
 func _on_next_area(_on: bool) -> void:
 	var levels := GrittyBlock.LEVELS.keys()
+	var was_company := _block.level in GrittyBlock.COMPANIES
 	_show_area(levels[(levels.find(_block.level) + 1) % levels.size()])
 	for effect in GrittyBlock.EFFECTS:
 		_block.set_effect(effect, _buttons[effect].button_pressed)
-	_block.show_blocks(_blocks)
+	if was_company:
+		_set_blocks(_blocks)
+	else:
+		_block.show_blocks(_blocks)
+
+
+func _on_next_company(_on: bool) -> void:
+	var companies := GrittyBlock.COMPANIES
+	_show_area(companies[(companies.find(_block.level) + 1) % companies.size()])
+	for effect in GrittyBlock.EFFECTS:
+		_block.set_effect(effect, _buttons[effect].button_pressed)
+	_set_blocks(1)
 
 
 func _show_area(level: String) -> void:
@@ -141,7 +158,9 @@ func _show_area(level: String) -> void:
 	add_child(_block)
 	_block.build(_camera)
 	if _area_button:
-		_area_button.text = "Area: " + level.replace("_", "-")
+		var company := level in GrittyBlock.COMPANIES
+		_area_button.text = "Area" if company else "Area: " + level.replace("_", "-")
+		_company_button.text = level.capitalize() if company else "Company"
 
 
 func _on_pinched(from: Vector2, to: Vector2, factor: float) -> void:

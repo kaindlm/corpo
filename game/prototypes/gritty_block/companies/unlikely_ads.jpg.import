@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://catg8lkys68qm"
-path.s3tc="res://.godot/imported/high_ads.jpg-1d55af0b3b459159d648e7cdbe2aa563.s3tc.ctex"
-path.etc2="res://.godot/imported/high_ads.jpg-1d55af0b3b459159d648e7cdbe2aa563.etc2.ctex"
+uid="uid://wwx78733f3sf"
+path.s3tc="res://.godot/imported/unlikely_ads.jpg-e0221cad30bbd7c441dc21efcc7d7e1d.s3tc.ctex"
+path.etc2="res://.godot/imported/unlikely_ads.jpg-e0221cad30bbd7c441dc21efcc7d7e1d.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://game/prototypes/gritty_block/textures/high_ads.jpg"
-dest_files=["res://.godot/imported/high_ads.jpg-1d55af0b3b459159d648e7cdbe2aa563.s3tc.ctex", "res://.godot/imported/high_ads.jpg-1d55af0b3b459159d648e7cdbe2aa563.etc2.ctex"]
+source_file="res://game/prototypes/gritty_block/companies/unlikely_ads.jpg"
+dest_files=["res://.godot/imported/unlikely_ads.jpg-e0221cad30bbd7c441dc21efcc7d7e1d.s3tc.ctex", "res://.godot/imported/unlikely_ads.jpg-e0221cad30bbd7c441dc21efcc7d7e1d.etc2.ctex"]
 
 [params]
 

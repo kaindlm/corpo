@@ -66,12 +66,22 @@ func test_only_the_asked_number_of_blocks_shows() -> void:
 
 func test_every_income_level_loads() -> void:
 	for level: String in GrittyBlock.LEVELS:
-		var block := GrittyBlock.new()
-		var camera := Camera3D.new()
-		add_child(camera)
-		add_child(block)
-		block.level = level
-		block.build(camera)
-		assert_gt(block.triangles(), 50000, level)
-		block.free()
-		camera.free()
+		assert_gt(_triangles_in(level), 50000, level)
+
+
+func test_every_company_building_loads() -> void:
+	for company in GrittyBlock.COMPANIES:
+		assert_between(_triangles_in(company), 10000, 45000, company)
+
+
+func _triangles_in(which: String) -> int:
+	var block := GrittyBlock.new()
+	var camera := Camera3D.new()
+	add_child(camera)
+	add_child(block)
+	block.level = which
+	block.build(camera)
+	var count := block.triangles()
+	block.free()
+	camera.free()
+	return count

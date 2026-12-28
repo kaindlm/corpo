@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bneq46m27fkde"
-path.s3tc="res://.godot/imported/middle_ads.jpg-4cfee460e5276018827f754c00075913.s3tc.ctex"
-path.etc2="res://.godot/imported/middle_ads.jpg-4cfee460e5276018827f754c00075913.etc2.ctex"
+uid="uid://ctx7kpxc88vf"
+path.s3tc="res://.godot/imported/corvane_ads.jpg-bbcd4fe25df896cb7e9a05c35a1b25b2.s3tc.ctex"
+path.etc2="res://.godot/imported/corvane_ads.jpg-bbcd4fe25df896cb7e9a05c35a1b25b2.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://game/prototypes/gritty_block/textures/middle_ads.jpg"
-dest_files=["res://.godot/imported/middle_ads.jpg-4cfee460e5276018827f754c00075913.s3tc.ctex", "res://.godot/imported/middle_ads.jpg-4cfee460e5276018827f754c00075913.etc2.ctex"]
+source_file="res://game/prototypes/gritty_block/companies/corvane_ads.jpg"
+dest_files=["res://.godot/imported/corvane_ads.jpg-bbcd4fe25df896cb7e9a05c35a1b25b2.s3tc.ctex", "res://.godot/imported/corvane_ads.jpg-bbcd4fe25df896cb7e9a05c35a1b25b2.etc2.ctex"]
 
 [params]
 

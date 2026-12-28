@@ -1,13 +1,14 @@
 # Gritty block samples
 
-One sample block for each income level, in the realistic look Matt chose on December 27, 2026. Nothing here ships in the game. `images/areas.png` shows all six from the game's camera angle, and `images/compare.png` shows the Low block beside the older city look.
+One sample block for each income level and one building for each company, in the realistic look Matt chose on December 27, 2026. Nothing here ships in the game. `images/areas.png` shows all six from the game's camera angle, and `images/compare.png` shows the Low block beside the older city look.
 
 - `textures.py` makes nine worn surfaces. `photos.py` then replaces all but the cloth with CC0 photo textures from Poly Haven, listed in `photo-licenses.csv`.
-- `ads.py` makes four scrolling ads and four billboards for each level. The companies and their lines are in `docs/world.md`.
+- `ads.py` makes four scrolling ads and four billboards for each level and company. The companies and their lines are in `docs/world.md`.
 - `high.py`, `high_middle.py`, `middle.py`, `low_middle.py`, `low.py` and `slums.py` each build one block and use Blender to work out its soft light, which is stored at each corner. Each writes a `.bin` file, which is not committed. Add a number to change the light samples; the committed blocks use 128.
+- `companies.py <name>` builds the building of one company from `docs/world.md`, such as `gristwell` or `tres_sombras`, on a small lot of its own. The six corps you can play are in `headquarters.py`, and `lot.py` holds the lot. `images/companies.png` shows all 16. They have between 16,000 and 40,000 triangles each.
 - `block.py` and `parts.py` hold the shapes the blocks share.
-- `render.sh pack <level>` turns a `.bin` file into the meshes in `game/prototypes/gritty_block/`, which holds the scene, its shaders and the phone test app.
-- `render.sh gritty <level>` renders the picture. Add `120` to save 120 video frames as well, or `cost` to compare the effects. `render.sh current` renders the older look and rewrites `plan.json`.
+- `render.sh pack <level or company>` turns a `.bin` file into the meshes in `game/prototypes/gritty_block/`, which holds the scene, its shaders and the phone test app.
+- `render.sh gritty <level or company>` renders the picture. Add `120` to save 120 video frames as well, or `cost` to compare the effects. `render.sh current` renders the older look and rewrites `plan.json`.
 
 | Block | Triangles |
 | --- | --- |

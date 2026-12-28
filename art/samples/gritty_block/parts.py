@@ -22,7 +22,7 @@ LETTERS = {
 }  # fmt: skip
 
 
-def neon(words, at, side, color, tall=1.1, upright=True, backing=True, dead=0.0):
+def neon(words, at, side, color, tall=1.1, upright=True, backing=True, dead=0.0, width=0.09):
     """Tube lettering. Upright signs stick out of the wall and read downwards."""
     at = np.array(at, dtype=float)
     along, out = (X, Z) if side else (-Z, X)
@@ -42,7 +42,7 @@ def neon(words, at, side, color, tall=1.1, upright=True, backing=True, dead=0.0)
             ]
             for p, q in zip(spots, spots[1:]):
                 if lit:
-                    rod("light", p, q, 0.09, pale, 5, glow=glow)
+                    rod("light", p, q, width, pale, 5, glow=glow)
                 else:
                     rod("metal", p, q, 0.07, (0.3, 0.3, 0.3))
     if backing:

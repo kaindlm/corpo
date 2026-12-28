@@ -19,6 +19,9 @@ func _run() -> void:
 	var request := OS.get_cmdline_user_args()
 	block.level = request[0] if request else "low"
 	block.build(camera)
+	if block.level in GrittyBlock.COMPANIES:
+		camera.size = GrittyView.LOT_SIZE
+		camera.position += Vector3.UP * 5
 	block.show_time(2.0)
 	await _save("res://build/gritty/%s.png" % block.level, 4)
 	print("%d triangles in the block" % block.triangles())

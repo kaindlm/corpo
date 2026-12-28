@@ -21,9 +21,31 @@ const LEVELS := {
 	"low": {"wear": 1.0, "smog": 1.0, "shine": 1.0, "searchlight": true, "exposure": 5.0},
 	"slums": {"wear": 1.1, "smog": 1.25, "shine": 0.9, "searchlight": true, "exposure": 6.6},
 }
+## The companies in docs/world.md. Each has one building, on a small lot of its own.
+const COMPANIES: Array[String] = [
+	"gristwell",
+	"vantrel",
+	"betterkin",
+	"corvane",
+	"softglove",
+	"everwire",
+	"tolerable",
+	"unlikely",
+	"probable",
+	"autoplay",
+	"lagoon",
+	"ninth_bridge",
+	"evernoon",
+	"edelmark",
+	"goodnight",
+	"tres_sombras"
+]
+const COMPANY_LOOK := {
+	"wear": 0.35, "smog": 0.7, "shine": 0.8, "searchlight": false, "exposure": 5.0
+}
 const EFFECTS: Array[String] = ["Shadows", "Reflections", "Steam and glow", "Rain and color"]
 
-## Which income level to show, from LEVELS. Set it before calling build.
+## Which income level or company to show, from LEVELS or COMPANIES. Set it before calling build.
 var level := "low"
 
 var _camera: Camera3D
@@ -46,7 +68,7 @@ var _materials: Array[ShaderMaterial] = [_finish]
 func build(camera: Camera3D) -> void:
 	_camera = camera
 	_camera.cull_mask = MAIN_LAYER
-	var start := FOLDER + level + "_"
+	var start := path_to(level) + "_"
 	_solid = load(start + "solid.res")
 	_paving = load(start + "paving.res")
 	_road = load(start + "road.res")
@@ -54,9 +76,11 @@ func build(camera: Camera3D) -> void:
 	var solid := _dress(_solid)
 	var paving := _dress(_paving)
 	add_child(_copies)
-	for i in 9:
+	for i in 9 if level in LEVELS else 1:
 		# The first copy is the block itself. The others fill in the city around it.
 		var at := Vector3(int(i / 3.0) - 1, 0, i % 3 - 1)
+		if level in COMPANIES:
+			at = Vector3.ZERO
 		_copies.add_child(_copy(solid, paving, at * PITCH + Vector3.DOWN * i * 0.01))
 	add_child(_shown(_road, _dress(_road)))
 	add_child(_sprites)
@@ -71,9 +95,9 @@ func build(camera: Camera3D) -> void:
 	for material in _materials:
 		material.set_shader_parameter("noise", noise)
 		material.set_shader_parameter("pools", pools)
-	set_all("wear", LEVELS[level].wear)
-	set_all("smog", LEVELS[level].smog)
-	set_all("mirrored", LEVELS[level].shine)
+	set_all("wear", _look().wear)
+	set_all("smog", _look().smog)
+	set_all("mirrored", _look().shine)
 	show_blocks(1)
 	show_time(0.0)
 
@@ -93,6 +117,9 @@ func _process(_delta: float) -> void:
 ## Shows this many copies of the block, from 1 to 9, to stand in for a bigger city.
 func show_blocks(count: int) -> void:
 	var order: Array[int] = [4, 1, 3, 0, 5, 7, 2, 6, 8]
+	if level in COMPANIES:
+		set_all("clear_radius", 13.0)
+		return
 	for i in order.size():
 		_copies.get_child(order[i]).visible = i < count
 	set_all("clear_radius", 22.0 if count == 1 else 70.0)
@@ -106,7 +133,7 @@ func set_effect(effect: String, on: bool) -> void:
 		"Reflections":
 			var mode := SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 			_mirror_view.render_target_update_mode = mode
-			set_all("mirrored", LEVELS[level].shine if on else 0.0)
+			set_all("mirrored", _look().shine if on else 0.0)
 		"Steam and glow":
 			_sprites.visible = on
 		"Rain and color":
@@ -146,6 +173,26 @@ static func _noise(frequency: float, octaves: int, gain: float) -> NoiseTexture2
 	texture.noise.fractal_octaves = octaves
 	texture.noise.fractal_gain = gain
 	return texture
+
+
+## Where the files for this income level or company start.
+static func path_to(which: String) -> String:
+	return FOLDER + ("companies/" if which in COMPANIES else "levels/") + which
+
+
+func _look() -> Dictionary:
+	return LEVELS.get(level, COMPANY_LOOK)
+
+
+## Company buildings carry their own glows, which lot.py works out from their signs.
+func _halos() -> Array:
+	if level in LEVELS:
+		return Mood.HALOS[level]
+	var halos := []
+	for spot: Array in _solid.get_meta("halos"):
+		var at := Vector3(spot[0], spot[1], spot[2])
+		halos.append([at, Vector2(spot[3], spot[4]), Color(spot[5], spot[6], spot[7])])
+	return halos
 
 
 func _dress(mesh: ArrayMesh) -> Array[ShaderMaterial]:
@@ -203,7 +250,7 @@ func _material(kind: String) -> ShaderMaterial:
 		material.set_shader_parameter("mirror", _mirror_view.get_texture())
 		material.set_shader_parameter("is_road", 1.0 if kind == "asphalt" else 0.0)
 	if code == Shaders.SIGN:
-		material.set_shader_parameter("ads", load(FOLDER + "textures/%s_ads.jpg" % level))
+		material.set_shader_parameter("ads", load(path_to(level) + "_ads.jpg"))
 	_materials.append(material)
 	return material
 
@@ -217,6 +264,9 @@ func _mirror() -> void:
 	_mirror_camera.environment = Environment.new()
 	_mirror_camera.environment.background_mode = Environment.BG_COLOR
 	_mirror_camera.environment.background_color = Color(0.17, 0.165, 0.15)
+	if level in COMPANIES:
+		# There are no neighbours to reflect, so keep the open ground around the lot dark.
+		_mirror_camera.environment.background_color = Color(0.06, 0.058, 0.053)
 	_mirror_view.add_child(_mirror_camera)
 	add_child(_mirror_view)
 
@@ -237,7 +287,7 @@ func _set_mood() -> void:
 	environment.background_color = Color(0.145, 0.143, 0.13)
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.tonemap_white = 4.0
-	environment.tonemap_exposure = LEVELS[level].exposure
+	environment.tonemap_exposure = _look().exposure
 	environment.glow_enabled = true
 	environment.glow_intensity = 0.55
 	environment.glow_bloom = 0.02
@@ -269,19 +319,19 @@ func _lights() -> void:
 	_spotlight.spot_attenuation = 0.6
 	_spotlight.spot_angle_attenuation = 0.7
 	_spotlight.shadow_enabled = true
-	_spotlight.visible = LEVELS[level].searchlight
+	_spotlight.visible = _look().searchlight
 	add_child(_spotlight)
 
 
 func _add_halos() -> void:
-	for spot: Array in Mood.HALOS[level]:
+	for spot: Array in _halos():
 		var material := Shaders.make(Shaders.GLOW)
 		material.set_shader_parameter("tint", Vector3(spot[2].r, spot[2].g, spot[2].b))
 		_sprite(spot[0], spot[1], material)
 
 
 func _steam() -> void:
-	var spots: Array = Mood.STEAM[level]
+	var spots: Array = Mood.STEAM.get(level, [])
 	for i in spots.size():
 		var material := Shaders.make(Shaders.STEAM)
 		var tint: Color = spots[i][2]

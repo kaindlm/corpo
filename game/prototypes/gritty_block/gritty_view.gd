@@ -3,6 +3,8 @@ extends RefCounted
 ## The camera angle for the gritty block: the game's angle, centred on the block.
 
 const MIDDLE := Vector3(23, 9, 23)
+## How much to show for one company building.
+const LOT_SIZE := 33.0
 
 
 static func set_up(camera: Camera3D) -> void:

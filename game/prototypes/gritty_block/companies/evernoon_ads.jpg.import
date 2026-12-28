@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dmc7034jnbs1w"
-path.s3tc="res://.godot/imported/low_middle_ads.jpg-d3f90ab272f633c434fe1b82259c595c.s3tc.ctex"
-path.etc2="res://.godot/imported/low_middle_ads.jpg-d3f90ab272f633c434fe1b82259c595c.etc2.ctex"
+uid="uid://cfxcauan3xn70"
+path.s3tc="res://.godot/imported/evernoon_ads.jpg-8766039ee6deb444752fbeede210b039.s3tc.ctex"
+path.etc2="res://.godot/imported/evernoon_ads.jpg-8766039ee6deb444752fbeede210b039.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://game/prototypes/gritty_block/textures/low_middle_ads.jpg"
-dest_files=["res://.godot/imported/low_middle_ads.jpg-d3f90ab272f633c434fe1b82259c595c.s3tc.ctex", "res://.godot/imported/low_middle_ads.jpg-d3f90ab272f633c434fe1b82259c595c.etc2.ctex"]
+source_file="res://game/prototypes/gritty_block/companies/evernoon_ads.jpg"
+dest_files=["res://.godot/imported/evernoon_ads.jpg-8766039ee6deb444752fbeede210b039.s3tc.ctex", "res://.godot/imported/evernoon_ads.jpg-8766039ee6deb444752fbeede210b039.etc2.ctex"]
 
 [params]
 

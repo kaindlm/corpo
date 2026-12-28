@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://6fgagoeurrb0"
-path.s3tc="res://.godot/imported/high_middle_ads.jpg-c02aa730674cf4d051f33757e88b24da.s3tc.ctex"
-path.etc2="res://.godot/imported/high_middle_ads.jpg-c02aa730674cf4d051f33757e88b24da.etc2.ctex"
+uid="uid://dmc7034jnbs1w"
+path.s3tc="res://.godot/imported/low_middle_ads.jpg-ff2052df224e9a90b600e1fe8761a79f.s3tc.ctex"
+path.etc2="res://.godot/imported/low_middle_ads.jpg-ff2052df224e9a90b600e1fe8761a79f.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://game/prototypes/gritty_block/textures/high_middle_ads.jpg"
-dest_files=["res://.godot/imported/high_middle_ads.jpg-c02aa730674cf4d051f33757e88b24da.s3tc.ctex", "res://.godot/imported/high_middle_ads.jpg-c02aa730674cf4d051f33757e88b24da.etc2.ctex"]
+source_file="res://game/prototypes/gritty_block/levels/low_middle_ads.jpg"
+dest_files=["res://.godot/imported/low_middle_ads.jpg-ff2052df224e9a90b600e1fe8761a79f.s3tc.ctex", "res://.godot/imported/low_middle_ads.jpg-ff2052df224e9a90b600e1fe8761a79f.etc2.ctex"]
 
 [params]
 
