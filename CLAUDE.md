@@ -12,6 +12,7 @@ Mobile game in Godot 4.8 with GDScript, Android first. The game design has not b
 ## Layout
 
 - `game/` scenes and scripts, `tests/` GUT tests
+- `game/prototypes/` test apps, left out of the game. Each has its own preset in `export_presets.cfg`
 - `assets/` files the game loads, `art/` the scripts and source files that make them
 - `docs/` workflow, specs and decisions
 - `addons/` third-party code; don't edit it
