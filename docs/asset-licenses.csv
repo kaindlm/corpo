@@ -1,4 +1,48 @@
 path,author,license,source
 assets/icon.svg,Corpo project (made with Claude),Project-owned,assets/icon.svg
-assets/models/placeholder_building.glb,Corpo project (made with Claude),Project-owned,art/models/placeholder_building.py
-assets/audio/placeholder_place.wav,Corpo project (made with Claude),Project-owned,art/audio/placeholder_place.py
+assets/audio/place.wav,Corpo project (made with Claude),Project-owned,art/audio/place.py
+assets/music/calm.ogg,Corpo project (made with Claude),Project-owned,art/samples/music/build.py
+assets/fonts/barlow_semi_condensed_regular.ttf,The Barlow Project Authors,OFL-1.1,https://github.com/google/fonts/tree/main/ofl/barlowsemicondensed
+assets/fonts/barlow_semi_condensed_semibold.ttf,The Barlow Project Authors,OFL-1.1,https://github.com/google/fonts/tree/main/ofl/barlowsemicondensed
+assets/models/districts/clinic_1.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
+assets/models/districts/clinic_2.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
+assets/models/districts/clinic_3.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
+assets/models/districts/factory_1.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
+assets/models/districts/factory_2.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
+assets/models/districts/factory_3.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
+assets/models/districts/housing_1.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
+assets/models/districts/housing_2.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
+assets/models/districts/housing_3.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
+assets/models/districts/lot.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
+assets/models/districts/media_1.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
+assets/models/districts/media_2.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
+assets/models/districts/media_3.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
+assets/models/districts/power_1.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
+assets/models/districts/power_2.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
+assets/models/districts/power_3.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
+assets/models/districts/security_1.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
+assets/models/districts/security_2.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
+assets/models/districts/security_3.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
+assets/textures/facade_color.png,Corpo project (made with Claude),Project-owned,art/models/districts.py
+assets/textures/facade_glow.png,Corpo project (made with Claude),Project-owned,art/models/districts.py
+assets/textures/facade_rough.png,Corpo project (made with Claude),Project-owned,art/models/districts.py
+assets/ads/bridge_clinic.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
+assets/ads/bridge_factory.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
+assets/ads/bridge_housing.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
+assets/ads/bridge_media.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
+assets/ads/bridge_power.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
+assets/ads/bridge_security.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
+assets/ads/lagoon_clinic.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
+assets/ads/lagoon_factory.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
+assets/ads/lagoon_housing.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
+assets/ads/lagoon_media.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
+assets/ads/lagoon_power.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
+assets/ads/lagoon_security.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
+assets/ads/nobody_clinic.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
+assets/ads/nobody_factory.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
+assets/ads/nobody_housing.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
+assets/ads/nobody_lot.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
+assets/ads/nobody_media.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
+assets/ads/nobody_power.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
+assets/ads/nobody_security.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
+assets/fonts/OFL.txt,The Barlow Project Authors,OFL-1.1,https://github.com/google/fonts/tree/main/ofl/barlowsemicondensed

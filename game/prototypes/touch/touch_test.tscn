@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/prototypes/touch/touch_test.gd" id="1"]
-[ext_resource type="Script" path="res://game/prototypes/touch/map_camera.gd" id="2"]
+[ext_resource type="Script" path="res://game/controls/map_camera.gd" id="2"]
 [ext_resource type="Shader" path="res://game/prototypes/touch/grid.gdshader" id="3"]
 
 [sub_resource type="Environment" id="env"]

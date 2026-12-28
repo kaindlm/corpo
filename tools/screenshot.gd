@@ -2,11 +2,23 @@ extends SceneTree
 ## Renders every screen in _screens to build/screens/<name>.png.
 
 const OUTPUT := "res://build/screens/"
+const SAVE := "user://screenshot.save"
+## Lets the map finish sliding.
+const FRAMES := 40
+const DRAWN_FRAMES := 5
 
-## The scene for each screen and the function that sets it up. Add new screens here.
+## The function that sets up each screen. Add new screens here.
 var _screens := {
-	"main_empty": ["res://game/main.tscn", _leave_as_is],
-	"main_buildings": ["res://game/main.tscn", _add_buildings],
+	"start": func(_main: Main) -> void: pass,
+	"city": func(main: Main) -> void: main.close_sheet(),
+	"alert": func(main: Main) -> void: main.open_next_alert(),
+	"decision": _open_decision,
+	"district": func(main: Main) -> void: main.open_district(8),
+	"lot": func(main: Main) -> void: main.open_district(6),
+	"rival_district": func(main: Main) -> void: main.open_district(0),
+	"research": func(main: Main) -> void: main.open_research(),
+	"rival": func(main: Main) -> void: main.open_rival(),
+	"end": _end_game,
 }
 
 
@@ -16,25 +28,70 @@ func _init() -> void:
 
 func _capture_all() -> void:
 	await process_frame
+	SaveFile.delete_game(SAVE)
 	for screen_name: String in _screens:
-		var scene: Node = load(_screens[screen_name][0]).instantiate()
-		root.add_child(scene)
-		_screens[screen_name][1].call(scene)
-		for i in 10:
+		var main: Main = load("res://game/main.tscn").instantiate()
+		main.save_path = SAVE
+		root.add_child(main)
+		if screen_name != "start":
+			main.play(_busy_city())
+		_screens[screen_name].call(main)
+		# Skips drawing while the map slides, which saves most of the time. Needs --fixed-fps, and
+		# must go if the game gets GPU particles.
+		RenderingServer.render_loop_enabled = false
+		for i in FRAMES:
+			await process_frame
+		RenderingServer.render_loop_enabled = true
+		for i in DRAWN_FRAMES:
 			await process_frame
 		var path := OUTPUT + screen_name + ".png"
 		if root.get_texture().get_image().save_png(path) != OK:
 			printerr("Could not save " + path)
 			quit(1)
 			return
-		scene.free()
+		main.free()
+		SaveFile.delete_game(SAVE)
 	quit()
 
 
-func _leave_as_is(_scene: Node) -> void:
-	pass
+## A game in its middle, with every kind of owner, mood and level on the map.
+func _busy_city() -> GameState:
+	var state := GameState.start("lagoon", 1)
+	state.turn = 9
+	state.player().cash = 84
+	state.player().techs.append("concrete")
+	state.rival().cash = 41
+	state.rival().techs.append_array(["billing", "concrete"])
+	var changes := {
+		1: [GameState.RIVAL, "power", 2, 1, 31],
+		2: [GameState.RIVAL, "security", 1, 2, 40],
+		5: [GameState.PLAYER, "housing", 2, 2, 57],
+		7: [GameState.PLAYER, "housing", 3, 1, 34],
+		8: [GameState.PLAYER, "media", 2, 2, 44],
+		0: [GameState.RIVAL, "factory", 2, 3, 78],
+	}
+	for index: int in changes:
+		var district := state.districts[index]
+		district.owner = changes[index][0]
+		district.industry = changes[index][1]
+		district.level = changes[index][2]
+		district.tier = changes[index][3]
+		district.anger = changes[index][4]
+	state.alerts = [Alerts.report(state, 88)]
+	state.alerts.append_array(Alerts.warnings(state))
+	return state
 
 
-func _add_buildings(scene: Node) -> void:
-	for i in 6:
-		scene.add_building()
+func _open_decision(main: Main) -> void:
+	var event: Dictionary = Events.DECK[4]
+	main.state.alerts = [Events.write(main.state, event, main.state.districts[5])]
+	main.refresh()
+	main.open_next_alert()
+
+
+func _end_game(main: Main) -> void:
+	main.state.result = {
+		"won": true, "reason": "You own 6 of 9 districts. City hall has asked for a job."
+	}
+	main.refresh()
+	main.open_next_alert()
