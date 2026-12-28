@@ -13,10 +13,13 @@ config/icon="res://assets/icon.svg"
 [display]
 
 window/size/viewport_width=720
+window/size/viewport_width.gritty_test=720
 window/size/viewport_height=1280
+window/size/viewport_height.gritty_test=1280
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=6
+window/handheld/orientation.gritty_test=6
 
 [input_devices]
 
