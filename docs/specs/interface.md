@@ -1,6 +1,6 @@
 # Interface
 
-Goal: the playable city gets the framed cyber-corp look from the "Corpo game screens" designs, and icons replace the explanatory text. It also makes room for the new resources. Their rules and numbers belong to a separate spec, and everything else about the rules stays the same.
+Goal: the playable city gets the framed cyber-corp look from the "Corpo game screens" designs, and icons replace the explanatory text. It also shows the resources, whose rules are in `resources-and-population.md`. The interface changes no rules or numbers.
 
 ## What changes
 
@@ -11,14 +11,14 @@ Goal: the playable city gets the framed cyber-corp look from the "Corpo game scr
 
 | Screen | Change |
 | --- | --- |
-| Top bar | Cash, quarter, science, power used and available, materials, influence, and a bar for income against the board's target |
-| Quarter results | Both corps' earnings, each district's income and anger, and the science, materials and influence that came in |
+| Top bar | Cash, quarter, science, materials, power used and available, population, and a bar for income against the board's target. Power turns amber in a shortage |
+| Quarter results | Both corps' earnings, each district's income and anger, and the science and materials that came in, how many people left and any power shortage |
 | Alerts and decisions | One sentence. Each choice shows its cost, its anger and where that leaves the district |
-| Own district | Income and next quarter's anger in large figures, which update as you pick a service. One row of icons shows its population, level, effect on neighbors, what it makes, the power it uses and its security. Upgrades show their cost in cash and materials. The resident's thought is behind the speech bubble |
+| Own district | Income and next quarter's anger in large figures, which update as you pick a service. The industry icon carries the level. One row of icons shows population, income level with an arrow for where it is heading, what the district makes, the power it uses and its security. Upgrades show their cost in cash and materials. The resident's thought is behind the speech bubble |
 | Research | One row per project with its effect as an icon and a figure, paid for in science |
 | Rival | Paired bars instead of a table, with population added, then steal research and buy a truce |
 | Choose a corp | Home, starting districts, strength and weakness as icons |
-| District for sale, empty lot, rival's district, menu, ending | Not drawn yet. They use the same panels and rows, and Matt sees them as screenshots in the pull request |
+| District for sale, empty lot, rival's district, menu, ending | The same panels and rows. The designs left these out, so Matt sees them as screenshots in the pull request |
 
 "Stir up trouble" stays in the rival's district, where you pick the target, instead of on the Rival screen as drawn.
 
@@ -26,9 +26,9 @@ Wars, merc teams and elections have their own spec. The bottom bar can take two 
 
 Fonts: Chakra Petch for names and figures, IBM Plex Sans Condensed for sentences. Both are free under the Open Font License and replace Barlow. The icons are drawn for this project.
 
-The resources, population and security appear only once their rules are in the game. If this is built first, the screens leave them out.
+Influence stays hidden until elections are in the game.
 
-Limits: no rules for the resources, no screens for wars, mercs or elections, no landscape, no glitch or scan line effects, no sound changes, and no change to the city itself.
+Limits: no screens for wars, mercs or elections, no landscape, no glitch or scan line effects, no sound changes, and no change to the city itself.
 
 Done when:
 

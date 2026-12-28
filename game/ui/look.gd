@@ -188,10 +188,14 @@ static func money(amount: int) -> String:
 
 ## A change, with its sign.
 static func change(amount: int) -> String:
+	if amount == 0:
+		return "0"
 	return ("−%d" if amount < 0 else "+%d") % absi(amount)
 
 
 static func money_change(amount: int) -> String:
+	if amount == 0:
+		return "$0"
 	return ("−$%dM" if amount < 0 else "+$%dM") % absi(amount)
 
 

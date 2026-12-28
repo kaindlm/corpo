@@ -4,7 +4,7 @@ extends RefCounted
 
 const PLAYER := 0
 const RIVAL := 1
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
 const FIELDS: Array[String] = ["turn", "truce_until", "used_events", "result"]
 
 var turn := 1
@@ -36,6 +36,9 @@ static func start(player_corp: String, game_seed: int) -> GameState:
 		var district := District.new()
 		district.index = i
 		district.industry = Rules.DISTRICT_START[i]
+		district.income_level = Rules.START_INCOME_LEVELS[i]
+		if district.is_vacant():
+			district.population = Rules.LOT_POPULATION
 		state.districts.append(district)
 	state._settle(PLAYER, Rules.PLAYER_START)
 	state._settle(RIVAL, Rules.RIVAL_START)
@@ -107,3 +110,4 @@ func _settle(corp: int, places: Array[int]) -> void:
 		var district := districts[places[i]]
 		district.owner = corp
 		district.industry = Rules.CORPS[corps[corp].id].start[i]
+		district.population = Rules.START_POPULATION

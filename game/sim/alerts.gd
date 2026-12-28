@@ -71,6 +71,32 @@ static func report(state: GameState, incomes: Array) -> Dictionary:
 	}
 
 
+## What the quarter brought besides money: production, people who moved out and any power shortage.
+## "left" is how many people moved out of the player's districts.
+static func report_facts(state: GameState, left: int) -> Array:
+	var made := Economy.production(state, state.player())
+	var facts := [
+		["flask", "+%d" % made.science, "Science", "What came in last quarter."],
+		["box", "+%d" % made.materials, "Materials", "What came in last quarter."],
+	]
+	if left:
+		var thousands := maxi(roundi(left / 1000.0), 1)
+		facts.append(
+			[
+				"people",
+				"−%dk" % thousands,
+				"Moved out",
+				"People who left your districts for others."
+			]
+		)
+	var power := Economy.power_share(state, state.player())
+	if power < 1.0:
+		var cut := roundi((1.0 - power) * 100)
+		var note := "You are short of power, which cuts your income by this much."
+		facts.append(["power", "−%d%%" % cut, "Power shortage", note])
+	return facts
+
+
 static func rival_moves(state: GameState, moves: Array[String]) -> Dictionary:
 	return {"title": state.rival().title(), "text": " ".join(moves)}
 
@@ -94,6 +120,19 @@ static func research_done(tech: String) -> Dictionary:
 		"text": "",
 		"tech": tech,
 		"goto": "research",
+	}
+
+
+static func income_level(district: District, change: int) -> Dictionary:
+	var pay := roundi(Rules.INCOME_LEVEL_PAY[district.income_level] * 100)
+	var text := "Residents got ahead, and accounting is looking into it."
+	if change < 0:
+		text = "Residents have sold what they could."
+	return {
+		"title": "%s is now %s" % [district.title(), district.income_level_name().to_lower()],
+		"text": text,
+		"facts": [["coin", "%d%%" % pay, "Income", "What people here pay of the normal price."]],
+		"goto": district.index,
 	}
 
 

@@ -189,7 +189,8 @@ func test_a_fact_explains_itself_without_doing_anything() -> void:
 	_main.city.district_tapped.emit(8)
 	await wait_process_frames(4)
 	var before := _main.state.to_data()
-	for title: String in ["Upgrade", "Apologize", "Income", "Protest at 50"]:
+	# These sit left of the middle. GUT's own window covers the rest and takes the touches there.
+	for title: String in ["Upgrade", "Income", "Low income", "Protest at 50"]:
 		_main._sheet._scroll.ensure_control_visible(_fact(title))
 		await wait_process_frames(2)
 		_touch(_fact(title).get_global_rect().get_center())
@@ -197,7 +198,10 @@ func test_a_fact_explains_itself_without_doing_anything() -> void:
 		assert_true(_main._notes.is_open(), title)
 		assert_eq(_main._notes._title.text, title)
 		_touch(Vector2(360, 5))
+		await wait_process_frames(2)
 		assert_false(_main._notes.is_open(), title)
+	_fact("Apologize").pressed.emit()
+	assert_eq(_main._notes._title.text, "Apologize")
 	assert_eq(_main.state.to_data(), before)
 
 
@@ -279,3 +283,14 @@ func test_the_quarter_report_lists_what_each_district_earned() -> void:
 	assert_eq(_main.state.alerts[0].earned.districts[8], earns)
 	_main.open_next_alert()
 	assert_not_null(_fact("Earned"))
+
+
+func test_the_top_bar_warns_about_a_power_shortage() -> void:
+	_start()
+	assert_eq(_fact("Power").get_theme_color("font_color"), Look.text)
+	_main.state.districts[8].level = 3
+	_main.state.districts[7].level = 3
+	_main.refresh()
+	assert_eq(_fact("Power").text, "6/4")
+	assert_eq(_fact("Power").get_theme_color("font_color"), Look.WARNING)
+	assert_string_contains(_fact("Power").note, "33%")

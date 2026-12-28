@@ -69,12 +69,27 @@ static func all(state: GameState, full: bool) -> Array[PairedBars]:
 		)
 	)
 	if full:
+		var people := Fact.new("people", "", "Population", "People in each corp's districts.")
+		made.append(
+			PairedBars.new(
+				people,
+				_people(state, me),
+				_people(state, them),
+				func(n: int) -> String: return "%dk" % n
+			)
+		)
+		var stock := Fact.new("box", "", "Materials", "What each corp has to build with.")
+		made.append(PairedBars.new(stock, me.materials, them.materials, str))
 		var projects := "Projects each corp has finished, out of %d." % Rules.TECHS.size()
 		var about := Fact.new("flask", "", "Finished research", projects)
 		made.append(
 			PairedBars.new(about, me.techs.size(), them.techs.size(), str, Rules.TECHS.size())
 		)
 	return made
+
+
+static func _people(state: GameState, corp: Corp) -> int:
+	return Hud.people_words(state, corp).to_int()
 
 
 static func _flat(color: Color) -> StyleBoxFlat:

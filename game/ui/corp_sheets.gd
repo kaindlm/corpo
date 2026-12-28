@@ -13,11 +13,9 @@ const TECH_ICONS := {
 
 static func research(sheet: Sheet, state: GameState, act: Callable) -> void:
 	var player := state.player()
-	var turns := player.research_left if player.researching else Rules.RESEARCH_TURNS
-	var note := "You can run one project at a time, and each takes %d quarters." % turns
-	if player.researching:
-		note = "%s is ready in this many quarters." % Rules.TECHS[player.researching].name
-	sheet.heading("Research", [Fact.new("clock", str(turns), "Research time", note)])
+	var made: int = Economy.production(state, player).science
+	var stock := "You make %d a quarter. A project is done once you have enough." % made
+	sheet.heading("Research", [Fact.new("flask", str(player.science), "Science", stock)])
 	for tech: String in Rules.TECHS:
 		var rule: Dictionary = Rules.TECHS[tech]
 		var owned := player.has_tech(tech)
@@ -28,22 +26,26 @@ static func research(sheet: Sheet, state: GameState, act: Callable) -> void:
 			about += " You own this."
 		elif running:
 			about += " You are working on it."
-		elif player.researching:
-			about += " Another project is running."
 		elif not can:
-			about += " You can't afford it yet."
+			about += " Another project is running."
 		var row := ActionRow.listed(
 			Fact.new(TECH_ICONS[tech], "", rule.name, about),
 			act.bind(Actions.research.bind(player, tech), false),
 			[tech_fact(tech, Look.text if can or running else Look.quiet)],
-			"" if owned or running else Look.money(rule.cost),
+			"",
 			not can
 		)
-		if owned or running:
-			var color := Look.quiet if owned else Look.me
-			var status := Look.picture("check" if owned else "clock", color)
-			status.custom_minimum_size.x = 92
-			row.content.add_child(status)
+		var color := Look.me if can or running else Look.quiet
+		var end := Look.row(8)
+		end.custom_minimum_size.x = 92
+		end.alignment = BoxContainer.ALIGNMENT_END
+		end.add_child(Look.picture("check" if owned else "flask", color, 32))
+		if not owned:
+			var need := str(rule.science)
+			if running:
+				need = "%d/%d" % [mini(player.science, rule.science), rule.science]
+			end.add_child(Look.label(need, Look.BODY, color, Look.DISPLAY))
+		row.content.add_child(end)
 		sheet.add(row)
 
 

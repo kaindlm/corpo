@@ -10,6 +10,7 @@ const DRAWN_FRAMES := 5
 ## The function that sets up each screen. Add new screens here.
 var _screens := {
 	"start": func(_main: Main) -> void: pass,
+	"saved": _open_saved_start,
 	"city": func(main: Main) -> void: main.close_sheet(),
 	"alert": func(main: Main) -> void: main.open_next_alert(),
 	"decision": _open_decision,
@@ -38,7 +39,7 @@ func _capture_all() -> void:
 		var main: Main = load("res://game/main.tscn").instantiate()
 		main.save_path = SAVE
 		root.add_child(main)
-		if screen_name != "start":
+		if screen_name not in ["start", "saved"]:
 			main.play(_busy_city())
 		_screens[screen_name].call(main)
 		# Skips drawing while the map slides, which saves most of the time. Needs --fixed-fps, and
@@ -82,7 +83,12 @@ func _busy_city() -> GameState:
 		district.level = changes[index][2]
 		district.tier = changes[index][3]
 		district.anger = changes[index][4]
-	state.alerts = [Alerts.report(state, [0, 32, 19, 0, 0, 24, 0, 40, 24])]
+		district.population = Economy.homes(district) * 4 / 5
+	state.player().science = 7
+	state.player().researching = "billing"
+	state.districts[8].drift = -3
+	state.alerts = [Alerts.report(state, [0, 21, 14, 0, 0, 12, 0, 16, 12])]
+	state.alerts[0].facts = Alerts.report_facts(state, 7000)
 	state.alerts.append_array(Alerts.warnings(state))
 	return state
 
@@ -118,7 +124,11 @@ func _open_decision(main: Main) -> void:
 
 func _end_game(main: Main) -> void:
 	main.state.result = {
-		"won": true, "reason": "You own 6 of 9 districts. City hall has asked for a job."
+		"won": true, "reason": "You own 7 of 9 districts. City hall has asked for a job."
 	}
 	main.refresh()
 	main.open_next_alert()
+
+
+func _open_saved_start(main: Main) -> void:
+	main._new_screen().show_start(true, main.start_game, func() -> void: pass)

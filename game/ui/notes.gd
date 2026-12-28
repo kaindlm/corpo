@@ -12,6 +12,7 @@ var _title := Look.label("", Look.BODY, Look.text, Look.DISPLAY)
 var _text := Look.paragraph("", Look.BODY)
 var _shade := ColorRect.new()
 var _fact: Fact
+var _pressed := false
 
 
 func _init() -> void:
@@ -38,6 +39,7 @@ func open(fact: Fact, pinned: bool) -> void:
 	if visible and _shade.visible and not pinned:
 		return
 	_fact = fact
+	_pressed = false
 	_title.text = fact.title
 	_title.add_theme_color_override("font_color", Look.me)
 	_text.text = fact.note
@@ -72,9 +74,14 @@ func _process(_delta: float) -> void:
 
 
 func _on_shade_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed:
-		_shade.accept_event()
-		close()
+	if not (event is InputEventMouseButton or event is InputEventScreenTouch):
+		return
+	_shade.accept_event()
+	# Closing on the way up keeps the rest of the tap from reaching what is underneath.
+	if event.pressed:
+		_pressed = true
+	elif _pressed:
+		close.call_deferred()
 
 
 ## Below the fact, or above it in the lower half of the screen.

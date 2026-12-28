@@ -73,7 +73,7 @@ func text(words: String) -> void:
 
 func facts(all: Array) -> void:
 	var row := HFlowContainer.new()
-	row.add_theme_constant_override("h_separation", 20)
+	row.add_theme_constant_override("h_separation", 6)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for fact: Fact in all:
 		row.add_child(fact)

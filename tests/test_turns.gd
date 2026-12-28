@@ -57,9 +57,9 @@ func test_the_board_pays_for_results_and_fires_for_misses() -> void:
 	assert_false(_state.result.won)
 
 
-func test_owning_six_districts_wins() -> void:
+func test_owning_enough_districts_wins() -> void:
 	_clear()
-	for i in [3, 4, 5, 6]:
+	for i in range(Rules.DISTRICTS - Rules.DISTRICTS_TO_WIN, Rules.DISTRICTS):
 		_state.districts[i].owner = GameState.PLAYER
 	TurnRunner.end_turn(_state)
 	assert_true(_state.result.won)

@@ -12,6 +12,7 @@ enum Tab { NONE, RESEARCH, RIVAL }
 const TARGET_CELLS := 25
 
 var _figures := Look.row(0)
+var _stocks := Look.row(0)
 var _board := Look.row(10)
 var _buttons := Look.row(12)
 var _turn: Button
@@ -30,6 +31,7 @@ func _init() -> void:
 	_top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	var column := Look.column(-18)
 	column.add_child(_figures)
+	column.add_child(_stocks)
 	column.add_child(_board)
 	_top.add_child(column)
 	add_child(_top)
@@ -59,6 +61,7 @@ func show_state(state: GameState) -> void:
 	Look.color_button(menu, Look.text)
 	menu.pressed.connect(func() -> void: menu_pressed.emit())
 	_figures.add_child(menu)
+	_show_stocks(state)
 	_show_board(state)
 	for i in _labels.size():
 		_labels[i].show_district(state, state.districts[i])
@@ -107,6 +110,47 @@ func bottom_height() -> float:
 
 func top_height() -> float:
 	return _top.size.y
+
+
+func _show_stocks(state: GameState) -> void:
+	_empty(_stocks)
+	var player := state.player()
+	var made := Economy.production(state, player)
+	var science := "Finishes projects. You make %d a quarter, and clinics make more." % made.science
+	var materials := (
+		"Pay for upgrades and new buildings. You make %d a quarter, and factories make more."
+		% made.materials
+	)
+	var use := Economy.power_use(state, player)
+	var supply := Economy.power_supply(state, player)
+	var power := "What you use, out of what you have. Power districts add more."
+	if use > supply:
+		var cut := roundi((1.0 - Economy.power_share(state, player)) * 100)
+		power = "You use more than you have, which cuts your income by %d%%." % cut
+	var facts: Array[Fact] = [
+		Fact.new("flask", str(player.science), "Science", science),
+		Fact.new("box", str(player.materials), "Materials", materials),
+		Fact.new(
+			"power",
+			"%d/%d" % [use, supply],
+			"Power",
+			power,
+			Look.WARNING if use > supply else Look.text
+		),
+		Fact.new("people", people_words(state, player), "Population", "People in your districts."),
+	]
+	for i in facts.size():
+		if i:
+			_stocks.add_child(Look.space())
+		_stocks.add_child(facts[i].flush() if i == 0 else facts[i])
+
+
+## Counts people in thousands.
+static func people_words(state: GameState, corp: Corp) -> String:
+	var total := 0
+	for district in state.owned_by(corp):
+		total += district.population
+	return "%dk" % roundi(total / 1000.0)
 
 
 ## Income against the board's next target. There are no targets in the last few quarters.

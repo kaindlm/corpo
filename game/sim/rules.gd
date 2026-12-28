@@ -5,7 +5,7 @@ extends RefCounted
 const COLUMNS := 3
 const DISTRICTS := 9
 const LAST_TURN := 24
-const DISTRICTS_TO_WIN := 6
+const DISTRICTS_TO_WIN := 7
 
 const PROTEST := 50
 const STRIKE := 75
@@ -29,11 +29,11 @@ const EXPANSION_PREMIUM := 0.25
 
 const CAMPAIGN_COST: Array[int] = [0, 15, 26, 40]
 const CAMPAIGN_CALM := 15
-const RESEARCH_TURNS := 3
 
 const STIR_COST := 20
 const STIR_ANGER := 25
-const STIR_CHANCE := 0.7
+## Minus the security rating of the district, as a share.
+const STIR_CHANCE := 0.9
 const STEAL_COST := 25
 const STEAL_CHANCE := 0.5
 const CAUGHT_ANGER := 6
@@ -42,57 +42,92 @@ const TRUCE_TURNS := 4
 const FORCED_SALE_PRICE := 1.8
 
 ## Quarter: income per quarter the board expects by then.
-const BOARD_TARGETS := {4: 45, 8: 85, 12: 125, 16: 165, 20: 200}
+const BOARD_TARGETS := {4: 35, 8: 60, 12: 90, 16: 120, 20: 150}
 const BOARD_BONUS := 30
 const BOARD_PATIENCE := 3
 
-const POWER_BONUS := 0.2
 const SICKNESS_BONUS := 0.3
-const WORKERS_BONUS := 0.12
+const WORKERS_BONUS := 0.08
 const SMOG_ANGER := 2
-const MEDIA_CALM := 2
+const MEDIA_CALM := 1
+
+const START_MATERIALS := 6
+const BASE_SCIENCE := 1
+const BASE_MATERIALS := 2
+const CLINIC_SCIENCE := 2
+const FACTORY_MATERIALS := 2
+const BUILD_MATERIALS := 4
+const UPGRADE_MATERIALS: Array[int] = [0, 5, 10]
+
+## Every level of a district that isn't a power district uses 1 power.
+const BASE_POWER := 4
+const PLANT_POWER := 5
+
+const BASE_SECURITY := 20
+const OWN_SECURITY := 40
+const NEXT_DOOR_SECURITY := 25
+const MOST_SECURITY := 90
+
+const INCOME_LEVELS: Array[String] = [
+	"Slums", "Low income", "Low-middle income", "Middle income", "High-middle income", "High income"
+]
+const INCOME_LEVEL_PAY: Array[float] = [0.8, 0.87, 0.95, 1.0, 1.05, 1.1]
+## Points a quarter for each tier. A district moves one income level at INCOME_LEVEL_STEP points.
+const TIER_DRIFT: Array[int] = [1, 0, -1, -2]
+const STRIKE_DRIFT := -1
+const INCOME_LEVEL_STEP := 5
+
+const START_POPULATION := 60000
+const LOT_POPULATION := 20000
+const HOMES := 70000
+const HOUSING_HOMES := 110000
+const EMPTY_HOMES_INCOME := 0.5
+const MOVING_IN := 0.2
+const PROTEST_LEAVING := 0.06
+const STRIKE_LEAVING := 0.12
 
 const INDUSTRIES := {
 	"power":
 	{
 		"name": "Power",
 		"income": 10,
-		"effect": "Districts next door earn 20% more.",
+		"effect": "Powers 5 district levels for each of its own.",
 		"tiers": ["Flat rate", "Peak pricing", "Lights by subscription", "Pay per lumen"],
 	},
 	"factory":
 	{
 		"name": "Factory",
 		"income": 14,
-		"effect": "Smog adds 2 anger a quarter next door.",
+		"effect": "Makes 2 materials a level each quarter. Smog adds 2 anger next door.",
 		"tiers": ["Paid breaks", "Unpaid breaks", "Break subscriptions", "Indentured contracts"],
 	},
 	"clinic":
 	{
 		"name": "Clinic",
 		"income": 10,
-		"effect": "Earns 30% more for each factory next door.",
+		"effect":
+		"Makes 2 science a level each quarter. Earns 30% more for each factory next door.",
 		"tiers": ["Care for everyone", "Members first", "Ads during surgery", "Care by auction"],
 	},
 	"housing":
 	{
 		"name": "Housing",
 		"income": 9,
-		"effect": "Earns 12% more for each working district next door.",
+		"effect": "Has the most homes. Earns 8% more for each working district next door.",
 		"tiers": ["Yearly leases", "Weekly leases", "Rent by the hour", "Doors charge per use"],
 	},
 	"media":
 	{
 		"name": "Media",
 		"income": 9,
-		"effect": "Calms your districts next door by 2 anger a quarter.",
+		"effect": "Calms your districts next door by 1 anger a quarter.",
 		"tiers": ["Free feed", "Ads every minute", "Mute costs extra", "Ads in dreams"],
 	},
 	"security":
 	{
 		"name": "Security",
 		"income": 8,
-		"effect": "Rivals can't stir up trouble here or in your districts next door.",
+		"effect": "Adds 40 security here and 25 in your districts next door.",
 		"tiers":
 		["Answers every call", "Answers paid calls", "Protection plans", "Crime sold separately"],
 	},
@@ -102,31 +137,31 @@ const TECHS := {
 	"billing":
 	{
 		"name": "Predictive billing",
-		"cost": 45,
+		"science": 16,
 		"effect": "All your districts earn 15% more. Customers are charged before they decide.",
 	},
 	"sedatives":
 	{
 		"name": "Ad-funded sedatives",
-		"cost": 45,
+		"science": 16,
 		"effect": "Anger falls by 2 more each quarter in all your districts.",
 	},
 	"concrete":
 	{
 		"name": "Optimistic concrete",
-		"cost": 30,
+		"science": 10,
 		"effect": "Upgrades cost 25% less. The safety margin was mostly margin.",
 	},
 	"apologies":
 	{
 		"name": "Automated apologies",
-		"cost": 30,
+		"science": 10,
 		"effect": "Apology campaigns calm 10 more anger. Nobody has to mean it.",
 	},
 	"scabs":
 	{
 		"name": "Android strikebreakers",
-		"cost": 40,
+		"science": 14,
 		"effect": "Districts on strike still earn half.",
 	},
 }
@@ -142,9 +177,9 @@ const CORPS := {
 		"name": "Lagoon Network",
 		"home": "Lagos",
 		"start": ["media", "housing"],
-		"strength": "Apology campaigns cost a third less.",
+		"strength": "Apology campaigns cost 20% less.",
 		"weakness": "Upgrades cost 20% more.",
-		"campaign_price": 0.67,
+		"campaign_price": 0.8,
 		"upgrade_price": 1.2,
 	},
 	"bridge":
@@ -152,10 +187,10 @@ const CORPS := {
 		"name": "Ninth Bridge Robotics",
 		"home": "Seoul",
 		"start": ["factory", "power"],
-		"strength": "Upgrades cost 10% less.",
-		"weakness": "Apology campaigns cost a third more.",
-		"campaign_price": 1.33,
-		"upgrade_price": 0.9,
+		"strength": "Upgrades cost 20% less.",
+		"weakness": "Apology campaigns cost 20% more.",
+		"campaign_price": 1.2,
+		"upgrade_price": 0.8,
 	},
 }
 
@@ -172,6 +207,7 @@ const DISTRICT_NAMES: Array[String] = [
 ]
 ## What stands in each district before the corps move in. Empty means a vacant lot.
 const DISTRICT_START: Array[String] = ["", "", "", "clinic", "power", "housing", "", "", ""]
+const START_INCOME_LEVELS: Array[int] = [1, 1, 3, 2, 1, 2, 3, 1, 1]
 const PLAYER_START: Array[int] = [8, 7]
 const RIVAL_START: Array[int] = [0, 1]
 

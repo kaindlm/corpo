@@ -66,6 +66,7 @@ static func _results(sheet: Sheet, state: GameState, alert: Dictionary) -> void:
 		var change := Look.change(Economy.anger_change(state, district))
 		grid.add_child(_cell(change if kept else "–", Look.text))
 	sheet.add(grid)
+	sheet.facts(alert.facts.map(func(parts: Array) -> Fact: return Fact.from_list(parts)))
 
 
 static func _total(corp: String, amount: int, color: Color) -> Control:

@@ -24,10 +24,16 @@ static func end_turn(state: GameState) -> bool:
 			earned = amount
 	_shift_moods(state)
 	losses = _revolts(state)
+	var moves := Neighborhoods.end_turn(state)
+	report.facts = Alerts.report_facts(state, moves.left)
 	state.alerts.append(report)
 	if not rival_moves.is_empty():
 		state.alerts.append(Alerts.rival_moves(state, rival_moves))
 	state.alerts.append_array(losses)
+	for index: int in moves.changed:
+		if state.districts[index].owner == GameState.PLAYER:
+			state.alerts.append(Alerts.income_level(state.districts[index], moves.changed[index]))
+	_produce(state)
 	_finish_research(state)
 	_check_board(state, earned)
 	if not state.is_over():
@@ -87,14 +93,22 @@ static func _revolts(state: GameState) -> Array[Dictionary]:
 	return alerts
 
 
+static func _produce(state: GameState) -> void:
+	for corp in state.corps:
+		var made := Economy.production(state, corp)
+		corp.science += made.science
+		corp.materials += made.materials
+
+
 static func _finish_research(state: GameState) -> void:
 	for corp in state.corps:
 		if corp.researching.is_empty():
 			continue
-		corp.research_left -= 1
-		if corp.research_left > 0:
-			continue
 		if not corp.has_tech(corp.researching):
+			var cost: int = Rules.TECHS[corp.researching].science
+			if corp.science < cost:
+				continue
+			corp.science -= cost
 			corp.techs.append(corp.researching)
 		if corp.index == GameState.PLAYER:
 			state.alerts.append(Alerts.research_done(corp.researching))
