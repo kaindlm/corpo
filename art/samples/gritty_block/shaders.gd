@@ -47,7 +47,7 @@ void fragment() {
 	vec3 color = texture(color_map, UV).rgb * COLOR.rgb;
 	vec3 detail = texture(detail_map, UV).rgb;
 	vec2 bump = (detail.xy - 0.5) * 2.0;
-	NORMAL = normalize(TANGENT * bump.x + BINORMAL * bump.y + NORMAL * sqrt(max(0.05, 1.0 - dot(bump, bump))));
+	NORMAL = normalize(TANGENT * bump.x - BINORMAL * bump.y + NORMAL * sqrt(max(0.05, 1.0 - dot(bump, bump))));
 	float flat_top = smoothstep(0.6, 0.9, facing.y);
 	float along = place.x + place.z;
 	float run = texture(noise, vec2(along / 9.0, abs(place.y) / 90.0)).r;
@@ -129,7 +129,7 @@ void fragment() {
 	color *= mix(1.0, 0.3, 1.0 - smoothstep(0.1, 0.65, light.a));
 	color *= mix(1.0, 0.55, wet);
 	color = mix(color, color * 0.45, pool * wet);
-	vec2 bump = (detail.xy - 0.5) * 2.0 * (1.0 - 0.9 * pool);
+	vec2 bump = (detail.xy - 0.5) * vec2(2.0, -2.0) * (1.0 - 0.9 * pool);
 	bump += (ring(place.xz * 1.7) + ring(place.xz * 2.3 + 5.5)) * 0.5 * ripples * (0.25 + 0.75 * pool);
 	NORMAL = normalize((VIEW_MATRIX * vec4(bump.x, 1.0, bump.y, 0.0)).xyz);
 

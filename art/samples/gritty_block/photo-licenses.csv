@@ -1,0 +1,10 @@
+path,author,license,source
+textures/concrete_*.jpg,Poly Haven,CC0,https://polyhaven.com/a/dirty_concrete
+textures/brick_*.jpg,Poly Haven,CC0,https://polyhaven.com/a/brick_wall_006
+textures/plaster_*.jpg,Poly Haven,CC0,https://polyhaven.com/a/damaged_plaster
+textures/metal_*.jpg,Poly Haven,CC0,https://polyhaven.com/a/rusty_metal_04
+textures/corrugated_*.jpg,Poly Haven,CC0,https://polyhaven.com/a/worn_corrugated_iron
+textures/roof_*.jpg,Poly Haven,CC0,https://polyhaven.com/a/bitumen
+textures/asphalt_*.jpg,Poly Haven,CC0,https://polyhaven.com/a/asphalt_02
+textures/paving_*.jpg,Poly Haven,CC0,https://polyhaven.com/a/large_square_pattern_01
+textures/cloth_*.jpg,Corpo project (made with Claude),Project-owned,textures.py
