@@ -3,16 +3,17 @@ extends RefCounted
 ## One corporation. The player and the rival have exactly the same fields.
 
 const FIELDS: Array[String] = [
-	"index", "id", "cash", "techs", "researching", "research_left", "schemed", "strikes"
+	"index", "id", "cash", "science", "materials", "techs", "researching", "schemed", "strikes"
 ]
 
 var index := 0
 ## A key of Rules.CORPS.
 var id := ""
 var cash := Rules.START_CASH
+var science := 0
+var materials := Rules.START_MATERIALS
 var techs: Array[String] = []
 var researching := ""
-var research_left := 0
 ## Whether this turn's one scheme has been used.
 var schemed := false
 ## Board targets missed so far.

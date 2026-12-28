@@ -77,6 +77,7 @@ func _busy_city() -> GameState:
 		district.level = changes[index][2]
 		district.tier = changes[index][3]
 		district.anger = changes[index][4]
+		district.population = Economy.homes(district) * 4 / 5
 	state.alerts = [Alerts.report(state, 88)]
 	state.alerts.append_array(Alerts.warnings(state))
 	return state
@@ -91,7 +92,7 @@ func _open_decision(main: Main) -> void:
 
 func _end_game(main: Main) -> void:
 	main.state.result = {
-		"won": true, "reason": "You own 6 of 9 districts. City hall has asked for a job."
+		"won": true, "reason": "You own 7 of 9 districts. City hall has asked for a job."
 	}
 	main.refresh()
 	main.open_next_alert()

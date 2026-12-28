@@ -230,7 +230,9 @@ static func choose(state: GameState, alert: Dictionary, option: int) -> void:
 	for owned in state.owned_by(state.rival()):
 		owned.add_anger(effects.get("rival_anger", 0))
 	district.add_anger(effects.get("anger", 0))
-	district.level = mini(district.level + int(effects.get("level", 0)), Rules.MAX_LEVEL)
+	for i in int(effects.get("level", 0)):
+		if district.level < Rules.MAX_LEVEL:
+			district.upgrade()
 	if effects.get("sell", false):
 		state.rival().cash -= int(effects.cash)
 		district.owner = GameState.RIVAL

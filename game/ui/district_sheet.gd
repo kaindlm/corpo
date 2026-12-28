@@ -9,6 +9,7 @@ static func fill(sheet: Sheet, state: GameState, district: District, act: Callab
 	sheet.text(_summary(state, district), Look.QUIET)
 	if not district.is_vacant():
 		_anger(sheet, state, district)
+		sheet.text(_neighborhood(state, district), Look.QUIET)
 	var quote := "%s, resident: “%s”" % [Residents.resident(district), Residents.thought(district)]
 	sheet.text(quote)
 	if district.owner == GameState.PLAYER:
@@ -30,6 +31,15 @@ static func _summary(state: GameState, district: District) -> String:
 	if district.owner == GameState.RIVAL:
 		words += " Owned by %s." % state.rival().title()
 	return words + " " + industry.effect
+
+
+static func _neighborhood(state: GameState, district: District) -> String:
+	var people := roundi(district.population / 1000.0)
+	var homes := roundi(Economy.homes(district) / 1000.0)
+	var words := "%s. %dk residents, homes for %dk." % [district.income_level_name(), people, homes]
+	if district.owner != District.NOBODY:
+		words += " Security %d." % Economy.security(state, district)
+	return words
 
 
 static func _anger(sheet: Sheet, state: GameState, district: District) -> void:
@@ -75,7 +85,10 @@ static func _mine(sheet: Sheet, state: GameState, district: District, act: Calla
 		var upgrade := Look.choice(
 			"Upgrade to level %d" % (district.level + 1),
 			Look.money(Economy.upgrade_cost(player, district)),
-			"Earns %s more a quarter at this tier" % Look.money(gain),
+			(
+				"Needs %d materials. Earns %s more a quarter"
+				% [Rules.UPGRADE_MATERIALS[district.level], Look.money(gain)]
+			),
 			act.bind(Actions.upgrade.bind(player, district), true)
 		)
 		upgrade.disabled = not Actions.can_upgrade(player, district)
@@ -110,8 +123,8 @@ static func _for_sale(sheet: Sheet, state: GameState, district: District, act: C
 		buy.disabled = not Actions.can_buy(state, player, district)
 		sheet.add(buy)
 		return
-	var words := "Pick an industry to build here for %s. Income is at the lowest tier."
-	sheet.text(words % Look.money(price))
+	var words := "Build here for %s and %d materials. Income is at the lowest tier."
+	sheet.text(words % [Look.money(price), Rules.BUILD_MATERIALS])
 	for industry: String in Rules.INDUSTRIES:
 		var build := Look.choice(
 			Rules.INDUSTRIES[industry].name,
@@ -129,12 +142,10 @@ static func _theirs(sheet: Sheet, state: GameState, district: District, act: Cal
 	var reason := scheme_block(state)
 	var stir_detail := (
 		"%d%% chance to add %d anger. If caught, +%d in all your districts"
-		% [Rules.STIR_CHANCE * 100, Rules.STIR_ANGER, Rules.CAUGHT_ANGER]
+		% [roundi(Economy.stir_chance(state, district) * 100), Rules.STIR_ANGER, Rules.CAUGHT_ANGER]
 	)
 	if reason:
 		stir_detail = reason
-	elif Economy.is_guarded(state, district):
-		stir_detail = "Their security district protects this one"
 	var stir := Look.choice(
 		"Stir up trouble",
 		Look.money(Rules.STIR_COST),
@@ -168,10 +179,12 @@ static func scheme_block(state: GameState) -> String:
 
 
 static func _upgrade_gain(state: GameState, district: District) -> int:
-	var now := Economy.income(state, district)
-	district.level += 1
-	var then := Economy.income(state, district)
-	district.level -= 1
+	var before := district.to_data()
+	var now := Economy.corp_income(state, state.player())
+	district.upgrade()
+	var then := Economy.corp_income(state, state.player())
+	for field: String in before:
+		district.set(field, before[field])
 	return then - now
 
 

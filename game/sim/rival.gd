@@ -8,6 +8,10 @@ const SAFE_ANGER := 48
 const SCHEME_CHANCE := 0.5
 ## Skip a purchase that would take longer than this many turns to pay for itself.
 const LONGEST_PAYBACK := 9.0
+## What it thinks a unit of science or materials is worth, in millions of dollars.
+const UNIT_VALUE := 2.0
+## It won't send agents into a district with worse odds than this.
+const WORST_ODDS := 0.3
 
 
 ## Returns what the other corps would notice, as sentences.
@@ -68,9 +72,13 @@ static func _investments(state: GameState, corp: Corp) -> Array[Dictionary]:
 	var options: Array[Dictionary] = []
 	for district in state.districts:
 		if district.owner == corp.index and district.level < Rules.MAX_LEVEL:
+			if corp.materials < Rules.UPGRADE_MATERIALS[district.level]:
+				continue
 			var cost := Economy.upgrade_cost(corp, district)
 			options.append({"district": district, "industry": "upgrade", "cost": cost})
 		elif district.owner == District.NOBODY and not district.refuses(corp.index, state.turn):
+			if district.is_vacant() and corp.materials < Rules.BUILD_MATERIALS:
+				continue
 			var cost := Economy.price(state, corp, district)
 			var kinds: Array = Rules.INDUSTRIES.keys() if district.is_vacant() else [""]
 			for kind: String in kinds:
@@ -78,27 +86,32 @@ static func _investments(state: GameState, corp: Corp) -> Array[Dictionary]:
 	return options
 
 
-## Extra income for the whole corp, found by trying the change and undoing it.
+## What the corp gains each quarter, found by trying the change and undoing it.
 static func _gain(state: GameState, corp: Corp, option: Dictionary) -> float:
 	var district: District = option.district
 	var before := district.to_data()
-	var income := Economy.corp_income(state, corp)
+	var worth := _quarterly_worth(state, corp)
 	if option.industry == "upgrade":
-		district.level += 1
+		district.upgrade()
 	else:
 		district.owner = corp.index
 		district.tier = 1
 		if district.is_vacant():
 			district.industry = option.industry
-	var gain := Economy.corp_income(state, corp) - income
+	var gain := _quarterly_worth(state, corp) - worth
 	for field: String in before:
 		district.set(field, before[field])
 	return gain
 
 
+static func _quarterly_worth(state: GameState, corp: Corp) -> float:
+	var made := Economy.production(state, corp)
+	return Economy.corp_income(state, corp) + UNIT_VALUE * (made.science + made.materials)
+
+
 static func _research(corp: Corp, moves: Array[String]) -> void:
 	for tech: String in Rules.TECHS:
-		if corp.cash - Rules.TECHS[tech].cost >= RESERVE and Actions.research(corp, tech):
+		if Actions.research(corp, tech):
 			moves.append("It is researching %s." % Rules.TECHS[tech].name.to_lower())
 			return
 
@@ -112,6 +125,8 @@ static func _scheme(state: GameState, corp: Corp, moves: Array[String]) -> void:
 			return
 	for district in targets:
 		if not Actions.can_stir(state, corp, district) or district.anger < SAFE_ANGER / 2.0:
+			continue
+		if Economy.stir_chance(state, district) < WORST_ODDS:
 			continue
 		if Actions.stir(state, corp, district) == "worked":
 			var line := "Its agents stirred up %s, adding %d anger."
