@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the game and the touch test app into build/. Needs the Android SDK (ANDROID_HOME) and Java 17 (JAVA_HOME).
+# Builds the game and the test apps into build/. Needs the Android SDK (ANDROID_HOME) and Java 17 (JAVA_HOME).
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 cd "$ROOT"
@@ -39,4 +39,5 @@ mkdir -p build && touch build/.gdignore
 "$GODOT" --headless --path . --import
 "$GODOT" --headless --path . --export-debug Android build/corpo-debug.apk
 "$GODOT" --headless --path . --export-debug "Touch test" build/corpo-touch-test.apk
-test -s build/corpo-debug.apk && test -s build/corpo-touch-test.apk
+"$GODOT" --headless --path . --export-debug "Draw test" build/corpo-draw-test.apk
+test -s build/corpo-debug.apk && test -s build/corpo-touch-test.apk && test -s build/corpo-draw-test.apk
