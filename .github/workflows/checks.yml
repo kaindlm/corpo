@@ -66,6 +66,10 @@ jobs:
 
   emulator:
     name: Android install and launch
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     needs: android
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -100,7 +104,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: emulator-results
+          name: emulator-results-${{ matrix.n }}
           path: |
             build/device.png
             build/logcat.txt
