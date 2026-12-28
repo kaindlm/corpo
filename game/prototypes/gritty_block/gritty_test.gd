@@ -16,6 +16,7 @@ var _buttons := {}
 var _blocks := 1
 var _area_button: Button
 var _company_button: Button
+var _event_button: Button
 var _block: GrittyBlock
 
 @onready var _camera: MapCamera = $Camera
@@ -37,6 +38,7 @@ func _ready() -> void:
 	_add_button("Add a block", _on_add_block, false)
 	_area_button = _add_button("", _on_next_area, false)
 	_company_button = _add_button("Company", _on_next_company, false)
+	_event_button = _add_button("", _on_next_event, false)
 	_add_button("Test again", func(_on: bool) -> void: restart(), false)
 	restart()
 
@@ -141,6 +143,12 @@ func _on_next_area(_on: bool) -> void:
 		_block.show_blocks(_blocks)
 
 
+func _on_next_event(_on: bool) -> void:
+	if _block.street:
+		_block.street.next_event()
+		_event_button.text = "Event: " + _block.street.event
+
+
 func _on_next_company(_on: bool) -> void:
 	var companies := GrittyBlock.COMPANIES
 	_show_area(companies[(companies.find(_block.level) + 1) % companies.size()])
@@ -161,6 +169,8 @@ func _show_area(level: String) -> void:
 		var company := level in GrittyBlock.COMPANIES
 		_area_button.text = "Area" if company else "Area: " + level.replace("_", "-")
 		_company_button.text = level.capitalize() if company else "Company"
+		_event_button.text = "No events" if company else "Event: " + _block.street.event
+		_event_button.disabled = company
 
 
 func _on_pinched(from: Vector2, to: Vector2, factor: float) -> void:

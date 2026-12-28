@@ -43,10 +43,16 @@ const COMPANIES: Array[String] = [
 const COMPANY_LOOK := {
 	"wear": 0.35, "smog": 0.7, "shine": 0.8, "searchlight": false, "exposure": 5.0
 }
-const EFFECTS: Array[String] = ["Shadows", "Reflections", "Steam and glow", "Rain and color"]
+const EFFECTS: Array[String] = [
+	"Shadows", "Reflections", "Steam and glow", "Rain and color", "Street life"
+]
+## The order in which copies of the block appear, starting with the one in the middle.
+const COPY_ORDER: Array[int] = [4, 1, 3, 0, 5, 7, 2, 6, 8]
 
 ## Which income level or company to show, from LEVELS or COMPANIES. Set it before calling build.
 var level := "low"
+## The people and events in the street. Company buildings have none.
+var street: StreetLife
 
 var _camera: Camera3D
 var _solid: ArrayMesh
@@ -84,6 +90,8 @@ func build(camera: Camera3D) -> void:
 		_copies.add_child(_copy(solid, paving, at * PITCH + Vector3.DOWN * i * 0.01))
 	add_child(_shown(_road, _dress(_road)))
 	add_child(_sprites)
+	if level in LEVELS:
+		_add_street_life()
 	_set_mood()
 	_lights()
 	_add_halos()
@@ -116,12 +124,12 @@ func _process(_delta: float) -> void:
 
 ## Shows this many copies of the block, from 1 to 9, to stand in for a bigger city.
 func show_blocks(count: int) -> void:
-	var order: Array[int] = [4, 1, 3, 0, 5, 7, 2, 6, 8]
 	if level in COMPANIES:
 		set_all("clear_radius", 13.0)
 		return
-	for i in order.size():
-		_copies.get_child(order[i]).visible = i < count
+	for i in COPY_ORDER.size():
+		_copies.get_child(COPY_ORDER[i]).visible = i < count
+	street.show_blocks(count)
 	set_all("clear_radius", 22.0 if count == 1 else 70.0)
 
 
@@ -138,6 +146,9 @@ func set_effect(effect: String, on: bool) -> void:
 			_sprites.visible = on
 		"Rain and color":
 			_cover.visible = on
+		"Street life":
+			if street:
+				street.visible = on
 
 
 func triangles() -> int:
@@ -173,6 +184,16 @@ static func _noise(frequency: float, octaves: int, gain: float) -> NoiseTexture2
 	texture.noise.fractal_octaves = octaves
 	texture.noise.fractal_gain = gain
 	return texture
+
+
+func _add_street_life() -> void:
+	var places: Array[Vector3] = []
+	for number in COPY_ORDER:
+		places.append(_copies.get_child(number).position)
+	street = StreetLife.new()
+	street.build(level, places, _dress)
+	_materials.append_array(street.materials)
+	add_child(street)
 
 
 ## Where the files for this income level or company start.

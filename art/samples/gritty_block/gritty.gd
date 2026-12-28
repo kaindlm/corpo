@@ -22,6 +22,8 @@ func _run() -> void:
 	if block.level in GrittyBlock.COMPANIES:
 		camera.size = GrittyView.LOT_SIZE
 		camera.position += Vector3.UP * 5
+	if block.street and len(request) > 1 and request[1] in StreetLife.FLASHES:
+		block.street.show_event(request[1])
 	block.show_time(2.0)
 	await _save("res://build/gritty/%s.png" % block.level, 4)
 	print("%d triangles in the block" % block.triangles())
@@ -29,7 +31,7 @@ func _run() -> void:
 	print("%d triangles drawn" % RenderingServer.get_rendering_info(drawn))
 	if "cost" in request:
 		await _compare_costs(block)
-	var frames := int(request[-1]) if len(request) > 1 else 0
+	var frames := int(request[-1]) if len(request) > 1 and request[-1].is_valid_int() else 0
 	for i in frames:
 		block.show_time(2.0 + i / 24.0)
 		await _save("res://build/gritty/frame_%03d.jpg" % i, 1)

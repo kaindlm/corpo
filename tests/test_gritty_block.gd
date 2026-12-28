@@ -74,6 +74,39 @@ func test_every_company_building_loads() -> void:
 		assert_between(_triangles_in(company), 10000, 45000, company)
 
 
+func test_each_level_has_its_own_street_events() -> void:
+	for level: String in GrittyBlock.LEVELS:
+		var street := _street_in(level)
+		var expected: Array = StreetLife.LEVELS[level].events
+		for title: String in expected:
+			assert_eq(street.event, title, level)
+			street.next_event()
+		assert_eq(street.event, expected[0], "%s goes back to its first event" % level)
+
+
+func test_the_crowd_grows_with_the_blocks() -> void:
+	var street := _street_in("low")
+	street.show_blocks(1)
+	var one := street.people()
+	street.show_blocks(9)
+	assert_eq(one, StreetLife.LEVELS.low.people)
+	assert_eq(street.people(), one * 9)
+
+
+func test_company_lots_have_no_street_life() -> void:
+	assert_null(_street_in(GrittyBlock.COMPANIES[0]))
+
+
+func _street_in(which: String) -> StreetLife:
+	var block := GrittyBlock.new()
+	var camera := Camera3D.new()
+	add_child_autofree(camera)
+	add_child_autofree(block)
+	block.level = which
+	block.build(camera)
+	return block.street
+
+
 func _triangles_in(which: String) -> int:
 	var block := GrittyBlock.new()
 	var camera := Camera3D.new()

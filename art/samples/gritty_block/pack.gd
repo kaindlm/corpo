@@ -18,6 +18,7 @@ const MESHES := {
 
 func _init() -> void:
 	var level := OS.get_cmdline_user_args()[0]
+	var event := level in StreetLife.FLASHES
 	var file := FileAccess.open(FOLDER + level + ".bin", FileAccess.READ)
 	var meshes := {}
 	for part: String in ["solid", "paving", "road"]:
@@ -26,7 +27,12 @@ func _init() -> void:
 		var kind := file.get_buffer(16).get_string_from_ascii()
 		var count := file.get_32()
 		var data := file.get_buffer(count * STRIDE * 4).to_float32_array()
-		_add_surface(meshes[MESHES.get(kind, "solid")], kind, data)
+		_add_surface(meshes["solid" if event else MESHES.get(kind, "solid")], kind, data)
+	if event:
+		var target := StreetLife.EVENT_FOLDER + level + ".res"
+		ResourceSaver.save(meshes.solid, target, ResourceSaver.FLAG_COMPRESS)
+		quit()
+		return
 	if FileAccess.file_exists(FOLDER + level + ".json"):
 		var halos: Array = JSON.parse_string(
 			FileAccess.get_file_as_string(FOLDER + level + ".json")
