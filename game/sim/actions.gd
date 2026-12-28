@@ -17,6 +17,7 @@ static func can_buy(state: GameState, corp: Corp, district: District) -> bool:
 		district.owner == District.NOBODY
 		and not district.refuses(corp.index, state.turn)
 		and corp.cash >= Economy.price(state, corp, district)
+		and (not district.is_vacant() or corp.materials >= Rules.BUILD_MATERIALS)
 	)
 
 
@@ -27,6 +28,7 @@ static func buy(state: GameState, corp: Corp, district: District, industry := ""
 		return false
 	corp.cash -= Economy.price(state, corp, district)
 	if district.is_vacant():
+		corp.materials -= Rules.BUILD_MATERIALS
 		district.industry = industry
 	_transfer(district, corp)
 	return true
@@ -37,6 +39,7 @@ static func can_upgrade(corp: Corp, district: District) -> bool:
 		district.owner == corp.index
 		and district.level < Rules.MAX_LEVEL
 		and corp.cash >= Economy.upgrade_cost(corp, district)
+		and corp.materials >= Rules.UPGRADE_MATERIALS[district.level]
 	)
 
 
@@ -44,7 +47,8 @@ static func upgrade(corp: Corp, district: District) -> bool:
 	if not can_upgrade(corp, district):
 		return false
 	corp.cash -= Economy.upgrade_cost(corp, district)
-	district.level += 1
+	corp.materials -= Rules.UPGRADE_MATERIALS[district.level]
+	district.upgrade()
 	return true
 
 
@@ -66,21 +70,15 @@ static func campaign(corp: Corp, district: District) -> bool:
 	return true
 
 
+## The project finishes at the end of a turn, once the corp has enough science.
 static func can_research(corp: Corp, tech: String) -> bool:
-	return (
-		Rules.TECHS.has(tech)
-		and corp.researching.is_empty()
-		and not corp.has_tech(tech)
-		and corp.cash >= Rules.TECHS[tech].cost
-	)
+	return Rules.TECHS.has(tech) and corp.researching.is_empty() and not corp.has_tech(tech)
 
 
 static func research(corp: Corp, tech: String) -> bool:
 	if not can_research(corp, tech):
 		return false
-	corp.cash -= Rules.TECHS[tech].cost
 	corp.researching = tech
-	corp.research_left = Rules.RESEARCH_TURNS
 	return true
 
 
@@ -89,11 +87,7 @@ static func can_scheme(state: GameState, corp: Corp, cost: int) -> bool:
 
 
 static func can_stir(state: GameState, corp: Corp, district: District) -> bool:
-	return (
-		can_scheme(state, corp, Rules.STIR_COST)
-		and district.owner == state.opponent(corp).index
-		and not Economy.is_guarded(state, district)
-	)
+	return can_scheme(state, corp, Rules.STIR_COST) and district.owner == state.opponent(corp).index
 
 
 ## Returns "worked", "caught", or "" if the move isn't allowed.
@@ -102,7 +96,7 @@ static func stir(state: GameState, corp: Corp, district: District) -> String:
 		return ""
 	corp.cash -= Rules.STIR_COST
 	corp.schemed = true
-	if state.rng.randf() >= Rules.STIR_CHANCE:
+	if state.rng.randf() >= Economy.stir_chance(state, district):
 		return _get_caught(state, corp)
 	district.add_anger(Rules.STIR_ANGER)
 	return "worked"

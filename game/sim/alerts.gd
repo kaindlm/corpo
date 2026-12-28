@@ -13,9 +13,9 @@ static func welcome(state: GameState) -> Dictionary:
 		(
 			(
 				"%s has made you regional director of Port Clause. The board wants $%dM a "
-				+ "quarter by Q4. Own six of the nine districts before %s does."
+				+ "quarter by Q4. Own %d of the nine districts before %s does."
 			)
-			% [state.player().title(), target, state.rival().title()]
+			% [state.player().title(), target, Rules.DISTRICTS_TO_WIN, state.rival().title()]
 		),
 	}
 
@@ -36,7 +36,7 @@ static func how_to_squeeze() -> Dictionary:
 	}
 
 
-static func report(state: GameState, earned: int) -> Dictionary:
+static func report(state: GameState, earned: int, left := 0) -> Dictionary:
 	var text := (
 		"You earned $%dM. %s earned $%dM."
 		% [earned, state.rival().title(), Economy.corp_income(state, state.rival())]
@@ -49,6 +49,12 @@ static func report(state: GameState, earned: int) -> Dictionary:
 	if angriest:
 		text += " Your angriest district is %s, at %d." % [angriest.title(), angriest.anger]
 		alert.goto = angriest.index
+	if left:
+		text += " %d,000 people moved out of your districts." % maxi(roundi(left / 1000.0), 1)
+	var power := Economy.power_share(state, state.player())
+	if power < 1.0:
+		var cut := roundi((1.0 - power) * 100)
+		text += " You are short of power, which cuts your income by %d%%." % cut
 	alert.text = text
 	return alert
 
@@ -76,6 +82,18 @@ static func research_done(tech: String) -> Dictionary:
 		"title": "%s is ready" % Rules.TECHS[tech].name,
 		"text": Rules.TECHS[tech].effect,
 		"goto": "research",
+	}
+
+
+static func income_level(district: District, change: int) -> Dictionary:
+	var pay := roundi(Rules.INCOME_LEVEL_PAY[district.income_level] * 100)
+	var text := "Residents got ahead. Accounting is looking into it."
+	if change < 0:
+		text = "Residents have sold what they could."
+	return {
+		"title": "%s is now %s" % [district.title(), district.income_level_name().to_lower()],
+		"text": text + " The district pays %d%% of the normal price." % pay,
+		"goto": district.index,
 	}
 
 

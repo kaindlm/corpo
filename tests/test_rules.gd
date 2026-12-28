@@ -61,8 +61,6 @@ func test_neighbor_effects() -> void:
 	_state.districts[4].owner = GameState.PLAYER
 	_state.districts[4].industry = "media"
 	assert_eq(Economy.anger_change(_state, clinic), change - Rules.MEDIA_CALM)
-	_state.districts[4].industry = "power"
-	assert_gt(Economy.income(_state, clinic), income, "power helps its neighbors")
 
 
 func test_buying_costs_money_and_changes_the_owner() -> void:
@@ -94,6 +92,7 @@ func test_nobody_can_run_a_district_they_do_not_own() -> void:
 
 func test_upgrades_stop_at_the_top_level() -> void:
 	_state.player().cash = 1000
+	_state.player().materials = 50
 	assert_true(Actions.upgrade(_state.player(), _mine()))
 	assert_true(Actions.upgrade(_state.player(), _mine()))
 	assert_false(Actions.upgrade(_state.player(), _mine()))
@@ -107,15 +106,17 @@ func test_one_campaign_a_turn_in_each_district() -> void:
 	assert_false(Actions.campaign(_state.player(), _mine()))
 
 
-func test_research_takes_time_and_then_counts() -> void:
-	_state.player().cash = 100
+func test_research_finishes_when_there_is_enough_science() -> void:
+	var player := _state.player()
+	player.science = Rules.TECHS.billing.science - 2
 	assert_true(Actions.research(_state.player(), "billing"))
 	assert_false(Actions.research(_state.player(), "concrete"), "one project at a time")
-	for i in Rules.RESEARCH_TURNS:
-		assert_false(_state.player().has_tech("billing"))
-		_state.alerts.clear()
-		TurnRunner.end_turn(_state)
-	assert_true(_state.player().has_tech("billing"))
+	TurnRunner.end_turn(_state)
+	assert_false(player.has_tech("billing"))
+	_state.alerts.clear()
+	TurnRunner.end_turn(_state)
+	assert_true(player.has_tech("billing"))
+	assert_eq(player.science, 0)
 
 
 func test_schemes_are_once_a_turn_and_stop_for_a_truce() -> void:
@@ -130,10 +131,18 @@ func test_schemes_are_once_a_turn_and_stop_for_a_truce() -> void:
 	assert_eq(Actions.stir(_state, _state.rival(), _mine()), "", "truce holds for both")
 
 
-func test_security_blocks_trouble() -> void:
-	_state.player().cash = 1000
+func test_security_adds_up_and_lowers_the_odds() -> void:
+	assert_eq(Economy.security(_state, _theirs()), Rules.BASE_SECURITY)
+	var odds := Economy.stir_chance(_state, _theirs())
 	_state.districts[1].industry = "security"
-	assert_false(Actions.can_stir(_state, _state.player(), _theirs()))
+	assert_eq(Economy.security(_state, _theirs()), Rules.BASE_SECURITY + Rules.NEXT_DOOR_SECURITY)
+	assert_lt(Economy.stir_chance(_state, _theirs()), odds)
+	_state.districts[1].owner = GameState.PLAYER
+	assert_eq(Economy.security(_state, _theirs()), Rules.BASE_SECURITY, "only their own counts")
+	for district in _state.districts:
+		district.owner = GameState.PLAYER
+		district.industry = "security"
+	assert_eq(Economy.security(_state, _state.districts[4]), Rules.MOST_SECURITY)
 
 
 func test_stealing_only_takes_what_the_rival_has() -> void:

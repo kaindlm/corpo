@@ -8,13 +8,12 @@ static func research(sheet: Sheet, state: GameState, act: Callable) -> void:
 	sheet.heading("Research")
 	if player.researching:
 		var tech: Dictionary = Rules.TECHS[player.researching]
-		var left := player.research_left
-		var when := "next quarter" if left == 1 else "in %d quarters" % left
-		sheet.text("%s will be ready %s." % [tech.name, when])
+		sheet.text("%s needs %d science. You have %d." % [tech.name, tech.science, player.science])
 	else:
-		sheet.text("Pick one project. Each takes %d quarters." % Rules.RESEARCH_TURNS)
+		var made: int = Economy.production(state, player).science
+		sheet.text("You have %d science and make %d a quarter." % [player.science, made])
 	for tech: String in Rules.TECHS:
-		var figure := Look.money(Rules.TECHS[tech].cost)
+		var figure := "%d science" % Rules.TECHS[tech].science
 		if player.has_tech(tech):
 			figure = "Owned"
 		elif player.researching == tech:
@@ -50,6 +49,10 @@ static func rival(sheet: Sheet, state: GameState, act: Callable) -> void:
 			state.owned_by(other).size()
 		]
 	)
+	rows.append(["Residents", _people(state, player), _people(state, other)])
+	rows.append(["Science", player.science, other.science])
+	rows.append(["Materials", player.materials, other.materials])
+	rows.append(["Power used", _power(state, player), _power(state, other)])
 	rows.append(["Finished research", player.techs.size(), other.techs.size()])
 	sheet.table(rows)
 	sheet.text("One scheme a quarter. To stir up trouble or force a sale, tap their district.")
@@ -88,6 +91,17 @@ static func menu(sheet: Sheet, toggle_music: Callable, new_game: Callable) -> vo
 	var state := "On" if SaveFile.is_music_on() else "Off"
 	sheet.add(Look.choice("Music", state, "", toggle_music))
 	sheet.add(Look.choice("Start a new game", "", "Deletes this one", new_game))
+
+
+static func _people(state: GameState, corp: Corp) -> String:
+	var total := 0
+	for district in state.owned_by(corp):
+		total += district.population
+	return "%dk" % roundi(total / 1000.0)
+
+
+static func _power(state: GameState, corp: Corp) -> String:
+	return "%d of %d" % [Economy.power_use(state, corp), Economy.power_supply(state, corp)]
 
 
 static func _value(state: GameState, corp: Corp) -> String:

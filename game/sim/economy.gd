@@ -12,6 +12,8 @@ static func income(state: GameState, district: District, tier := district.tier) 
 	amount *= 1.0 + neighbor_bonus(state, district)
 	if corp.has_tech("billing"):
 		amount *= 1.0 + Rules.BILLING_BONUS
+	amount *= Rules.INCOME_LEVEL_PAY[district.income_level] * filled_homes_pay(district)
+	amount *= power_share(state, corp)
 	return roundi(amount * _mood_income(corp, district.anger))
 
 
@@ -20,8 +22,6 @@ static func neighbor_bonus(state: GameState, district: District) -> float:
 	for other in state.neighbors(district):
 		if other.is_vacant():
 			continue
-		if other.industry == "power":
-			bonus += Rules.POWER_BONUS
 		if district.industry == "clinic" and other.industry == "factory":
 			bonus += Rules.SICKNESS_BONUS
 		if district.industry == "housing" and other.industry != "housing":
@@ -87,13 +87,65 @@ static func campaign_calm(corp: Corp) -> int:
 	return Rules.CAMPAIGN_CALM + (Rules.APOLOGY_EXTRA if corp.has_tech("apologies") else 0)
 
 
-static func is_guarded(state: GameState, district: District) -> bool:
+## Science and materials the corp makes each quarter. Districts on strike make nothing.
+static func production(state: GameState, corp: Corp) -> Dictionary:
+	var made := {"science": Rules.BASE_SCIENCE, "materials": Rules.BASE_MATERIALS}
+	for district in state.owned_by(corp):
+		if district.anger >= Rules.STRIKE:
+			continue
+		if district.industry == "clinic":
+			made.science += Rules.CLINIC_SCIENCE * district.level
+		elif district.industry == "factory":
+			made.materials += Rules.FACTORY_MATERIALS * district.level
+	return made
+
+
+static func power_supply(state: GameState, corp: Corp) -> int:
+	var supply := Rules.BASE_POWER
+	for district in state.owned_by(corp):
+		if district.industry == "power" and district.anger < Rules.STRIKE:
+			supply += Rules.PLANT_POWER * district.level
+	return supply
+
+
+static func power_use(state: GameState, corp: Corp) -> int:
+	var use := 0
+	for district in state.owned_by(corp):
+		if district.industry != "power":
+			use += district.level
+	return use
+
+
+## The share of its power the corp can cover. Its income is cut to the same share.
+static func power_share(state: GameState, corp: Corp) -> float:
+	return minf(1.0, float(power_supply(state, corp)) / maxi(power_use(state, corp), 1))
+
+
+static func security(state: GameState, district: District) -> int:
+	var rating := Rules.BASE_SECURITY
 	if district.industry == "security":
-		return true
-	return state.neighbors(district).any(
-		func(other: District) -> bool:
-			return other.industry == "security" and other.owner == district.owner
-	)
+		rating += Rules.OWN_SECURITY
+	for other in state.neighbors(district):
+		if other.industry == "security" and other.owner == district.owner:
+			rating += Rules.NEXT_DOOR_SECURITY
+	return mini(rating, Rules.MOST_SECURITY)
+
+
+static func stir_chance(state: GameState, district: District) -> float:
+	return Rules.STIR_CHANCE - security(state, district) / 100.0
+
+
+## How many people the district has homes for.
+static func homes(district: District) -> int:
+	if district.is_vacant():
+		return Rules.LOT_POPULATION
+	var most := Rules.HOUSING_HOMES if district.industry == "housing" else Rules.HOMES
+	return most * (1 + district.level) / 2
+
+
+static func filled_homes_pay(district: District) -> float:
+	var filled := minf(float(district.population) / homes(district), 1.0)
+	return Rules.EMPTY_HOMES_INCOME + (1.0 - Rules.EMPTY_HOMES_INCOME) * filled
 
 
 static func corp_value(state: GameState, corp: Corp) -> int:
