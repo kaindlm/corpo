@@ -14,6 +14,8 @@ static func end_turn(state: GameState) -> bool:
 	if _check_control(state):
 		return true
 	var earned := 0
+	var incomes := state.districts.map(func(d: District) -> int: return Economy.income(state, d))
+	var report := Alerts.report(state, incomes)
 	var losses: Array[Dictionary] = []
 	for corp in state.corps:
 		var amount := Economy.corp_income(state, corp)
@@ -22,7 +24,7 @@ static func end_turn(state: GameState) -> bool:
 			earned = amount
 	_shift_moods(state)
 	losses = _revolts(state)
-	state.alerts.append(Alerts.report(state, earned))
+	state.alerts.append(report)
 	if not rival_moves.is_empty():
 		state.alerts.append(Alerts.rival_moves(state, rival_moves))
 	state.alerts.append_array(losses)

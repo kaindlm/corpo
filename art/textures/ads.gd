@@ -3,7 +3,7 @@ extends SceneTree
 ## Run: xvfb-run -a godot --path . --rendering-method gl_compatibility -s res://art/textures/ads.gd
 
 const SIZE := Vector2i(256, 1024)
-const FONT := "res://assets/fonts/barlow_semi_condensed_semibold.ttf"
+const FONT := "res://art/textures/barlow_semi_condensed_semibold.ttf"
 const INK := Color(1, 1, 1)
 const GOLD := Color(1, 0.93, 0.35)
 const PALETTES := {
@@ -64,7 +64,8 @@ func _draw_ad(palette: Array, copy: Array) -> Control:
 
 ## Sets every line as wide as the panel, within reason.
 func _fill(band: ColorRect, lines: Array, color: Color) -> void:
-	var font: Font = load(FONT)
+	var font := FontFile.new()
+	font.load_dynamic_font(FONT)
 	var heights: Array[int] = []
 	var tallest := int(band.size.y * 0.86 / lines.size() / 0.86)
 	for line: String in lines:

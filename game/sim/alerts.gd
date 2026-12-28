@@ -1,56 +1,74 @@
 class_name Alerts
 extends RefCounted
-## Writes the alerts that drive a turn. An alert has a "title" and a "text", and may have:
+## Writes the alerts that drive a turn. An alert has a "title" and a "text", which can be empty,
+## and may have:
+## "tech", a finished project,
+## "facts", a list of [icon, figure, name, explanation], shown as icons,
+## "earned", what each district and the rival made, which the interface shows as a table,
 ## "goto", the index of a district or "research", for a button that opens it, and
 ## "options", which makes it a decision. See Events.
 
 
 static func welcome(state: GameState) -> Dictionary:
-	var target: int = Rules.BOARD_TARGETS[Economy.next_board_turn(1)]
+	var due := Economy.next_board_turn(1)
+	var target: int = Rules.BOARD_TARGETS[due]
 	return {
 		"title": "Your first quarter",
-		"text":
-		(
-			(
-				"%s has made you regional director of Port Clause. The board wants $%dM a "
-				+ "quarter by Q4. Own six of the nine districts before %s does."
-			)
-			% [state.player().title(), target, state.rival().title()]
-		),
+		"text": "%s has made you regional director of Port Clause." % state.player().title(),
+		"facts":
+		[
+			[
+				"target",
+				"$%dM by Q%d" % [target, due],
+				"Board target",
+				(
+					"What the board wants you to earn a quarter. Miss %d targets and you are fired."
+					% Rules.BOARD_PATIENCE
+				)
+			],
+			[
+				"land",
+				"%d of %d" % [Rules.DISTRICTS_TO_WIN, Rules.DISTRICTS],
+				"Districts to win",
+				"Own this many before %s does." % state.rival().title()
+			],
+		],
 	}
 
 
 static func how_to_squeeze() -> Dictionary:
 	return {
 		"title": "How to squeeze",
-		"text":
-		(
-			(
-				"Tap a district to choose what it charges. Higher tiers earn more and raise "
-				+ "anger. At %d anger people protest, at %d they strike, and at %d they throw "
-				+ "you out. Buy land and upgrades while you can, because your rival is."
-			)
-			% [Rules.PROTEST, Rules.STRIKE, Rules.REVOLT]
-		),
+		"text": "Tap a district to choose what it charges.",
+		"facts":
+		[
+			[
+				"protest",
+				str(Rules.PROTEST),
+				"Protest",
+				"At this much anger a district earns 25% less."
+			],
+			["strike", str(Rules.STRIKE), "Strike", "At this much anger a district earns nothing."],
+			["exit", str(Rules.REVOLT), "Revolt", "At this much anger a district throws you out."],
+		],
 		"goto": Rules.PLAYER_START[0],
 	}
 
 
-static func report(state: GameState, earned: int) -> Dictionary:
-	var text := (
-		"You earned $%dM. %s earned $%dM."
-		% [earned, state.rival().title(), Economy.corp_income(state, state.rival())]
-	)
-	var alert := {"title": "Q%d results" % state.turn}
-	var angriest: District = null
-	for district in state.owned_by(state.player()):
-		if angriest == null or district.anger > angriest.anger:
-			angriest = district
-	if angriest:
-		text += " Your angriest district is %s, at %d." % [angriest.title(), angriest.anger]
-		alert.goto = angriest.index
-	alert.text = text
-	return alert
+## "incomes" holds what each district earned for its owner, in the order of the districts.
+static func report(state: GameState, incomes: Array) -> Dictionary:
+	var mine := {}
+	var theirs := 0
+	for district in state.districts:
+		if district.owner == GameState.PLAYER:
+			mine[district.index] = incomes[district.index]
+		elif district.owner == GameState.RIVAL:
+			theirs += incomes[district.index]
+	return {
+		"title": "Q%d results" % state.turn,
+		"text": "",
+		"earned": {"districts": mine, "rival": theirs},
+	}
 
 
 static func rival_moves(state: GameState, moves: Array[String]) -> Dictionary:
@@ -59,39 +77,46 @@ static func rival_moves(state: GameState, moves: Array[String]) -> Dictionary:
 
 static func revolt(state: GameState, district: District) -> Dictionary:
 	var lost := "you" if district.owner == GameState.PLAYER else state.rival().title()
-	var text := "Residents changed the locks. The district is independent again"
-	if district.owner == GameState.PLAYER:
-		text += " and won't deal with you for %d quarters." % Rules.GRUDGE_TURNS
-	else:
-		text += " and for sale."
-	return {
+	var alert := {
 		"title": "%s threw %s out" % [district.title(), lost],
-		"text": text,
+		"text": "Residents changed the locks, and the district is independent again.",
 		"goto": district.index,
 	}
+	if district.owner == GameState.PLAYER:
+		var until := state.turn + Rules.GRUDGE_TURNS
+		alert.facts = [["clock", "Q%d" % until, "Grudge", "They won't deal with you until then."]]
+	return alert
 
 
 static func research_done(tech: String) -> Dictionary:
 	return {
 		"title": "%s is ready" % Rules.TECHS[tech].name,
-		"text": Rules.TECHS[tech].effect,
+		"text": "",
+		"tech": tech,
 		"goto": "research",
 	}
 
 
 static func board(state: GameState, met: bool, earned: int, target: int) -> Dictionary:
-	var next := Economy.next_board_turn(state.turn + 1)
-	var text := "The board asked for $%dM and you earned $%dM. " % [target, earned]
+	var facts := [
+		["target", "$%dM" % target, "Board target", "What the board asked you to earn."],
+		["coin", "$%dM" % earned, "Income", "What you earned last quarter."],
+	]
 	if met:
-		text += "It has released a $%dM bonus." % Rules.BOARD_BONUS
+		facts.append(["cash", "+$%dM" % Rules.BOARD_BONUS, "Bonus", "A thank you from the board."])
 	else:
-		text += (
-			"That is miss %d. Miss %d and you are fired."
-			% [state.player().strikes, Rules.BOARD_PATIENCE]
-		)
+		var missed := "%d of %d" % [state.player().strikes, Rules.BOARD_PATIENCE]
+		var warning := "Miss %d and you are fired." % Rules.BOARD_PATIENCE
+		facts.append(["exit", missed, "Missed targets", warning])
+	var next := Economy.next_board_turn(state.turn + 1)
 	if next:
-		text += " The next target is $%dM by Q%d." % [Rules.BOARD_TARGETS[next], next]
-	return {"title": "Board review", "text": text}
+		var figure := "$%dM by Q%d" % [Rules.BOARD_TARGETS[next], next]
+		facts.append(["clock", figure, "Next target", "What the board wants a quarter by then."])
+	return {
+		"title": "Board review",
+		"text": "You %s the board's target." % ("met" if met else "missed"),
+		"facts": facts,
+	}
 
 
 ## One alert for each of the player's districts that crossed into trouble.
@@ -101,11 +126,13 @@ static func warnings(state: GameState) -> Array[Dictionary]:
 		var change := Economy.anger_change(state, district)
 		if district.anger + change >= Rules.REVOLT:
 			found.append(
-				_warning(district, "is about to revolt", "It will throw you out next quarter.")
+				_warning(district, "is about to revolt", "exit", "It throws you out next quarter.")
 			)
 		elif district.anger >= Rules.STRIKE and district.anger - change < Rules.STRIKE:
 			found.append(
-				_warning(district, "is on strike", "It earns nothing until anger is below 75.")
+				_warning(
+					district, "is on strike", "strike", "It earns nothing until anger is below 75."
+				)
 			)
 		elif (
 			district.anger >= Rules.PROTEST
@@ -113,14 +140,20 @@ static func warnings(state: GameState) -> Array[Dictionary]:
 			and district.anger - change < Rules.PROTEST
 		):
 			found.append(
-				_warning(district, "is protesting", "It earns 25% less until anger is below 50.")
+				_warning(
+					district,
+					"is protesting",
+					"protest",
+					"It earns 25% less until anger is below 50."
+				)
 			)
 	return found
 
 
-static func _warning(district: District, what: String, text: String) -> Dictionary:
+static func _warning(district: District, what: String, icon: String, note: String) -> Dictionary:
 	return {
 		"title": "%s %s" % [district.title(), what],
-		"text": text + " Anger is at %d." % district.anger,
+		"text": "",
+		"facts": [[icon, str(district.anger), "Anger", note]],
 		"goto": district.index,
 	}

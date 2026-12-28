@@ -7,13 +7,14 @@ signal research_pressed
 signal rival_pressed
 signal turn_pressed
 
-var _cash := Look.label("", Look.TITLE, Look.TEXT, true)
-var _income := Look.label("", Look.BODY, Look.QUIET)
-var _board := Look.label("", Look.SMALL, Look.QUIET)
-var _quarter := Look.label("", Look.BODY, Look.TEXT, true)
-var _research := Look.button("Research", func() -> void: research_pressed.emit())
-var _rival := Look.button("Rival", func() -> void: rival_pressed.emit())
-var _turn := Look.primary(Look.button("", func() -> void: turn_pressed.emit()))
+enum Tab { NONE, RESEARCH, RIVAL }
+
+const TARGET_CELLS := 25
+
+var _figures := Look.row(0)
+var _board := Look.row(10)
+var _buttons := Look.row(12)
+var _turn: Button
 var _top := PanelContainer.new()
 var _bottom := PanelContainer.new()
 var _labels: Array[MapLabel] = []
@@ -26,39 +27,66 @@ func _init() -> void:
 		var label := MapLabel.new()
 		_labels.append(label)
 		add_child(label)
-	_build_top()
-	_build_bottom()
+	_top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	var column := Look.column(-18)
+	column.add_child(_figures)
+	column.add_child(_board)
+	_top.add_child(column)
+	add_child(_top)
+	_bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_bottom.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_bottom.add_child(_buttons)
+	add_child(_bottom)
 
 
 func show_state(state: GameState) -> void:
-	var player := state.player()
-	var income := Economy.corp_income(state, player)
-	_cash.text = Look.money(player.cash)
-	_income.text = "+%s a quarter" % Look.money(income)
-	_quarter.text = "Q%d of %d" % [state.turn, Rules.LAST_TURN]
-	var due := Economy.next_board_turn(state.turn)
-	_board.visible = due > 0
-	if due:
-		var target: int = Rules.BOARD_TARGETS[due]
-		_board.text = "Board wants %s a quarter by Q%d" % [Look.money(target), due]
-		var behind := income < target
-		_board.add_theme_color_override("font_color", Look.WARNING if behind else Look.GOOD)
+	_empty(_figures)
+	var cash := Look.money(state.player().cash)
+	var money := Fact.new("coin", cash, "Cash", "What you can spend this quarter.", Look.me)
+	_figures.add_child(money.resize(44, 52, Look.DISPLAY_BOLD))
+	_figures.add_child(Look.space())
+	var quarter := "%d/%d" % [state.turn, Rules.LAST_TURN]
+	var ending := "After Q%d, the corp with the higher value wins." % Rules.LAST_TURN
+	var clock := Fact.new(
+		"clock", quarter, "Quarter %d of %d" % [state.turn, Rules.LAST_TURN], ending
+	)
+	_figures.add_child(clock.resize(34, 30, Look.DISPLAY))
+	var menu := Button.new()
+	menu.icon = Look.icon("menu")
+	menu.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	menu.custom_minimum_size = Vector2(Look.TOUCH, Look.TOUCH)
+	menu.add_theme_constant_override("icon_max_width", 40)
+	Look.color_button(menu, Look.text)
+	menu.pressed.connect(func() -> void: menu_pressed.emit())
+	_figures.add_child(menu)
+	_show_board(state)
 	for i in _labels.size():
 		_labels[i].show_district(state, state.districts[i])
 
 
-## The main button works through the alerts and then ends the turn.
-func show_turn(state: GameState, reading_alert: bool) -> void:
+## The main button works through the alerts and then ends the turn. It is away while a decision
+## is open.
+func show_turn(state: GameState, reading_alert: bool, tab := Tab.NONE) -> void:
+	_empty(_buttons)
+	var research := func() -> void: research_pressed.emit()
+	var rival := func() -> void: rival_pressed.emit()
+	_buttons.add_child(Look.button("Research", research, false, "flask", tab == Tab.RESEARCH))
+	_buttons.add_child(Look.button("Rival", rival, false, "eye", tab == Tab.RIVAL))
+	_turn = Look.button(turn_words(state, reading_alert), _press_turn, true)
+	_turn.size_flags_stretch_ratio = 1.15
+	_turn.visible = not (reading_alert and state.alerts[0].has("options"))
+	_buttons.add_child(_turn)
+	for button: Button in _buttons.get_children():
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+
+static func turn_words(state: GameState, reading_alert: bool) -> String:
 	var waiting := state.alerts.size()
-	_turn.disabled = reading_alert and state.alerts[0].has("options")
-	if _turn.disabled:
-		_turn.text = "Choose above"
-	elif reading_alert:
-		_turn.text = "Next, %d left" % (waiting - 1) if waiting > 1 else "Done"
-	elif waiting:
-		_turn.text = "1 alert" if waiting == 1 else "%d alerts" % waiting
-	else:
-		_turn.text = "End Q%d" % state.turn
+	if reading_alert:
+		return "Next" if waiting > 1 else "Done"
+	if waiting:
+		return "1 alert" if waiting == 1 else "%d alerts" % waiting
+	return "End Q%d" % state.turn
 
 
 func place_labels(city: CityView) -> void:
@@ -69,8 +97,8 @@ func place_labels(city: CityView) -> void:
 ## Keeps clear of notches and rounded corners.
 func fit_screen(safe: Rect2) -> void:
 	var right := size.x - safe.end.x
-	_set_padding(_top, safe.position.x, right, maxf(safe.position.y, 12), 10)
-	_set_padding(_bottom, safe.position.x, right, 12, maxf(size.y - safe.end.y, 16))
+	_set_padding(_top, safe.position.x, right, maxf(safe.position.y, 6), 0, false)
+	_set_padding(_bottom, safe.position.x, right, 20, maxf(size.y - safe.end.y, 22), true)
 
 
 func bottom_height() -> float:
@@ -81,43 +109,50 @@ func top_height() -> float:
 	return _top.size.y
 
 
-func _build_top() -> void:
-	_top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	add_child(_top)
-	var row := HBoxContainer.new()
-	var money := VBoxContainer.new()
-	money.add_theme_constant_override("separation", 0)
-	money.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var figures := HBoxContainer.new()
-	figures.add_child(_cash)
-	figures.add_child(_income)
-	money.add_child(figures)
-	money.add_child(_board)
-	row.add_child(money)
-	row.add_child(_quarter)
-	var menu := Look.button("Menu", func() -> void: menu_pressed.emit())
-	menu.custom_minimum_size = Vector2(104, 64)
-	menu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(menu)
-	_top.add_child(row)
+## Income against the board's next target. There are no targets in the last few quarters.
+func _show_board(state: GameState) -> void:
+	_empty(_board)
+	var due := Economy.next_board_turn(state.turn)
+	_board.visible = due > 0
+	if due == 0:
+		return
+	var target: int = Rules.BOARD_TARGETS[due]
+	var income := Economy.corp_income(state, state.player())
+	var color := Look.WARNING if income < target else Look.me
+	var note := (
+		"The board wants %s a quarter by Q%d. You earn %s. Miss %d targets and you are fired."
+		% [Look.money(target), due, Look.money(income), Rules.BOARD_PATIENCE]
+	)
+	if state.player().strikes:
+		note += " You have missed %d." % state.player().strikes
+	_board.add_child(Fact.new("target", "", "Board target", note, color).flush())
+	var share := minf(1, float(income) / target)
+	_board.add_child(CellBar.new(TARGET_CELLS, 15).show_parts([[0.0, share, color]]))
+	var words := Look.row(0)
+	words.add_child(Look.label(Look.money(income), Look.BODY, color, Look.TEXT_BOLD))
+	words.add_child(Look.label(" / " + Look.money(target)))
+	_board.add_child(words)
 
 
-func _build_bottom() -> void:
-	_bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_bottom.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	add_child(_bottom)
-	var row := HBoxContainer.new()
-	for made: Button in [_research, _rival, _turn]:
-		made.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(made)
-	_turn.size_flags_stretch_ratio = 1.5
-	_bottom.add_child(row)
+func _press_turn() -> void:
+	turn_pressed.emit()
 
 
-func _set_padding(bar: PanelContainer, left: float, right: float, top: float, low: float) -> void:
-	var style := Look.box(Look.SURFACE, Look.MARGIN, 0)
-	style.content_margin_left = Look.MARGIN + left
-	style.content_margin_right = Look.MARGIN + right
+func _empty(box: Control) -> void:
+	for child in box.get_children():
+		box.remove_child(child)
+		child.queue_free()
+
+
+func _set_padding(
+	bar: PanelContainer, left: float, right: float, top: float, low: float, at_bottom: bool
+) -> void:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Look.panel
+	style.border_color = Look.line
+	style.set_border_width(SIDE_TOP if at_bottom else SIDE_BOTTOM, 2)
+	style.content_margin_left = Look.MARGIN - (0 if at_bottom else 20) + left
+	style.content_margin_right = Look.MARGIN - (0 if at_bottom else 4) + right
 	style.content_margin_top = top
 	style.content_margin_bottom = low
 	bar.add_theme_stylebox_override("panel", style)

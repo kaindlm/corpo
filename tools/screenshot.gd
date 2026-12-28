@@ -17,6 +17,11 @@ var _screens := {
 	"lot": func(main: Main) -> void: main.open_district(6),
 	"rival_district": func(main: Main) -> void: main.open_district(0),
 	"research": func(main: Main) -> void: main.open_research(),
+	"for_sale": func(main: Main) -> void: main.open_district(4),
+	"menu": func(main: Main) -> void: main.open_menu(),
+	"note": _open_note,
+	"warning": _open_warning,
+	"bridge": _open_bridge,
 	"rival": func(main: Main) -> void: main.open_rival(),
 	"end": _end_game,
 }
@@ -77,9 +82,31 @@ func _busy_city() -> GameState:
 		district.level = changes[index][2]
 		district.tier = changes[index][3]
 		district.anger = changes[index][4]
-	state.alerts = [Alerts.report(state, 88)]
+	state.alerts = [Alerts.report(state, [0, 32, 19, 0, 0, 24, 0, 40, 24])]
 	state.alerts.append_array(Alerts.warnings(state))
 	return state
+
+
+func _open_note(main: Main) -> void:
+	main.open_district(8)
+	for i in 4:
+		await process_frame
+	var facts := main.find_children("*", "Button", true, false).filter(
+		func(b: Button) -> bool: return b is Fact and b.title == "Anger" and b.text
+	)
+	facts[0].pressed.emit()
+
+
+func _open_warning(main: Main) -> void:
+	main.state.alerts = Alerts.warnings(main.state).slice(0, 1)
+	main.state.alerts.append(Alerts.board(main.state, true, 102, 85))
+	main.state.alerts.reverse()
+	main.open_next_alert()
+
+
+func _open_bridge(main: Main) -> void:
+	main.play(GameState.start("bridge", 1))
+	main.open_district(8)
 
 
 func _open_decision(main: Main) -> void:

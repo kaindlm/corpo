@@ -18,9 +18,9 @@ var _showing := Showing.NOTHING
 var _district := -1
 var _turn_ready_at := 0
 var _screen: FullScreen
-var _hud := Hud.new()
+var _hud: Hud
 var _sheet := Sheet.new()
-var _notice := Look.paragraph("", Look.BODY)
+var _notes: Notes
 var _notice_box := PanelContainer.new()
 var _notice_timer := Timer.new()
 
@@ -31,16 +31,12 @@ var _notice_timer := Timer.new()
 
 
 func _ready() -> void:
-	_ui.theme = Look.theme()
-	_ui.add_child(_hud)
+	Look.use_corp("lagoon")
+	_dress()
 	_ui.add_child(_sheet)
 	_build_notice()
 	_sheet.closed.connect(close_sheet)
 	_sheet.resized.connect(_fit)
-	_hud.menu_pressed.connect(open_menu)
-	_hud.research_pressed.connect(open_research)
-	_hud.rival_pressed.connect(open_rival)
-	_hud.turn_pressed.connect(press_turn)
 	city.district_tapped.connect(open_district)
 	city.ground_tapped.connect(close_sheet)
 	get_viewport().size_changed.connect(_fit)
@@ -55,7 +51,9 @@ func _process(_delta: float) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if _showing == Showing.NOTHING:
+		if _notes.is_open():
+			_notes.close()
+		elif _showing == Showing.NOTHING:
 			get_tree().quit()
 		else:
 			close_sheet()
@@ -77,7 +75,8 @@ func start_game(corp: String) -> void:
 func play(new_state: GameState) -> void:
 	state = new_state
 	_remove_screen()
-	_hud.show()
+	Look.use_corp(state.player().id)
+	_dress()
 	refresh()
 	_fit()
 	open_next_alert()
@@ -148,7 +147,7 @@ func act(move: Callable, builds: bool) -> void:
 		_place_sound.play()
 	refresh()
 	if not _finish_if_over():
-		_fill_sheet(true)
+		_open(_showing, true)
 
 
 func refresh() -> void:
@@ -177,13 +176,18 @@ func _open_alert_subject() -> void:
 		open_research()
 
 
-func _open(what: Showing) -> void:
+func _open(what: Showing, keep_scroll := false) -> void:
 	_showing = what
 	if what != Showing.DISTRICT:
 		city.select(-1)
-	_fill_sheet()
+	_fill_sheet(keep_scroll)
 	_sheet.show()
-	_hud.show_turn(state, what == Showing.ALERT)
+	var tab := Hud.Tab.NONE
+	if what == Showing.RESEARCH:
+		tab = Hud.Tab.RESEARCH
+	elif what == Showing.RIVAL:
+		tab = Hud.Tab.RIVAL
+	_hud.show_turn(state, what == Showing.ALERT, tab)
 	_fit.call_deferred()
 
 
@@ -206,13 +210,15 @@ func _fill_sheet(keep_scroll := false) -> void:
 func _look_at(index: int) -> void:
 	city.select(index)
 	# The sheet knows its height once its text has wrapped.
-	await get_tree().process_frame
-	await get_tree().process_frame
+	for i in 3:
+		await get_tree().process_frame
 	if state == null or not _sheet.visible:
 		return
 	var top := _hud.top_height()
 	var middle := (top + _ui.size.y - _hud.bottom_height() - _sheet.size.y) / 2
-	city.look_at_district(index, Vector2(_ui.size.x / 2, middle + LABEL_ROOM))
+	var label_drop := city.front_corner(index).y - city.middle(index).y + LABEL_ROOM
+	var lowest := _sheet.position.y - label_drop
+	city.look_at_district(index, Vector2(_ui.size.x / 2, minf(middle + LABEL_ROOM, lowest)))
 
 
 func _toggle_music() -> void:
@@ -234,6 +240,8 @@ func _new_screen() -> FullScreen:
 	_remove_screen()
 	_screen = FullScreen.new()
 	_ui.add_child(_screen)
+	_notes.move_to_front()
+	_fit.call_deferred()
 	return _screen
 
 
@@ -245,24 +253,33 @@ func _remove_screen() -> void:
 
 func _report_scheme(result: String) -> void:
 	if result == "caught":
-		_show_notice("Your agents were caught. +%d anger at home." % Rules.CAUGHT_ANGER)
+		var note := "Added in every district you own."
+		var anger := Fact.new("anger", Look.change(Rules.CAUGHT_ANGER), "Anger", note, Look.WARNING)
+		_show_notice("Your agents were caught.", anger)
 	elif result == "worked":
-		_show_notice("It worked. +%d anger there." % Rules.STIR_ANGER)
+		var anger := Fact.new("anger", Look.change(Rules.STIR_ANGER), "Anger", "Added there.")
+		_show_notice("It worked.", anger)
 	elif Rules.TECHS.has(result):
-		_show_notice("You stole %s." % Rules.TECHS[result].name.to_lower())
+		var stolen: String = Rules.TECHS[result].name.to_lower()
+		_show_notice("You stole %s." % stolen, CorpSheets.tech_fact(result))
 
 
-func _show_notice(words: String) -> void:
-	_notice.text = words
+func _show_notice(words: String, fact: Fact) -> void:
+	for child in _notice_box.get_children():
+		child.queue_free()
+	var row := Look.row(0)
+	row.add_child(Look.paragraph(words))
+	row.add_child(fact)
+	_notice_box.add_child(row)
+	var frame := Frame.new(Look.me, Color(Look.selected, 0.97))
+	frame.content_margin_left = Look.MARGIN
+	_notice_box.add_theme_stylebox_override("panel", frame)
 	_notice_box.show()
 	_notice_timer.start(NOTICE_TIME)
 
 
 func _build_notice() -> void:
-	_notice_box.add_theme_stylebox_override("panel", Look.box(Look.RAISED, 20))
 	_notice_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_notice_box.add_child(_notice)
 	_notice_box.hide()
 	_ui.add_child(_notice_box)
 	_notice_timer.one_shot = true
@@ -270,19 +287,38 @@ func _build_notice() -> void:
 	add_child(_notice_timer)
 
 
+## Rebuilds what stays on screen, in the colors of the corp being played.
+func _dress() -> void:
+	_ui.theme = Look.theme()
+	if _hud:
+		_hud.queue_free()
+		_notes.queue_free()
+	_hud = Hud.new()
+	_hud.menu_pressed.connect(open_menu)
+	_hud.research_pressed.connect(open_research)
+	_hud.rival_pressed.connect(open_rival)
+	_hud.turn_pressed.connect(press_turn)
+	_ui.add_child(_hud)
+	_ui.move_child(_hud, 0)
+	_notes = Notes.new()
+	_ui.add_child(_notes)
+
+
 ## Places the sheet above the bottom bar, and everything inside the safe area.
 func _fit() -> void:
 	var screen := _ui.size
 	var window := Vector2(DisplayServer.window_get_size())
-	var safe := Rect2(DisplayServer.get_display_safe_area())
+	var safe := Rect2(Vector2.ZERO, screen)
 	if OS.has_feature("mobile") and window.x > 0:
-		_hud.fit_screen(Rect2(safe.position * screen / window, safe.size * screen / window))
-	else:
-		_hud.fit_screen(Rect2(Vector2.ZERO, screen))
-	var width := minf(screen.x, Sheet.WIDEST)
+		var part := Rect2(DisplayServer.get_display_safe_area())
+		safe = Rect2(part.position * screen / window, part.size * screen / window)
+	_hud.fit_screen(safe)
+	if _screen:
+		_screen.fit_screen(safe, screen)
+	var width := minf(screen.x - Look.EDGE * 2, Sheet.WIDEST)
 	_sheet.size.x = width
 	_sheet.position = Vector2(
-		(screen.x - width) / 2, screen.y - _hud.bottom_height() - _sheet.size.y
+		(screen.x - width) / 2, screen.y - _hud.bottom_height() - _sheet.size.y - 8
 	)
-	_notice_box.position = Vector2(Look.MARGIN, _hud.top_height() + Look.GAP)
-	_notice_box.size.x = screen.x - Look.MARGIN * 2
+	_notice_box.position = Vector2(Look.EDGE, _hud.top_height() + Look.GAP)
+	_notice_box.size.x = screen.x - Look.EDGE * 2
