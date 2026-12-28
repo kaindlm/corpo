@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://doc6vaeomkmuw"
-path.s3tc="res://.godot/imported/uptown_ads.jpg-3cb30e16f8c842e9ce7a33bd249ee7c9.s3tc.ctex"
-path.etc2="res://.godot/imported/uptown_ads.jpg-3cb30e16f8c842e9ce7a33bd249ee7c9.etc2.ctex"
+uid="uid://svwvb5v53njc"
+path.s3tc="res://.godot/imported/smooth_color.jpg-cdcc4f7841a0adae90363e2404fee4f2.s3tc.ctex"
+path.etc2="res://.godot/imported/smooth_color.jpg-cdcc4f7841a0adae90363e2404fee4f2.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://game/prototypes/gritty_block/textures/uptown_ads.jpg"
-dest_files=["res://.godot/imported/uptown_ads.jpg-3cb30e16f8c842e9ce7a33bd249ee7c9.s3tc.ctex", "res://.godot/imported/uptown_ads.jpg-3cb30e16f8c842e9ce7a33bd249ee7c9.etc2.ctex"]
+source_file="res://game/prototypes/gritty_block/textures/smooth_color.jpg"
+dest_files=["res://.godot/imported/smooth_color.jpg-cdcc4f7841a0adae90363e2404fee4f2.s3tc.ctex", "res://.godot/imported/smooth_color.jpg-cdcc4f7841a0adae90363e2404fee4f2.etc2.ctex"]
 
 [params]
 

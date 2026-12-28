@@ -1,5 +1,5 @@
 extends RefCounted
-## Shaders for the gritty block. Soft light comes from block.bin, so each surface only reads it.
+## Shaders for the gritty block. Soft light comes from low.bin, so each surface only reads it.
 ## CUSTOM0 holds that light and how open the spot is, which also decides where dirt collects.
 
 const SHARED := "

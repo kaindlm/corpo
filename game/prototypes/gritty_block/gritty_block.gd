@@ -5,38 +5,26 @@ extends Node3D
 
 const FOLDER := "res://game/prototypes/gritty_block/"
 const Shaders := preload("gritty_shaders.gd")
+const Mood := preload("gritty_mood.gd")
 const MIRROR_LAYER := 2
 const MAIN_LAYER := 1
 const PITCH := 46.0
 ## Seconds for a tall ad to scroll through once, as Matt asked.
 const SCROLL_SECONDS := 16.0
-## Soft light around the brightest places: where, how big and what color.
-const HALOS := [
-	[Vector3(16.5, 33, 15), Vector2(26, 18), Color(0.012, 0.075, 0.058)],
-	[Vector3(24.5, 14, 30), Vector2(20, 34), Color(0.085, 0.018, 0.012)],
-	[Vector3(13.5, 14, 41), Vector2(18, 32), Color(0.05, 0.016, 0.036)],
-	[Vector3(31, 3, 31), Vector2(34, 20), Color(0.075, 0.042, 0.018)],
-	[Vector3(23, 9, 24.4), Vector2(9, 12), Color(0.01, 0.05, 0.08)],
-	[Vector3(37.6, 10.4, 22), Vector2(9, 14), Color(0.01, 0.05, 0.08)],
-	[Vector3(40.8, 6.6, 27), Vector2(11, 11), Color(0.16, 0.08, 0.026)],
-	[Vector3(40.8, 6.6, 10), Vector2(11, 11), Color(0.16, 0.08, 0.026)],
-	[Vector3(9.5, 6.6, 40.8), Vector2(11, 11), Color(0.16, 0.08, 0.026)],
-	[Vector3(25.5, 6.6, 40.8), Vector2(11, 11), Color(0.16, 0.08, 0.026)],
-]
-const UPTOWN_HALOS := [
-	[Vector3(31, 2, 31), Vector2(34, 20), Color(0.05, 0.036, 0.02)],
-	[Vector3(31, 1, 31), Vector2(12, 8), Color(0.012, 0.06, 0.062)],
-	[Vector3(15, 18.5, 15), Vector2(30, 14), Color(0.05, 0.034, 0.018)],
-	[Vector3(15, 35, 15), Vector2(26, 14), Color(0.035, 0.025, 0.014)],
-	[Vector3(12, 18, 29), Vector2(14, 10), Color(0.008, 0.042, 0.045)],
-	[Vector3(30, 14, 17), Vector2(20, 12), Color(0.01, 0.034, 0.03)],
-	[Vector3(17, 3, 39), Vector2(26, 11), Color(0.055, 0.036, 0.018)],
-	[Vector3(39, 3, 15), Vector2(26, 11), Color(0.055, 0.036, 0.018)],
-]
+## wear is how dirty and broken things are, shine is how strongly the street reflects.
+const LEVELS := {
+	"high": {"wear": 0.12, "smog": 0.6, "shine": 0.5, "searchlight": false, "exposure": 5.0},
+	"high_middle":
+	{"wear": 0.25, "smog": 0.65, "shine": 0.6, "searchlight": false, "exposure": 5.0},
+	"middle": {"wear": 0.42, "smog": 0.8, "shine": 0.7, "searchlight": false, "exposure": 5.0},
+	"low_middle": {"wear": 0.8, "smog": 0.95, "shine": 0.9, "searchlight": false, "exposure": 5.8},
+	"low": {"wear": 1.0, "smog": 1.0, "shine": 1.0, "searchlight": true, "exposure": 5.0},
+	"slums": {"wear": 1.1, "smog": 1.25, "shine": 0.9, "searchlight": true, "exposure": 6.6},
+}
 const EFFECTS: Array[String] = ["Shadows", "Reflections", "Steam and glow", "Rain and color"]
 
-## Shows the high-income block in place of the run-down one. Set it before calling build.
-var high_income := false
+## Which income level to show, from LEVELS. Set it before calling build.
+var level := "low"
 
 var _camera: Camera3D
 var _solid: ArrayMesh
@@ -58,7 +46,7 @@ var _materials: Array[ShaderMaterial] = [_finish]
 func build(camera: Camera3D) -> void:
 	_camera = camera
 	_camera.cull_mask = MAIN_LAYER
-	var start := FOLDER + ("uptown_" if high_income else "")
+	var start := FOLDER + level + "_"
 	_solid = load(start + "solid.res")
 	_paving = load(start + "paving.res")
 	_road = load(start + "road.res")
@@ -75,8 +63,7 @@ func build(camera: Camera3D) -> void:
 	_set_mood()
 	_lights()
 	_add_halos()
-	if not high_income:
-		_steam()
+	_steam()
 	_add_cover()
 	var noise := _noise(0.012, 6, 0.5)
 	var pools := _noise(0.011, 3, 0.35)
@@ -84,10 +71,9 @@ func build(camera: Camera3D) -> void:
 	for material in _materials:
 		material.set_shader_parameter("noise", noise)
 		material.set_shader_parameter("pools", pools)
-	if high_income:
-		set_all("wear", 0.12)
-		set_all("smog", 0.6)
-		set_all("mirrored", _shine())
+	set_all("wear", LEVELS[level].wear)
+	set_all("smog", LEVELS[level].smog)
+	set_all("mirrored", LEVELS[level].shine)
 	show_blocks(1)
 	show_time(0.0)
 
@@ -120,16 +106,11 @@ func set_effect(effect: String, on: bool) -> void:
 		"Reflections":
 			var mode := SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 			_mirror_view.render_target_update_mode = mode
-			set_all("mirrored", _shine() if on else 0.0)
+			set_all("mirrored", LEVELS[level].shine if on else 0.0)
 		"Steam and glow":
 			_sprites.visible = on
 		"Rain and color":
 			_cover.visible = on
-
-
-## Bright, clean lobbies would wash the street out, so their reflections are toned down.
-func _shine() -> float:
-	return 0.5 if high_income else 1.0
 
 
 func triangles() -> int:
@@ -222,9 +203,7 @@ func _material(kind: String) -> ShaderMaterial:
 		material.set_shader_parameter("mirror", _mirror_view.get_texture())
 		material.set_shader_parameter("is_road", 1.0 if kind == "asphalt" else 0.0)
 	if code == Shaders.SIGN:
-		material.set_shader_parameter(
-			"ads", load(FOLDER + ("textures/%sads.jpg" % ("uptown_" if high_income else "")))
-		)
+		material.set_shader_parameter("ads", load(FOLDER + "textures/%s_ads.jpg" % level))
 	_materials.append(material)
 	return material
 
@@ -258,7 +237,7 @@ func _set_mood() -> void:
 	environment.background_color = Color(0.145, 0.143, 0.13)
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.tonemap_white = 4.0
-	environment.tonemap_exposure = 5.0
+	environment.tonemap_exposure = LEVELS[level].exposure
 	environment.glow_enabled = true
 	environment.glow_intensity = 0.55
 	environment.glow_bloom = 0.02
@@ -290,29 +269,19 @@ func _lights() -> void:
 	_spotlight.spot_attenuation = 0.6
 	_spotlight.spot_angle_attenuation = 0.7
 	_spotlight.shadow_enabled = true
-	_spotlight.visible = not high_income
+	_spotlight.visible = LEVELS[level].searchlight
 	add_child(_spotlight)
 
 
 func _add_halos() -> void:
-	var spots := UPTOWN_HALOS if high_income else HALOS
-	for spot: Array in spots:
+	for spot: Array in Mood.HALOS[level]:
 		var material := Shaders.make(Shaders.GLOW)
 		material.set_shader_parameter("tint", Vector3(spot[2].r, spot[2].g, spot[2].b))
 		_sprite(spot[0], spot[1], material)
 
 
 func _steam() -> void:
-	var spots := [
-		[Vector3(9, 4.5, 46), Vector2(9, 10), Color(0.22, 0.17, 0.13), 0.55],
-		[Vector3(36, 5, 47.5), Vector2(10, 12), Color(0.19, 0.17, 0.15), 0.55],
-		[Vector3(47, 4, 33), Vector2(8, 9), Color(0.2, 0.16, 0.12), 0.5],
-		[Vector3(26, 5, 29), Vector2(6, 8), Color(0.36, 0.17, 0.10), 0.5],
-		[Vector3(33, 4.5, 34), Vector2(5, 7), Color(0.34, 0.23, 0.13), 0.45],
-		[Vector3(17, 31, 29), Vector2(8, 11), Color(0.13, 0.13, 0.12), 0.5],
-		[Vector3(32, 22, 14), Vector2(8, 11), Color(0.12, 0.13, 0.13), 0.5],
-		[Vector3(22.9, 6, 23), Vector2(6, 11), Color(0.10, 0.17, 0.19), 0.5],
-	]
+	var spots: Array = Mood.STEAM[level]
 	for i in spots.size():
 		var material := Shaders.make(Shaders.STEAM)
 		var tint: Color = spots[i][2]

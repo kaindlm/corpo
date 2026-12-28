@@ -1,11 +1,10 @@
 extends SceneTree
-## Turns block.bin into the two meshes the test app loads, and the ads into a smaller image.
-## Run after block.py: render.sh pack. After uptown.py: render.sh pack uptown
+## Turns a level's .bin file into the three meshes the test app loads, and its ads into a smaller
+## image. Run after that level's script: render.sh pack low
 
 const APP := "res://game/prototypes/gritty_block/"
 const FOLDER := "res://art/samples/gritty_block/"
-const ADS := "res://art/samples/city_look/ads.png"
-## Numbers stored for each corner in block.bin. See write() in block.py.
+## Numbers stored for each corner in the .bin files. See write() in block.py.
 const STRIDE := 20
 ## Roofs, paving and the road are never seen in a reflection, so they are kept apart. The road
 ## is on its own because copies of the block share it.
@@ -19,10 +18,8 @@ const MESHES := {
 
 
 func _init() -> void:
-	var uptown := "uptown" in OS.get_cmdline_user_args()
-	var start := "uptown_" if uptown else ""
-	var source := FOLDER + ("uptown.bin" if uptown else "block.bin")
-	var file := FileAccess.open(source, FileAccess.READ)
+	var level := OS.get_cmdline_user_args()[0]
+	var file := FileAccess.open(FOLDER + level + ".bin", FileAccess.READ)
 	var meshes := {}
 	for part: String in ["solid", "paving", "road"]:
 		meshes[part] = ArrayMesh.new()
@@ -32,12 +29,14 @@ func _init() -> void:
 		var data := file.get_buffer(count * STRIDE * 4).to_float32_array()
 		_add_surface(meshes[MESHES.get(kind, "solid")], kind, data)
 	for part: String in meshes:
-		ResourceSaver.save(meshes[part], APP + start + part + ".res", ResourceSaver.FLAG_COMPRESS)
+		ResourceSaver.save(
+			meshes[part], APP + level + "_" + part + ".res", ResourceSaver.FLAG_COMPRESS
+		)
 	var ads := Image.load_from_file(
-		ProjectSettings.globalize_path(FOLDER + "textures/uptown_ads.png" if uptown else ADS)
+		ProjectSettings.globalize_path(FOLDER + "textures/%s_ads.png" % level)
 	)
 	ads.convert(Image.FORMAT_RGB8)
-	ads.save_jpg(ProjectSettings.globalize_path(APP + "textures/%sads.jpg" % start), 0.92)
+	ads.save_jpg(ProjectSettings.globalize_path(APP + "textures/%s_ads.jpg" % level), 0.92)
 	print("Packed the block")
 	quit()
 

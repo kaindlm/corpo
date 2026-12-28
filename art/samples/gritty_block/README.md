@@ -1,13 +1,23 @@
-# Gritty block sample
+# Gritty block samples
 
-One block of the city look sample, rebuilt to look realistic and worn, so Matt can compare the two. Matt liked it on December 27, 2026, and wants clean, high-income areas in the same style as well. It does not ship in the game. `images/compare.png` shows both from the same camera angle.
+One sample block for each income level, in the realistic look Matt chose on December 27, 2026. Nothing here ships in the game. `images/areas.png` shows all six from the game's camera angle, and `images/compare.png` shows the Low block beside the older city look.
 
 - `textures.py` makes nine worn surfaces. `photos.py` then replaces all but the cloth with CC0 photo textures from Poly Haven, listed in `photo-licenses.csv`.
-- `block.py` rebuilds the block listed in `plan.json` and uses Blender to work out its soft light, which is stored at each corner. It writes `block.bin`, which is not committed.
-- `uptown.py` builds the high-income block on the same lot with cleaner surfaces, and writes `uptown.bin`. Add `ads` to remake its ads. `render.sh pack uptown` and `render.sh gritty uptown` then work as below. It has about 87,000 triangles.
-- `render.sh pack` turns `block.bin` into the meshes in `game/prototypes/gritty_block/`, which holds the scene, its shaders and the phone test app.
-- `render.sh gritty` renders the picture, `render.sh gritty 120` also saves 120 video frames, `render.sh gritty cost` compares the effects, and `render.sh current` renders the older look and rewrites `plan.json`.
+- `ads.py` makes four scrolling ads and four billboards for each level. The companies and their lines are in `docs/world.md`.
+- `high.py`, `high_middle.py`, `middle.py`, `low_middle.py`, `low.py` and `slums.py` each build one block and use Blender to work out its soft light, which is stored at each corner. Each writes a `.bin` file, which is not committed. Add a number to change the light samples; the committed blocks use 128.
+- `block.py` and `parts.py` hold the shapes the blocks share.
+- `render.sh pack <level>` turns a `.bin` file into the meshes in `game/prototypes/gritty_block/`, which holds the scene, its shaders and the phone test app.
+- `render.sh gritty <level>` renders the picture. Add `120` to save 120 video frames as well, or `cost` to compare the effects. `render.sh current` renders the older look and rewrites `plan.json`.
 
-The block has about 105,000 triangles. Drawing one frame takes about 296,000, as shadows and reflections draw much of the block again. That is one block, so a whole city needs simpler distant blocks.
+| Block | Triangles |
+| --- | --- |
+| High | 86,888 |
+| High-middle | 82,564 |
+| Middle | 69,300 |
+| Low-middle | 90,016 |
+| Low | 105,976 |
+| Slums | 109,112 |
 
-Time for one frame on the workspace's processor, which has no graphics chip, so only the order means anything: everything 1,362 ms, without live shadows 731, without steam and glow 1,271, without reflections 1,288, without rain and color grading 1,321. None of this has been measured on a phone.
+## Measured on a phone
+
+Matt's Galaxy S23 on December 28, 2026, one run, with copies of the Low block and every effect on: 73 frames a second with 1 block, 76 with 2, 60 with 4, 51 with 6 and 48 with 9. With 9 blocks, turning off live shadows raised that to 78. Turning off reflections, steam and glow, or rain and color grading changed it by 2 at most. No cheaper phone has been tested.

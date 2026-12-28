@@ -14,6 +14,7 @@ var _time := 0.0
 var _frames := 0
 var _buttons := {}
 var _blocks := 1
+var _area_button: Button
 var _block: GrittyBlock
 
 @onready var _camera: MapCamera = $Camera
@@ -25,7 +26,7 @@ func _ready() -> void:
 	get_viewport().msaa_3d = Viewport.MSAA_4X
 	GrittyView.set_up(_camera)
 	_camera.limits = MAP_LIMITS
-	_show_area(false)
+	_show_area("low")
 	_gestures.panned.connect(_camera.pan)
 	_gestures.pinched.connect(_on_pinched)
 	for effect in GrittyBlock.EFFECTS:
@@ -33,7 +34,7 @@ func _ready() -> void:
 			effect, func(on: bool) -> void: _block.set_effect(effect, on)
 		)
 	_add_button("Add a block", _on_add_block, false)
-	_buttons["High-income"] = _add_button("High-income", _on_high_income)
+	_area_button = _add_button("", _on_next_area, false)
 	_add_button("Test again", func(_on: bool) -> void: restart(), false)
 	restart()
 
@@ -64,10 +65,9 @@ func _process(delta: float) -> void:
 
 
 func restart() -> void:
-	# The test always measures the run-down block, which has the most to draw.
-	if _block.high_income:
-		_show_area(false)
-		_buttons["High-income"].set_pressed_no_signal(false)
+	# The test always measures the low income block, so that runs can be compared.
+	if _block.level != "low":
+		_show_area("low")
 	_meter = EffectMeter.new(GrittyBlock.EFFECTS)
 	_controls.hide()
 	_apply()
@@ -124,21 +124,24 @@ func _on_add_block(_on: bool) -> void:
 	)
 
 
-func _on_high_income(on: bool) -> void:
-	_show_area(on)
+func _on_next_area(_on: bool) -> void:
+	var levels := GrittyBlock.LEVELS.keys()
+	_show_area(levels[(levels.find(_block.level) + 1) % levels.size()])
 	for effect in GrittyBlock.EFFECTS:
 		_block.set_effect(effect, _buttons[effect].button_pressed)
 	_block.show_blocks(_blocks)
 
 
-func _show_area(high_income: bool) -> void:
+func _show_area(level: String) -> void:
 	if _block:
 		remove_child(_block)
 		_block.free()
 	_block = GrittyBlock.new()
-	_block.high_income = high_income
+	_block.level = level
 	add_child(_block)
 	_block.build(_camera)
+	if _area_button:
+		_area_button.text = "Area: " + level.replace("_", "-")
 
 
 func _on_pinched(from: Vector2, to: Vector2, factor: float) -> void:

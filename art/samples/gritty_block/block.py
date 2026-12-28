@@ -1,16 +1,12 @@
-"""Builds the gritty block sample and works out its soft lighting ahead of time.
+"""Shapes, surfaces and light shared by the sample blocks. Each income level's script builds on it.
 
-Run: python art/samples/gritty_block/block.py [light samples per point]
-Reads plan.json, which holds the same block from the city look sample, and writes block.bin.
-Units are metres, with Y up as in Godot. Light is stored at the corners of each surface, so the
-game only has to read it.
+Units are metres, with Y up as in Godot. Light is worked out ahead of time and stored at the corners
+of each surface, so the game only has to read it.
 """
 
-import json
 import math
 import random
 import struct
-import sys
 from pathlib import Path
 
 import bpy
@@ -44,7 +40,7 @@ SIGN_LIGHT = {
 WHITE = (1, 1, 1)
 
 dice = random.Random(4)
-# Lets another block use its own surfaces in place of these. See uptown.py.
+# Lets another block use its own surfaces in place of these. See high.py.
 swaps = {}
 quads = {name: [] for name in MATERIALS}
 
@@ -443,31 +439,6 @@ def sign(item, frame_depth=0.45):
             rod("metal", a, a - out * 1.1, 0.08, steel)
 
 
-def blade(item):
-    """A tall narrow sign that sticks out from the wall, in glass tube on painted steel."""
-    at, color, count = np.array(item["at"]), item["color"], item["count"]
-    out, along = (Z, X) if item["side"] else (X, Z)
-    size = np.abs(out) * 1.5 + np.abs(along) * 0.3 + UP * (count * 1.3 + 0.3)
-    box("metal", size, at, (0.13, 0.13, 0.14))
-    side = along
-    pale = tuple(0.65 * c + 0.35 for c in color)
-    for i in range(count):
-        middle = at + UP * (i - (count - 1) / 2) * 1.3 + side * 0.21
-        dead = dice.random() < 0.08
-        for a, b, c, d in dice.choice([
-            [(-1, 1, 1, 1), (-1, 0, 1, 0), (0, 1, 0, -1)], [(-1, 1, -1, -1), (-1, -1, 1, -1), (1, 1, 1, -1)],
-            [(-1, 1, 1, 1), (1, 1, -1, -1), (-1, -1, 1, -1)], [(0, 1, -1, -1), (0, 1, 1, -1), (-0.5, 0, 0.5, 0)],
-            [(-1, 1, 1, 1), (0, 1, 0, -1), (-1, -1, 1, -1)],
-        ]):  # fmt: skip
-            p, q = middle + out * a * 0.42 + UP * b * 0.42, middle + out * c * 0.42 + UP * d * 0.42
-            if dead:
-                rod("metal", p, q, 0.08, (0.3, 0.3, 0.3))
-            else:
-                rod("light", p, q, 0.085, pale, 5, glow=tuple(c * 9 for c in color))
-    for y in (-0.4, 0.4):
-        rod("metal", at + UP * y * count * 1.3, at + UP * y * count * 1.3 - out * 1.3, 0.1)
-
-
 # --- street level --------------------------------------------------------------------------
 
 
@@ -720,82 +691,6 @@ def look(**changes):
     return base | changes
 
 
-def build():
-    plan = json.loads((FOLDER / "plan.json").read_text())
-    inside = [p for p in plan if 6 < p["at"][0] < 40 and 6 < p["at"][2] < 41]
-    streets()
-    # The flats on the left.
-    at = np.array([15.0, 0, 31.0])
-    flats = look()
-    for along, out, corner in ((X, Z, (-7.2, 0, 7.2)), (-Z, X, (7.2, 0, 7.2))):
-        shops(at + corner, along, out, 14.4)
-    sheet("roof", at + (-7.2, 4.5, 7.2), at + (7.2, 4.5, 7.2), at + (7.2, 4.5, -7.2), at + (-7.2, 4.5, -7.2), 2)
-    tower(at + UP * 4.5, (14, 14), 7, flats)
-    fire_escape(at + (0.4, 4.5, 7.0), X, Z, 7)
-    roof_clutter(at + UP * 25.5, 14, 14, 13, (-3.2, -2.7, 3.6))
-    # The office tower at the back.
-    at = np.array([15.0, 0, 15.0])
-    offices = look(
-        mat="concrete", tint=(0.92, 0.92, 0.9), bay=3.0, opening=(0.86, 1.75), sill=0.7, depth=0.42,
-        lit=0.55, ledges=False, bands=True, boarded=0.04, parts=3,
-    )  # fmt: skip
-    for along, out, corner in ((X, Z, (-6.2, 0, 7.2)), (-Z, X, (6.2, 0, 7.2))):
-        shops(at + corner, along, out, 12.4 if along[0] else 14.4)
-    tower(at + UP * 4.5, (12, 14), 5, offices)
-    tower(at + UP * 19.5, (10, 12), 3, offices)
-    roof_clutter(at + UP * 28.5, 10, 12, 11, (-2, -2.2, 3.6))
-    # The low flats on the right.
-    at = np.array([31.0, 0, 15.0])
-    low_flats = look(mat="plaster", tint=(0.72, 0.7, 0.56), opening=(0.54, 1.55), boarded=0.1)
-    for along, out, corner in ((X, Z, (-7.2, 0, 6.2)), (-Z, X, (7.2, 0, 6.2))):
-        shops(at + corner, along, out, 14.4 if along[0] else 12.4)
-    sheet("roof", at + (-7.2, 4.5, 6.2), at + (7.2, 4.5, 6.2), at + (7.2, 4.5, -6.2), at + (-7.2, 4.5, -6.2), 2)
-    tower(at + UP * 4.5, (14, 12), 4, low_flats)
-    roof_clutter(at + UP * 16.5, 14, 12, 14)
-    for item in inside:
-        if item["kind"] == "sign":
-            sign(item)
-            if item["at"][1] > 30:
-                foot = np.array(item["at"])
-                for z in (-3.5, 0, 3.5):
-                    top = foot + (-0.5, 0, z)
-                    rod("metal", top + (0, -4.5, 0), top + UP * 2, 0.18, (0.4, 0.32, 0.28))
-                    rod("metal", top + (-2.6, -4.5, 0), top + UP, 0.12, (0.4, 0.32, 0.28))
-        elif item["kind"] == "blade":
-            blade(item)
-        elif item["kind"] == "tank":
-            tank(np.array(item["at"]))
-        elif item["kind"] == "market":
-            market(np.array(item["at"]) + UP * 0.17)
-    for spot, out in (((39, 0.17, 27), X), ((39, 0.17, 10), X), ((9.5, 0.17, 39), Z), ((25.5, 0.17, 39), Z)):
-        lamp(np.array(spot), np.array(out))
-    ends = [pole(np.array(p) + 0.0) for p in ((38.6, 0.17, -14), (38.6, 0.17, 16.5), (38.4, 0.17, 38.2), (38.4, 0, 60))]
-    for a, b in zip(ends, ends[1:]):
-        for p, q in zip(a, b):
-            cable(p, q, 0.9, 0.05, 12)
-    for goal in ((24, 9.5, 24), (22.2, 12, 36), (31, 12.4, 21.2)):
-        cable(ends[2][1], goal, 1.0, 0.045, 10)
-    for spot, along_x, way, tint, van in (
-        ((12, 0, 41.6), True, 1, (0.55, 0.42, 0.2), False), ((17.8, 0, 41.5), True, 1, (0.4, 0.16, 0.13), False),
-        ((29.5, 0, 44.2), True, 1, (0.5, 0.5, 0.48), True), ((21, 0, 49.6), True, -1, (0.22, 0.27, 0.3), False),
-        ((41.6, 0, 20), False, 1, (0.33, 0.34, 0.33), False), ((44.3, 0, 30.5), False, 1, (0.5, 0.36, 0.18), False),
-        ((49.4, 0, 12), False, -1, (0.3, 0.15, 0.12), False), ((3.2, 0, 47.6), True, -1, (0.5, 0.48, 0.42), False),
-    ):  # fmt: skip
-        car(np.array(spot, dtype=float), along_x, way, tint, van)
-    for _ in range(26):
-        if dice.random() < 0.6:
-            spot = (dice.uniform(7.5, 39), 0.17, dice.uniform(38.4, 39.3))
-        else:
-            spot = (dice.uniform(38.4, 39.3), 0.17, dice.uniform(8, 38))
-        person(np.array(spot), dice.choice(UMBRELLAS))
-    for x in (30, 31.4, 33):
-        person(np.array([x, 0.0, dice.uniform(40.5, 43)]) + X * 8, dice.choice(UMBRELLAS))
-    dumpster(np.array([22.9, 0.17, 26.2]), 1.57)
-    dumpster(np.array([25.4, 0.17, 22.6]), 0.05)
-    for spot in ((8, 38.8), (20.6, 38.9), (38.9, 22.3), (36.5, 22.0), (23.4, 37), (38.9, 12.5)):
-        rubbish(np.array([spot[0], 0.17, spot[1]]), dice.randint(4, 8))
-
-
 # --- light ---------------------------------------------------------------------------------
 
 
@@ -885,7 +780,7 @@ def surface(color, glow):
     return mat
 
 
-def write(light, open_share, name="block"):
+def write(light, open_share, name="low"):
     """One group per material: name, corner count, then 20 numbers for each corner."""
     with open(FOLDER / f"{name}.bin", "wb") as file:
         file.write(struct.pack("<I", sum(1 for items in quads.values() if items)))
@@ -911,9 +806,3 @@ def write(light, open_share, name="block"):
             total += len(items) * 2
             print(f"{kind}: {len(items) * 2} triangles")
     print(f"{total} triangles in all")
-
-
-if __name__ == "__main__":
-    build()
-    print(sum(len(q) for q in quads.values()) * 2, "triangles to light")
-    write(*bake(int(sys.argv[1]) if len(sys.argv) > 1 else 96))

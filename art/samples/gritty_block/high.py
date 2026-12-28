@@ -1,21 +1,20 @@
 """Builds the high-income block: the same lot, street and light method as block.py, but looked after.
 
-Run: python art/samples/gritty_block/uptown.py [light samples per point]
-Writes uptown.bin and the block's own ads.
+Run: python art/samples/gritty_block/high.py [light samples per point]
+Writes high.bin. Its ads come from ads.py.
 """
 
-import importlib.util
 import math
 import sys
 
 import block as b
-import bpy
 import numpy as np
-from block import UP, X, Z, box, dice, lathe, look, quad, rod, sheet, tower, wall
+from block import UP, X, Z, box, dice, lathe, look, quad, rod, sheet, tower
 
 b.MATERIALS.update({
     "stone": (3.2, (0.42, 0.39, 0.33)),
     "pale": (2.6, (0.46, 0.45, 0.43)),
+    "smooth": (5.0, (0.3, 0.3, 0.29)),
     "slate": (2.4, (0.07, 0.07, 0.075)),
     "steel": (2.0, (0.25, 0.25, 0.25)),
     "flagstone": (3.0, (0.2, 0.19, 0.17)),
@@ -27,7 +26,6 @@ b.MATERIALS.update({
 for name in b.MATERIALS:
     b.quads.setdefault(name, [])
 b.swaps.update(metal="steel", corrugated="steel", concrete="pale", brick="stone", plaster="pale", roof="pale")
-b.SIGN_LIGHT = {("wide", 0): (0.3, 0.24, 0.15), ("wide", 1): (0.2, 0.28, 0.3), ("tall", 0): (0.3, 0.22, 0.1)}
 
 BRONZE, CHARCOAL, SOFT = (0.62, 0.42, 0.22), (0.16, 0.16, 0.17), (1.0, 0.74, 0.46)
 POOL = (0.08, 0.62, 0.66)
@@ -376,25 +374,6 @@ def lamp(at, out):
     box("light", np.abs(out) * 1.4 + np.abs(np.cross(out, UP)) * 0.14 + UP * 0.05, arm - UP * 0.07, SOFT, glow=glow_of(SOFT, 26))
 
 
-def ads():
-    """The block's own ads. They use the image layout of the city look sample."""
-    where = b.FOLDER.parent / "city_look" / "build.py"
-    spec = importlib.util.spec_from_file_location("city_ads", where)
-    city = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(city)
-    ink, gold, white, mist = (0.006, 0.006, 0.008), (0.75, 0.42, 0.14), (0.9, 0.87, 0.8), (0.42, 0.62, 0.64)
-    city.TALL = [
-        (ink, ink, [("QUIET", 2.6, 0.5, gold), ("IS", 1.5, 0.3, white), ("EARNED", 0.6, 0.45, gold), ("AURELIAN", -2.4, 0.2, white)])
-    ] * 4
-    city.WIDE = [
-        (ink, [("YOUNGER", 0.3, 0.5, gold), ("BY APPOINTMENT", -0.45, 0.24, white)]),
-        (mist, [("CLEAN AIR", 0.3, 0.5, ink), ("INCLUDED", -0.45, 0.28, ink)]),
-    ] * 2
-    city.FOLDER = b.FOLDER / "textures"
-    city.ads()
-    (city.FOLDER / "ads.png").rename(city.FOLDER / "uptown_ads.png")
-
-
 def build():
     dice.seed(11)
     b.streets("flagstone")
@@ -429,9 +408,9 @@ def build():
 
 
 if __name__ == "__main__":
+    import ads
+
+    b.SIGN_LIGHT = ads.light("high")
     build()
     print(sum(len(q) for q in b.quads.values()) * 2, "triangles to light")
-    if "ads" in sys.argv:
-        ads()
-    samples = [int(a) for a in sys.argv[1:] if a.isdigit()]
-    b.write(*b.bake(samples[0] if samples else 96), "uptown")
+    b.write(*b.bake(int(sys.argv[1]) if len(sys.argv) > 1 else 96), "high")

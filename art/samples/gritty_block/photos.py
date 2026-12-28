@@ -31,6 +31,7 @@ PHOTOS = {
 UPTOWN = {
     "stone": ("marble_01", 0.55, 0.4),
     "pale": ("stone_tile_wall", 0.8, 0.45),
+    "smooth": ("concrete_wall_008", 0.35, 0.3),
     "slate": ("concrete_tile_facade", 0.6, 0.07),
     "steel": ("clean_asphalt", 0.3, 0.25),
     "flagstone": ("granite_tile_04", 0.5, 0.2),
