@@ -83,9 +83,9 @@ jobs:
           image="system-images;android-34;google_apis;x86_64"
           (yes || true) | sdkmanager --install emulator platform-tools "$image" > /dev/null
           echo no | avdmanager create avd -n phone -k "$image" -d pixel_6
-          # The default 6 GB data partition doesn't fit on the runner.
-          sed -i '/^disk.dataPartition.size/d' "$ANDROID_AVD_HOME/phone.avd/config.ini"
-          echo 'disk.dataPartition.size=2G' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
+          # The emulator needs 7.2 GB free, which the runner only has without the unused NDK.
+          sudo rm -rf "$ANDROID_HOME/ndk"
+          df -h "$ANDROID_AVD_HOME"
           nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim \
             -no-snapshot -gpu swiftshader_indirect -memory 4096 > emulator.log 2>&1 &
           export EMULATOR_PID=$!
