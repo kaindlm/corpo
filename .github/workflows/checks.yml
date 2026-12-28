@@ -24,16 +24,37 @@ jobs:
           key: godot-4.8-stable
       - run: tools/setup.sh
       - run: tools/check.sh
-      - name: Screenshot
+      - name: Render screens
         run: |
           sudo apt-get update -q
           sudo apt-get install -yq xvfb libgl1-mesa-dri libxcursor1 libxinerama1 libxrandr2 libxi6
           tools/screenshot.sh
       - uses: actions/upload-artifact@v7
         with:
-          path: build/screenshot.png
-          archive: false
+          name: screens
+          path: build/screens
           retention-days: 14
+      - name: Compare screens with the approved ones
+        id: compare
+        run: tools/compare_screens.sh
+      - name: Save before and after images
+        id: changes
+        if: failure() && steps.compare.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: screen-changes
+          path: build/screen-changes
+          retention-days: 14
+      - name: Link the before and after images
+        if: failure() && steps.changes.outcome == 'success'
+        run: |
+          {
+            echo "### Screens changed"
+            echo "[Download the images]($URL). Each one shows before, after and the changed pixels in red."
+            echo "If the change is intended, follow \"Approved screens\" in docs/workflow.md."
+          } >> "$GITHUB_STEP_SUMMARY"
+        env:
+          URL: ${{ steps.changes.outputs.artifact-url }}
 
   android:
     name: Android build
