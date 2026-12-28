@@ -14,6 +14,8 @@ static func income(state: GameState, district: District, tier := district.tier) 
 		amount *= 1.0 + Rules.BILLING_BONUS
 	amount *= Rules.INCOME_LEVEL_PAY[district.income_level] * filled_homes_pay(district)
 	amount *= power_share(state, corp)
+	if state.city_hall == corp.index:
+		amount *= 1.0 + Rules.CITY_HALL_INCOME
 	return roundi(amount * _mood_income(corp, district.anger))
 
 
@@ -91,9 +93,13 @@ static func campaign_calm(corp: Corp) -> int:
 	return Rules.CAMPAIGN_CALM + (Rules.APOLOGY_EXTRA if corp.has_tech("apologies") else 0)
 
 
-## Science and materials the corp makes each quarter. Districts on strike make nothing.
+## Science, materials and influence the corp makes each quarter. Districts on strike make nothing.
 static func production(state: GameState, corp: Corp) -> Dictionary:
-	var made := {"science": Rules.BASE_SCIENCE, "materials": Rules.BASE_MATERIALS}
+	var made := {
+		"science": Rules.BASE_SCIENCE,
+		"materials": Rules.BASE_MATERIALS,
+		"influence": Rules.BASE_INFLUENCE,
+	}
 	for district in state.owned_by(corp):
 		if district.anger >= Rules.STRIKE:
 			continue
@@ -101,6 +107,8 @@ static func production(state: GameState, corp: Corp) -> Dictionary:
 			made.science += Rules.CLINIC_SCIENCE * district.level
 		elif district.industry == "factory":
 			made.materials += Rules.FACTORY_MATERIALS * district.level
+		elif district.industry == "media":
+			made.influence += Rules.MEDIA_INFLUENCE * district.level
 	return made
 
 

@@ -103,6 +103,8 @@ static func war_declared(state: GameState) -> Dictionary:
 	if state.war.aim == "district":
 		wants = state.districts[state.war.target].title()
 		alert.goto = state.war.target
+	elif state.war.aim == "votes":
+		wants = "%d%% of the vote in the next election" % Rules.WAR_VOTES
 	alert.text = (
 		"It wants %s. The war lasts up to %d quarters, and anger rises everywhere until it ends."
 		% [wants, Rules.WAR_TURNS]
@@ -131,9 +133,40 @@ static func war_news(state: GameState, news: Dictionary) -> Dictionary:
 		var place := state.districts[news.district].title()
 		alert.text = "%s is yours now." % place if won else "%s belongs to them now." % place
 		alert.goto = news.district
+	elif news.votes:
+		var side := "yours" if won else "theirs"
+		alert.text = "%d%% of the next vote is already %s." % [news.votes, side]
 	else:
 		alert.text = ("They paid you $%dM." if won else "You paid them $%dM.") % news.paid
 	return alert
+
+
+static func election_due(state: GameState) -> Dictionary:
+	var votes := Elections.poll(state)
+	var text := (
+		(
+			"%d%% of residents will vote for you and %d%% for %s. The rest are split by how much "
+			+ "influence each of you spends. The winner earns %d%% more."
+		)
+		% [
+			roundi(votes[GameState.PLAYER]),
+			roundi(votes[GameState.RIVAL]),
+			state.rival().title(),
+			roundi(Rules.CITY_HALL_INCOME * 100)
+		]
+	)
+	return {"title": "Election this quarter", "text": text, "goto": "election"}
+
+
+## The election is what Elections.hold returned.
+static func election_result(state: GameState, election: Dictionary) -> Dictionary:
+	var won: bool = election.winner == GameState.PLAYER
+	var who := "You" if won else state.rival().title()
+	var text := (
+		"You got %d%% of the vote. You spent %d influence and they spent %d."
+		% [election.votes, election.spent[GameState.PLAYER], election.spent[GameState.RIVAL]]
+	)
+	return {"title": "%s won city hall" % who, "text": text}
 
 
 static func unpaid_team(corp: Corp) -> Dictionary:

@@ -63,6 +63,7 @@ const GUARD_SECURITY := 15
 const PRESS_ANGER := 1
 const RAID_CASH := 8
 
+const WAR_AIMS: Array[String] = ["district", "money", "votes"]
 const WAR_COST := 20
 const FIRST_WAR_TURN := 5
 const WAR_TURNS := 6
@@ -77,6 +78,16 @@ const WAR_LUCK := 8
 const REPARATIONS := 60
 const OCCUPIED_ANGER := 45
 
+const ELECTION_TURNS: Array[int] = [6, 12, 18]
+const CITY_HALL_INCOME := 0.1
+## In percent of the vote.
+const VOTES_TO_WIN := 50
+const LANDSLIDE_VOTES := 60
+const WAR_VOTES := 10
+
+const START_INFLUENCE := 4
+const BASE_INFLUENCE := 2
+const MEDIA_INFLUENCE := 1
 const START_MATERIALS := 6
 const BASE_SCIENCE := 1
 const BASE_MATERIALS := 2
@@ -146,7 +157,8 @@ const INDUSTRIES := {
 	{
 		"name": "Media",
 		"income": 9,
-		"effect": "Calms your districts next door by 1 anger a quarter.",
+		"effect":
+		"Makes 1 influence a level each quarter. Calms your districts next door by 1 anger a quarter.",
 		"tiers": ["Free feed", "Ads every minute", "Mute costs extra", "Ads in dreams"],
 	},
 	"security":

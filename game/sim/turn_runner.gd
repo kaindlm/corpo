@@ -13,6 +13,7 @@ static func end_turn(state: GameState) -> bool:
 	var was_at_war := state.is_at_war()
 	var rival_moves := Rival.play(state, state.rival())
 	var war_news := War.fight(state) if was_at_war else {}
+	var election := Elections.hold(state)
 	if _check_control(state):
 		return true
 	var earned := 0
@@ -33,6 +34,8 @@ static func end_turn(state: GameState) -> bool:
 		state.alerts.append(Alerts.war_declared(state))
 	elif war_news:
 		state.alerts.append(Alerts.war_news(state, war_news))
+	if election:
+		state.alerts.append(Alerts.election_result(state, election))
 	if unpaid:
 		state.alerts.append(Alerts.unpaid_team(state.player()))
 	state.alerts.append_array(losses)
@@ -53,6 +56,8 @@ static func end_turn(state: GameState) -> bool:
 		corp.schemed = false
 	for district in state.districts:
 		district.campaigned = false
+	if state.turn in Rules.ELECTION_TURNS:
+		state.alerts.append(Alerts.election_due(state))
 	state.alerts.append_array(Alerts.warnings(state))
 	var event := Events.draw(state)
 	if not event.is_empty():
@@ -116,6 +121,7 @@ static func _produce(state: GameState) -> void:
 		var made := Economy.production(state, corp)
 		corp.science += made.science
 		corp.materials += made.materials
+		corp.influence += made.influence
 
 
 static func _finish_research(state: GameState) -> void:
@@ -158,6 +164,10 @@ static func _check_control(state: GameState) -> bool:
 		_finish(state, false, "Your last district is gone, and so is your parking space.")
 	elif theirs == 0:
 		_finish(state, true, "%s has no districts left. You bought its logo." % rival_name)
+	elif Elections.ruler(state) == GameState.PLAYER:
+		_finish(state, true, "You won every election by a landslide. The next one is cancelled.")
+	elif Elections.ruler(state) == GameState.RIVAL:
+		_finish(state, false, "%s won every election by a landslide." % rival_name)
 	elif mine >= Rules.DISTRICTS_TO_WIN:
 		_finish(state, true, "You own %d of 9 districts. City hall has asked for a job." % mine)
 	elif theirs >= Rules.DISTRICTS_TO_WIN:

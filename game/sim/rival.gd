@@ -8,7 +8,7 @@ const SAFE_ANGER := 48
 const SCHEME_CHANCE := 0.5
 ## Skip a purchase that would take longer than this many turns to pay for itself.
 const LONGEST_PAYBACK := 9.0
-## What it thinks a unit of science or materials is worth, in millions of dollars.
+## What it thinks a unit of science, materials or influence is worth, in millions of dollars.
 const UNIT_VALUE := 2.0
 ## It won't send agents into a district with worse odds than this.
 const WORST_ODDS := 0.3
@@ -35,6 +35,8 @@ static func play(
 	_invest(state, corp, moves)
 	_run_team(state, corp, moves)
 	_research(corp, moves)
+	if state.turn in Rules.ELECTION_TURNS:
+		Elections.pledge(state, corp, roundi(corp.influence * state.rng.randf_range(0.5, 1.0)))
 	set_tiers(state, corp)
 	return moves
 
@@ -119,7 +121,8 @@ static func _gain(state: GameState, corp: Corp, option: Dictionary) -> float:
 
 static func _quarterly_worth(state: GameState, corp: Corp) -> float:
 	var made := Economy.production(state, corp)
-	return Economy.corp_income(state, corp) + UNIT_VALUE * (made.science + made.materials)
+	var units: int = made.science + made.materials + made.influence
+	return Economy.corp_income(state, corp) + UNIT_VALUE * units
 
 
 static func _research(corp: Corp, moves: Array[String]) -> void:
@@ -155,10 +158,12 @@ static func _consider_war(state: GameState, corp: Corp, chance: float) -> void:
 	if state.rng.randf() >= chance:
 		return
 	var lands := state.owned_by(foe)
-	var target: District = null
 	if lands.size() > 2 and state.rng.randf() < 0.5:
-		target = lands[state.rng.randi_range(0, lands.size() - 1)]
-	WarActions.declare_war(state, corp, target)
+		var target := lands[state.rng.randi_range(0, lands.size() - 1)]
+		WarActions.declare_war(state, corp, "district", target)
+		return
+	var wants_votes := Elections.next_turn(state.turn) > 0 and state.rng.randf() < 0.5
+	WarActions.declare_war(state, corp, "votes" if wants_votes else "money")
 
 
 static func _scheme(state: GameState, corp: Corp, moves: Array[String]) -> void:
