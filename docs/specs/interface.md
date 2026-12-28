@@ -14,7 +14,7 @@ Goal: the playable city gets the framed cyber-corp look from the "Corpo game scr
 | Top bar | Cash, quarter, science, power used and available, materials, influence, and a bar for income against the board's target |
 | Quarter results | Both corps' earnings, each district's income and anger, and the science, materials and influence that came in |
 | Alerts and decisions | One sentence. Each choice shows its cost, its anger and where that leaves the district |
-| Own district | Income and next quarter's anger in large figures, which update as you pick a service. One row of icons shows its population, level, effect on neighbors, what it makes, the power it uses and its security. Upgrades show their cost in cash and materials. The resident's thought is behind the person icon |
+| Own district | Income and next quarter's anger in large figures, which update as you pick a service. One row of icons shows its population, level, effect on neighbors, what it makes, the power it uses and its security. Upgrades show their cost in cash and materials. The resident's thought is behind the speech bubble |
 | Research | One row per project with its effect as an icon and a figure, paid for in science |
 | Rival | Paired bars instead of a table, with population added, then steal research and buy a truce |
 | Choose a corp | Home, starting districts, strength and weakness as icons |
