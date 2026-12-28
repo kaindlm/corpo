@@ -1,8 +1,9 @@
 extends SceneTree
-## Renders each style in the same scene with the game's engine.
-## Run through render.sh. Pass a frame count to also save frames of the scrolling ad.
+## Renders the sample building with the game's engine.
+## Run through render.sh. Pass a frame rate to also save one full scroll of the ad.
 
-const STYLES: Array[String] = ["low_poly", "detailed", "neon_line"]
+## Time for the ad to scroll through once. Matt found 4 seconds too fast.
+const SCROLL_SECONDS := 16.0
 const SCROLL_SHADER := "
 shader_type spatial;
 render_mode unshaded;
@@ -46,7 +47,8 @@ func _init() -> void:
 func _run() -> void:
 	await process_frame
 	var out := ProjectSettings.globalize_path("res://build/styles/")
-	var frames := int(OS.get_cmdline_user_args()[0]) if OS.get_cmdline_user_args() else 0
+	var rate := float(OS.get_cmdline_user_args()[0]) if OS.get_cmdline_user_args() else 0.0
+	var frames := roundi(rate * SCROLL_SECONDS)
 	root.msaa_3d = Viewport.MSAA_4X
 	_ad.shader = Shader.new()
 	_ad.shader.code = SCROLL_SHADER
@@ -54,17 +56,14 @@ func _run() -> void:
 	ad_image.generate_mipmaps()
 	_ad.set_shader_parameter("ad", ImageTexture.create_from_image(ad_image))
 	root.add_child(_stage())
-	for style in STYLES:
-		var building := _load_model(style)
-		root.add_child(building)
-		_ad.set_shader_parameter("offset", 0.0)
-		await _draw()
-		root.get_texture().get_image().save_png(out + style + ".png")
-		for i in frames:
-			_ad.set_shader_parameter("offset", float(i) / frames)
-			await _draw(1)
-			root.get_texture().get_image().save_jpg(out + "%s_%03d.jpg" % [style, i], 0.92)
-		building.free()
+	root.add_child(_load_model("detailed"))
+	_ad.set_shader_parameter("offset", 0.0)
+	await _draw()
+	root.get_texture().get_image().save_png(out + "detailed.png")
+	for i in frames:
+		_ad.set_shader_parameter("offset", float(i) / frames)
+		await _draw(1)
+		root.get_texture().get_image().save_jpg(out + "detailed_%03d.jpg" % i, 0.92)
 	quit()
 
 

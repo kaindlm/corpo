@@ -1,7 +1,7 @@
-"""Builds the same building in three styles for Matt to compare.
+"""Builds the sample building in the detailed style that Matt chose.
 
 Run: python art/samples/building_styles/build.py
-Writes low_poly.glb, detailed.glb, neon_line.glb and ad.png beside this file.
+Writes detailed.glb and ad.png beside this file.
 Units are metres and the front faces -Y in Blender, which is +Z in Godot.
 """
 
@@ -16,7 +16,7 @@ from mathutils import Vector
 FOLDER = Path(__file__).resolve().parent
 FLOOR = 3.0
 
-# name: size and centre of each main block, shared by all three styles
+# name: size and centre of each main block
 BLOCKS = {
     "podium": ((15, 12, 5), (0, 0, 2.5)),
     "tower": ((10, 9, 24), (-1.5, 0, 17)),
@@ -80,18 +80,6 @@ def cable(start, end, sag, mat, width=0.09, steps=10):
         points.append(point)
     for a, b in zip(points, points[1:]):
         beam(a, b, width, mat)
-
-
-def edges(size, centre):
-    """The twelve edges of a block, as pairs of points."""
-    half = Vector(size) / 2
-    corners = [
-        Vector((x, y, z)) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)
-    ]
-    for i, a in enumerate(corners):
-        for b in corners[i + 1 :]:
-            if (a - b).length == 2:
-                yield [Vector(centre) + Vector(p * h for p, h in zip(c, half)) for c in (a, b)]
 
 
 def window_spots(size, centre, step):
@@ -181,48 +169,6 @@ def shop(front, awning, sign, bevel):
     top = box((10, 1.8, 0.25), (1.5, -6.9, 3.6), awning, bevel)
     top.rotation_euler.x = 0.2
     box((3.4, 0.3, 0.9), (-5.1, -6.2, 3.9), sign, bevel)
-
-
-def low_poly():
-    random.seed(4)
-    colors = {
-        "podium": (0.20, 0.09, 0.22),
-        "tower": (0.10, 0.10, 0.27),
-        "wing": (0.04, 0.17, 0.25),
-        "crown": (0.17, 0.09, 0.29),
-    }
-    dark = material("Dark", (0.02, 0.025, 0.06))
-    metal = material("Metal", (0.12, 0.13, 0.2))
-    orange = material("Orange", (0.6, 0.17, 0.05))
-    pink = material("Pink", (1.0, 0.05, 0.4), 2.5)
-    cyan = material("Cyan", (0.03, 0.75, 1.0), 2.0)
-    lit = [
-        material("Warm window", (1.0, 0.55, 0.16), 1.6),
-        material("Cool window", (0.2, 0.7, 0.95), 1.1),
-        material("Dim window", (0.25, 0.16, 0.42), 0.5),
-    ]
-    for name, (size, centre) in BLOCKS.items():
-        box(size, centre, material(name.title(), colors[name]), 0.35)
-        top = centre[2] + size[2] / 2
-        box((size[0] + 0.5, size[1] + 0.5, 0.5), (centre[0], centre[1], top), dark, 0.12)
-        if name in ("podium", "crown"):
-            continue
-        for side, spot in window_spots(size, centre, 2.1):
-            if side == "front" and name == "tower" and behind_ad(spot):
-                continue
-            shape = (1.4, 0.16, 1.6) if side == "front" else (0.16, 1.4, 1.6)
-            box(shape, spot, random.choices([dark, *lit], [5, 3, 2, 3])[0])
-    box((15.3, 0.25, 0.3), (0, -6.05, 4.6), pink)
-    box((0.25, 12.3, 0.3), (7.55, 0, 4.6), pink)
-    box((0.3, 0.3, 14), (8.05, -3.05, 12), cyan)
-    box((0.3, 0.3, 24), (-6.55, -4.55, 17), pink)
-    for z in (30.2, 33):
-        box((7.3, 0.3, 0.3), (-1.5, -2.55, z), cyan)
-        box((0.3, 6.3, 0.3), (2.05, 0.5, z), cyan)
-    ad_panel(dark, bpy.data.images.load(str(FOLDER / "ad.png")))
-    shop(lit[0], orange, cyan, 0.06)
-    roof(orange, metal, pink, 7)
-    power_lines(metal, dark, 0.12)
 
 
 def facade_images(size=1024, floors=8, columns=12, seed=2):
@@ -383,53 +329,6 @@ def detailed():
     power_lines(rust, rubber, 0.07)
 
 
-def neon_line():
-    random.seed(11)
-    black = material("Black", (0.006, 0.007, 0.018), roughness=0.5)
-    cyan = material("Cyan line", (0.02, 0.8, 1.0), 2.2)
-    pink = material("Pink line", (1.0, 0.03, 0.55), 2.4)
-    violet = material("Violet line", (0.28, 0.09, 0.9), 1.6)
-    dim = material("Dim line", (0.03, 0.16, 0.3), 0.8)
-    colors = {"podium": pink, "tower": cyan, "wing": violet, "crown": pink}
-    for name, (size, centre) in BLOCKS.items():
-        box(size, centre, black)
-        for a, b in edges(size, centre):
-            beam(a, b, 0.2, colors[name])
-        if name in ("podium", "crown"):
-            continue
-        front, right = centre[1] - size[1] / 2, centre[0] + size[0] / 2
-        for floor in range(1, int(size[2] / 1.5)):
-            z = centre[2] - size[2] / 2 + floor * 1.5
-            for axis in (0, 1):
-                start = centre[axis] - size[axis] / 2 + 0.6
-                end = centre[axis] + size[axis] / 2 - 0.6
-                while start < end - 0.5:
-                    length = min(random.uniform(0.6, 3.0), end - start)
-                    middle = start + length / 2
-                    hidden = axis == 0 and name == "tower" and abs(middle - AD_CENTRE[0]) < 2.8
-                    if random.random() < 0.62 and not hidden:
-                        mat = random.choices([dim, colors[name], pink], [7, 3, 1])[0]
-                        shape = (length, 0.1, 0.16) if axis == 0 else (0.1, length, 0.16)
-                        place = (middle, front, z) if axis == 0 else (right, middle, z)
-                        box(shape, place, mat)
-                    start += length + 0.5
-    ad_panel(black, bpy.data.images.load(str(FOLDER / "ad.png")))
-    x, y, z = AD_CENTRE
-    for a, b in edges((AD_SIZE[0] + 0.5, 0.5, AD_SIZE[1] + 0.5), (x, y + 0.3, z)):
-        beam(a, b, 0.14, pink)
-    box((9, 0.15, 2.6), (1.5, -6.05, 1.9), dim)
-    for i in range(7):
-        box((0.12, 0.2, 2.6), (-3 + i * 1.5, -6.1, 1.9), cyan)
-    box((10, 1.6, 0.2), (1.5, -6.8, 3.5), pink)
-    box((3.4, 0.3, 0.9), (-5.1, -6.2, 3.9), violet)
-    cylinder(1.5, 2.6, (5.6, 1, 20.6), black, 12)
-    for height in (19.4, 20.6, 21.9):
-        cylinder(1.56, 0.14, (5.6, 1, height), violet, 12)
-    beam((-3.2, 0, 34), (-3.2, 0, 43), 0.16, cyan)
-    box((0.4, 0.4, 0.4), (-3.2, 0, 43.1), pink)
-    power_lines(dim, dim, 0.08)
-
-
 def make_ad():
     """Renders the ad: a tall strip that repeats, so it can scroll without a seam."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -524,6 +423,4 @@ def export(name, make):
 
 if __name__ == "__main__":
     make_ad()
-    export("low_poly", low_poly)
     export("detailed", detailed)
-    export("neon_line", neon_line)

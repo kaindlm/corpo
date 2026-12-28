@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Renders the building styles to build/styles/. Usage: render.sh [scroll frames]
+# Renders the sample building to build/styles/. Usage: render.sh [frames a second for the scroll]
 set -euo pipefail
 source "$(dirname "$0")/../../../tools/env.sh"
 cd "$ROOT"

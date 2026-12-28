@@ -6,3 +6,6 @@
 | 2026-12-27 | Matt set free and open source tools as a requirement | Applies to every tool and asset |
 | 2026-12-27 | Godot 4.8 and Blender, Android first (Claude's recommendation) | Open source, scriptable by agents, free to test on Matt's phone |
 | 2026-12-27 | `com.example.corpo` as a temporary app ID | Must change before any store upload, and is permanent after that |
+| 2026-12-27 | The game starts with one mega city | Matt's choice from three directions; it can grow to more cities later |
+| 2026-12-27 | Buildings use the detailed style in `art/samples/building_styles` | Matt's choice from three samples, with a slow scrolling ad |
+| 2026-12-27 | Music follows the calm sample | Matt's choice from three samples |
