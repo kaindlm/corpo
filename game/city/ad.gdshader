@@ -3,9 +3,9 @@ render_mode unshaded;
 
 uniform sampler2D ad : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float brightness = 1.25;
-/** Share of a full ad that scrolls past in a second. */
-uniform float speed = 0.02;
+/** Seconds for one full ad to scroll past. Matt picked this speed. */
+uniform float scroll_time = 16.0;
 
 void fragment() {
-	ALBEDO = texture(ad, vec2(UV.x, UV.y + TIME * speed)).rgb * brightness;
+	ALBEDO = texture(ad, vec2(UV.x, UV.y + TIME / scroll_time)).rgb * brightness;
 }
