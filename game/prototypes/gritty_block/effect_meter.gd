@@ -5,7 +5,7 @@ extends RefCounted
 ## Phones hide costs while they can keep up with their screen, so effects are only compared
 ## once it is slow.
 
-const BLOCKS: Array[int] = [1, 2, 4, 6, 9]
+const BLOCKS: Array[int] = [1, 4, 9, 16, 25]
 const SLOW_FPS := 45.0
 const NOTHING_OFF: Array[String] = []
 

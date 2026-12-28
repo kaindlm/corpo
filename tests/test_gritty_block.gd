@@ -17,24 +17,24 @@ func _run(speed: Callable) -> EffectMeter:
 func test_a_fast_phone_compares_effects_on_the_most_blocks() -> void:
 	var meter := _run(func(_blocks: int, _off: Array) -> float: return 60.0)
 	assert_true(meter.finished)
-	assert_eq(meter.blocks, 9)
+	assert_eq(meter.blocks, 25)
 	assert_eq(meter.results.size(), EffectMeter.BLOCKS.size() + EFFECTS.size() + 1)
 
 
 func test_stops_adding_blocks_once_it_is_slow() -> void:
 	var meter := _run(
-		func(blocks: int, off: Array) -> float: return 120.0 / blocks + 10.0 * off.size()
+		func(blocks: int, off: Array) -> float: return 200.0 / blocks + 10.0 * off.size()
 	)
 	assert_eq(
 		meter.results,
 		(
 			[
-				"1 block: 120",
-				"2 blocks: 60",
-				"4 blocks: 30",
-				"Shadows off: 40",
-				"Rain off: 40",
-				"All effects off: 50"
+				"1 block: 200",
+				"4 blocks: 50",
+				"9 blocks: 22",
+				"Shadows off: 32",
+				"Rain off: 32",
+				"All effects off: 42"
 			]
 			as Array[String]
 		)
@@ -51,6 +51,8 @@ func test_the_app_opens_and_starts_testing() -> void:
 	add_child_autofree(app)
 	await wait_process_frames(3)
 	assert_true(app.is_testing())
+	for button: Button in app.find_child("Controls").get_children():
+		assert_ne(button.text, "")
 
 
 func test_only_the_asked_number_of_blocks_shows() -> void:
@@ -64,6 +66,15 @@ func test_only_the_asked_number_of_blocks_shows() -> void:
 		func(node: Node) -> bool: return node.is_in_group("block_copy") and node.visible
 	)
 	assert_eq(copies.size(), 4)
+
+
+func test_each_copy_has_its_own_place() -> void:
+	var seen := {}
+	for place in GrittyBlock.PLACES:
+		assert_between(maxi(absi(place.x), absi(place.y)), 0, 2)
+		seen[place] = true
+	assert_eq(seen.size(), 25)
+	assert_eq(EffectMeter.BLOCKS.max(), 25)
 
 
 func test_every_income_level_loads() -> void:

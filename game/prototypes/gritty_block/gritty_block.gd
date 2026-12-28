@@ -57,8 +57,35 @@ const COMPANY_LOOK := {
 const EFFECTS: Array[String] = [
 	"Shadows", "Reflections", "Steam and glow", "Rain and color", "Street life"
 ]
-## The order in which copies of the block appear, starting with the one in the middle.
-const COPY_ORDER: Array[int] = [4, 1, 3, 0, 5, 7, 2, 6, 8]
+## Where copies of the block go, in the order they appear: the middle, the eight around it, then
+## the outer ring from the sides of the screen towards its top and bottom.
+const PLACES: Array[Vector2i] = [
+	Vector2i(0, 0),
+	Vector2i(-1, 0),
+	Vector2i(0, -1),
+	Vector2i(-1, -1),
+	Vector2i(0, 1),
+	Vector2i(1, 0),
+	Vector2i(-1, 1),
+	Vector2i(1, -1),
+	Vector2i(1, 1),
+	Vector2i(-2, 2),
+	Vector2i(2, -2),
+	Vector2i(-2, 1),
+	Vector2i(1, -2),
+	Vector2i(-1, 2),
+	Vector2i(2, -1),
+	Vector2i(-2, 0),
+	Vector2i(0, -2),
+	Vector2i(0, 2),
+	Vector2i(2, 0),
+	Vector2i(-2, -1),
+	Vector2i(-1, -2),
+	Vector2i(1, 2),
+	Vector2i(2, 1),
+	Vector2i(-2, -2),
+	Vector2i(2, 2),
+]
 
 ## Which income level or company to show, from LEVELS or COMPANIES. Set it before calling build.
 var level := "low"
@@ -95,12 +122,12 @@ func build(camera: Camera3D) -> void:
 	_road = _part("road", 0)
 	_mirror()
 	add_child(_copies)
-	for i in 9 if level in LEVELS else 1:
+	for i in PLACES.size() if level in LEVELS else 1:
 		# The first copy is the block itself. The others fill in the city around it.
-		var at := Vector3(int(i / 3.0) - 1, 0, i % 3 - 1)
-		if level in COMPANIES:
-			at = Vector3.ZERO
-		_copies.add_child(_copy(COPY_ORDER.find(i), at * PITCH + Vector3.DOWN * i * 0.01))
+		var at := Vector3(PLACES[i].x, 0, PLACES[i].y) * PITCH
+		# Neighbours overlap at the edges, so each is a little lower or higher than the next.
+		var step := posmod(PLACES[i].x + 1, 3) * 3 + posmod(PLACES[i].y + 1, 3)
+		_copies.add_child(_copy(i, at + Vector3.DOWN * step * 0.01))
 	add_child(_shown(_road, _dress(_road)))
 	add_child(_sprites)
 	if level in LEVELS:
@@ -128,6 +155,7 @@ func _process(_delta: float) -> void:
 		return
 	_mirror_camera.global_transform = _camera.global_transform
 	_mirror_camera.size = _camera.size
+	_mirror_camera.keep_aspect = _camera.keep_aspect
 	show_far(_camera.size > FAR_VIEW)
 	var wanted := Vector2i(get_viewport().get_visible_rect().size)
 	if get_viewport() is Window:
@@ -136,15 +164,15 @@ func _process(_delta: float) -> void:
 		_mirror_view.size = wanted / 2
 
 
-## Shows this many copies of the block, from 1 to 9, to stand in for a bigger city.
+## Shows this many copies of the block, from 1 to 25, to stand in for a bigger city.
 func show_blocks(count: int) -> void:
 	if level in COMPANIES:
 		set_all("clear_radius", 13.0)
 		return
-	for i in COPY_ORDER.size():
-		_copies.get_child(COPY_ORDER[i]).visible = i < count
+	for i in PLACES.size():
+		_copies.get_child(i).visible = i < count
 	street.show_blocks(count)
-	set_all("clear_radius", 22.0 if count == 1 else 70.0)
+	set_all("clear_radius", 22.0 if count == 1 else 70.0 if count <= 9 else 120.0)
 
 
 ## Swaps every block for its simpler version, for when the camera is far away.
@@ -216,8 +244,8 @@ static func _noise(frequency: float, octaves: int, gain: float) -> NoiseTexture2
 
 func _add_street_life() -> void:
 	var places: Array[Vector3] = []
-	for number in COPY_ORDER:
-		places.append(_copies.get_child(number).position)
+	for copy: Node3D in _copies.get_children():
+		places.append(copy.position)
 	street = StreetLife.new()
 	street.build(level, places, _dress, skin == 0)
 	_materials.append_array(street.materials)

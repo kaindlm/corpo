@@ -5,7 +5,7 @@ extends Node3D
 ## Seconds to let the frame rate settle after a change, then to measure it.
 const SETTLE := 0.7
 const MEASURE := 2.0
-const MAP_LIMITS := Rect2(-40, -40, 126, 126)
+const MAP_LIMITS := Rect2(-86, -86, 218, 218)
 
 var _meter: EffectMeter
 var _gestures := GestureReader.new()
@@ -42,6 +42,7 @@ func _ready() -> void:
 	_company_button = _add_button("Company", _on_next_company, false)
 	_event_button = _add_button("", _on_next_event, false)
 	_add_button("Test again", func(_on: bool) -> void: restart(), false)
+	_label_buttons()
 	restart()
 
 
@@ -119,11 +120,10 @@ func _show(last: String) -> void:
 func _set_blocks(count: int) -> void:
 	_blocks = count
 	_block.show_blocks(count)
-	GrittyView.set_up(_camera)
-	# Zoom out so that every block stays on screen.
-	_camera.size = GrittyView.size_for(count)
+	# Zoom out for more than one block, so that they fill the screen.
+	GrittyView.set_up_sideways(_camera, count)
 	if _block.level in GrittyBlock.COMPANIES:
-		_camera.size = GrittyView.LOT_SIZE
+		_camera.size = GrittyView.LOT_SIZE * 1.3
 		_camera.position += Vector3.UP * 5
 
 
@@ -177,15 +177,19 @@ func _show_area(level: String, skin := 0) -> void:
 	add_child(_block)
 	_block.build(_camera)
 	if _area_button:
-		var company := level in GrittyBlock.COMPANIES
-		_area_button.text = "Area" if company else "Area: " + level.replace("_", "-")
-		_company_button.text = level.capitalize() if company else "Company"
-		_event_button.text = "No events" if company else "Event: " + _block.street.event
-		_event_button.disabled = company
-		_look_button.disabled = company
-		_look_button.text = "Look"
-		if not company:
-			_look_button.text = "Look: " + _block.look_of(0).replace("_", " ")
+		_label_buttons()
+
+
+func _label_buttons() -> void:
+	var company := _block.level in GrittyBlock.COMPANIES
+	_area_button.text = "Area" if company else "Area: " + _block.level.replace("_", "-")
+	_company_button.text = _block.level.capitalize() if company else "Company"
+	_event_button.text = "No events" if company else "Event: " + _block.street.event
+	_event_button.disabled = company
+	_look_button.disabled = company
+	_look_button.text = "Look"
+	if not company:
+		_look_button.text = "Look: " + _block.look_of(0).replace("_", " ")
 
 
 func _on_pinched(from: Vector2, to: Vector2, factor: float) -> void:
@@ -196,8 +200,8 @@ func _on_pinched(from: Vector2, to: Vector2, factor: float) -> void:
 func _add_button(text: String, action: Callable, toggles := true) -> Button:
 	var button: Button = CheckButton.new() if toggles else Button.new()
 	button.text = text
-	button.custom_minimum_size = Vector2(330, 72)
-	button.add_theme_font_size_override("font_size", 26)
+	button.custom_minimum_size = Vector2(290, 66)
+	button.add_theme_font_size_override("font_size", 22)
 	if toggles:
 		button.toggled.connect(action)
 	else:

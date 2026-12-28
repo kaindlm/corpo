@@ -111,7 +111,7 @@ func _add_crowd(from_curb: float, places: Array[Vector3]) -> void:
 		shown.multimesh = _crowd
 		shown.material_override = material
 		shown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		shown.custom_aabb = AABB(Vector3(-50, -5, -50), Vector3(150, 10, 150))
+		shown.custom_aabb = AABB(Vector3(-100, -5, -100), Vector3(250, 10, 250))
 		if mirrored:
 			shown.scale.y = -1
 			shown.layers = GrittyBlock.MIRROR_LAYER
