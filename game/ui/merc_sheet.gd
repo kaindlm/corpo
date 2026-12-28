@@ -17,19 +17,21 @@ static func fill(sheet: Sheet, state: GameState, act: Callable) -> void:
 	var note := "What the team costs each quarter. If you can't pay, it loses a level."
 	var upkeep := Look.money(War.upkeep(player))
 	sheet.heading("Mercs", [Fact.new("coin", upkeep, "Upkeep", note)])
+	sheet.split()
 	sheet.add(_levels(state))
 	if state.is_at_war():
 		_score(sheet, state)
-	var plans := Look.column(8)
-	for plan in Rules.PLANS:
-		plans.add_child(_plan(player, plan, act))
-	sheet.add(plans)
 	if player.team_level < Rules.MAX_TEAM_LEVEL:
 		sheet.add(_train(player, act))
 	if not state.is_at_war():
 		sheet.add(war_row(state, "money", null, act))
 		if Elections.next_turn(state.turn):
 			sheet.add(war_row(state, "votes", null, act))
+	sheet.next_column()
+	var plans := Look.column(8)
+	for plan in Rules.PLANS:
+		plans.add_child(_plan(player, plan, act))
+	sheet.add(plans)
 
 
 ## A row that starts a war. The district sheet uses it too.

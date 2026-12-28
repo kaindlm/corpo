@@ -65,7 +65,12 @@ static func tech_fact(tech: String, color := Look.text) -> Fact:
 static func rival(sheet: Sheet, state: GameState, act: Callable) -> void:
 	var player := state.player()
 	sheet.heading(state.rival().title(), [], true, Look.them)
-	var bars := Look.column(0)
+	sheet.is_wide = sheet.has_room_for_two
+	var bars := GridContainer.new()
+	bars.columns = 3 if sheet.is_wide else 2
+	bars.add_theme_constant_override("h_separation", 20)
+	bars.add_theme_constant_override("v_separation", 0)
+	bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for pair in PairedBars.all(state, true):
 		bars.add_child(pair)
 	sheet.add(bars)

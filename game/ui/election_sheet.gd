@@ -20,6 +20,7 @@ static func fill(sheet: Sheet, state: GameState, act: Callable) -> void:
 			Fact.new("star", str(player.influence), "Influence", stock)
 		]
 	)
+	sheet.split()
 	_poll(sheet, state)
 	var facts: Array[Fact] = [_city_hall(state)]
 	if Elections.can_rule(state, player):
@@ -32,6 +33,7 @@ static func fill(sheet: Sheet, state: GameState, act: Callable) -> void:
 		var figure := Look.percent(state.vote_shift / 100.0)
 		facts.append(Fact.new("swords", figure, "War", shift))
 	sheet.facts(facts)
+	sheet.next_column()
 	var choices := Look.column(8)
 	for percent: int in CHOICES:
 		choices.add_child(_choice(state, percent, act))

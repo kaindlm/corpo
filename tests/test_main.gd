@@ -74,8 +74,18 @@ func test_touching_the_sheet_does_not_reach_the_map() -> void:
 	var sheet: Sheet = _main._sheet
 	_touch(sheet.global_position + Vector2(20, 90))
 	assert_signal_not_emitted(_main.city, "district_tapped")
-	_touch(Vector2(sheet.global_position.x + 360, sheet.global_position.y - 60))
-	assert_signal_emitted(_main.city, "district_tapped")
+	assert_signal_not_emitted(_main.city, "ground_tapped")
+	_main.open_menu()
+	await wait_process_frames(4)
+	# Below the menu, where GUT's own window doesn't cover the map.
+	_touch(Vector2(sheet.position.x + 100, sheet.position.y + sheet.size.y + 60))
+	assert_eq(
+		(
+			get_signal_emit_count(_main.city, "district_tapped")
+			+ get_signal_emit_count(_main.city, "ground_tapped")
+		),
+		1
+	)
 
 
 func test_the_map_slides_back_unless_the_player_moved_it() -> void:

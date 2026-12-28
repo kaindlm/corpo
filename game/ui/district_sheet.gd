@@ -4,7 +4,7 @@ extends RefCounted
 ## "act" takes a Callable that makes a move and says whether it worked.
 
 const BIG_ICON := 46
-const COLUMN := 118
+const COLUMN := 86
 
 
 static func fill(sheet: Sheet, state: GameState, district: District, act: Callable) -> void:
@@ -28,6 +28,8 @@ static func fill(sheet: Sheet, state: GameState, district: District, act: Callab
 	if district.is_vacant():
 		_build(sheet, state, district, act)
 		return
+	if district.owner != District.NOBODY:
+		sheet.split()
 	sheet.facts(_traits(state, district))
 	_figures(sheet, state, district, color)
 	if district.owner == GameState.PLAYER:
@@ -129,7 +131,7 @@ static func _figures(sheet: Sheet, state: GameState, district: District, color: 
 ## The icons under the bar, each centered on the anger where it starts.
 static func _thresholds(worst: int) -> Control:
 	var marks := Control.new()
-	marks.custom_minimum_size.y = Look.TOUCH - 14
+	marks.custom_minimum_size.y = Look.TOUCH - 22
 	marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var steps: Array[Array] = [
 		[Rules.PROTEST, "protest", "Protest", "The district earns 25% less.", Look.WARNING],
@@ -169,10 +171,11 @@ static func _mine(sheet: Sheet, state: GameState, district: District, act: Calla
 	services.add_child(headings)
 	for tier in Rules.TIER_INCOME.size():
 		services.add_child(_service(state, district, tier, act))
-	sheet.add(services)
-	var row := Look.row(12)
+	# With one column the services come first, because they matter most.
+	if not sheet.is_wide:
+		sheet.add(services)
 	if district.level < Rules.MAX_LEVEL:
-		row.add_child(_upgrade(state, district, act))
+		sheet.add(_upgrade(state, district, act))
 	var calm := Economy.campaign_calm(player)
 	var can := Actions.can_campaign(player, district)
 	var about := "An apology campaign calms people now. You can run one a quarter."
@@ -182,16 +185,18 @@ static func _mine(sheet: Sheet, state: GameState, district: District, act: Calla
 		about = "Nobody here is angry."
 	elif not can:
 		about = "You can't afford it yet."
-	row.add_child(
-		_deal(
+	sheet.add(
+		ActionRow.listed(
 			Fact.new("horn", "", "Apologize", about),
 			act.bind(Actions.campaign.bind(player, district), false),
-			Fact.new("anger", Look.change(-calm), "Anger", "Taken off now."),
+			[Fact.new("anger", Look.change(-calm), "Anger", "Taken off now.")],
 			Look.money(Economy.campaign_cost(player, district)),
 			not can
 		)
 	)
-	sheet.add(row)
+	if sheet.is_wide:
+		sheet.next_column()
+		sheet.add(services)
 
 
 static func _service(state: GameState, district: District, tier: int, act: Callable) -> ActionRow:
@@ -203,7 +208,7 @@ static func _service(state: GameState, district: District, tier: int, act: Calla
 	var edge := Control.new()
 	edge.custom_minimum_size.x = 20
 	row.content.add_child(edge)
-	row.content.add_child(Look.paragraph(row.title, Look.BODY, ink, Look.DISPLAY))
+	row.content.add_child(Look.name_label(row.title, ink))
 	for words: String in [
 		Look.money(Economy.income(state, district, tier)),
 		Look.change(Economy.anger_change(state, district, tier))
@@ -228,42 +233,22 @@ static func _upgrade(state: GameState, district: District, act: Callable) -> Act
 	elif not can:
 		about += " You can't afford it yet."
 	var gain := Look.money_change(_upgrade_gain(state, district))
-	return _deal(
+	var stock := "Materials the upgrade uses up."
+	return ActionRow.listed(
 		Fact.new("up", "", "Upgrade", about),
 		act.bind(Actions.upgrade.bind(player, district), true),
-		Fact.new(
-			"coin", gain, "Income", "What it adds a quarter to all your income, at this service."
-		),
+		[
+			Fact.new(
+				"coin",
+				gain,
+				"Income",
+				"What it adds a quarter to all your income, at this service."
+			),
+			Fact.new("box", str(materials), "Materials", stock)
+		],
 		Look.money(Economy.upgrade_cost(player, district)),
-		not can,
-		materials
+		not can
 	)
-
-
-## A small row for two side by side: what it is, what it does and what it costs.
-static func _deal(
-	about: Fact, action: Callable, effect: Fact, price: String, disabled: bool, materials := 0
-) -> ActionRow:
-	var row := ActionRow.new(about.title, action, disabled)
-	Look.color_button(about, Look.quiet if disabled else Look.me)
-	about.custom_minimum_size.x = 72
-	row.content.add_child(about)
-	row.content.add_child(effect)
-	var color := Look.quiet if disabled else Look.me
-	var figure := Look.label(price, Look.BODY, color, Look.DISPLAY)
-	figure.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	var costs := Look.column(-4)
-	costs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	costs.alignment = BoxContainer.ALIGNMENT_CENTER
-	costs.add_child(figure)
-	if materials:
-		var stock := Look.row(6)
-		stock.alignment = BoxContainer.ALIGNMENT_END
-		stock.add_child(Look.picture("box", color, 28))
-		stock.add_child(Look.label(str(materials), Look.BODY, color, Look.DISPLAY))
-		costs.add_child(stock)
-	row.content.add_child(costs)
-	return row
 
 
 static func _for_sale(sheet: Sheet, state: GameState, district: District, act: Callable) -> void:
@@ -292,7 +277,12 @@ static func _for_sale(sheet: Sheet, state: GameState, district: District, act: C
 static func _build(sheet: Sheet, state: GameState, district: District, act: Callable) -> void:
 	var player := state.player()
 	var can := Actions.can_buy(state, player, district)
+	sheet.split()
+	var made := 0
 	for industry: String in Rules.INDUSTRIES:
+		if made == ceili(Rules.INDUSTRIES.size() / 2.0):
+			sheet.next_column()
+		made += 1
 		var rule: Dictionary = Rules.INDUSTRIES[industry]
 		var about: String = rule.effect
 		if player.materials < Rules.BUILD_MATERIALS:
@@ -313,6 +303,7 @@ static func _build(sheet: Sheet, state: GameState, district: District, act: Call
 
 
 static func _theirs(sheet: Sheet, state: GameState, district: District, act: Callable) -> void:
+	sheet.next_column()
 	var player := state.player()
 	var blocked := scheme_block(state)
 	var stir := "Send agents to make people angrier. You can run one scheme a quarter."

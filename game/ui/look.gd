@@ -1,6 +1,6 @@
 class_name Look
 extends RefCounted
-## Colors, sizes and the shared theme. The screen is 720 units wide, which is 360 points on
+## Colors, sizes and the shared theme. The screen is 720 units high, which is 360 points on
 ## Matt's phone, so 2 units are 1 point.
 ##
 ## The interface takes the color of the player's corp. Call use_corp before building any of it.
@@ -17,9 +17,8 @@ const DANGER := Color("ff6a55")
 const SMALL := 24
 const BODY := 28
 const TITLE := 32
-const FIGURE := 68
+const FIGURE := 60
 const TOUCH := 88
-const ROW := 100
 const GAP := 14
 const MARGIN := 24
 const EDGE := 18
@@ -75,6 +74,13 @@ static func theme() -> Theme:
 	made.set_font("font", "Button", DISPLAY)
 	for state: String in ["normal", "hover", "pressed", "disabled", "focus"]:
 		made.set_stylebox(state, "Button", StyleBoxEmpty.new())
+	for part: Array in [["scroll", track], ["grabber", line], ["grabber_highlight", line]]:
+		var bar := StyleBoxFlat.new()
+		bar.bg_color = part[1]
+		bar.content_margin_left = 12
+		bar.expand_margin_left = -8
+		made.set_stylebox(part[0], "VScrollBar", bar)
+	made.set_stylebox("grabber_pressed", "VScrollBar", made.get_stylebox("grabber", "VScrollBar"))
 	made.set_constant("separation", "VBoxContainer", GAP)
 	made.set_constant("separation", "HBoxContainer", GAP)
 	return made
@@ -117,6 +123,15 @@ static func paragraph(words: String, size := BODY, color := text, font: Font = T
 	return made
 
 
+## A paragraph that breaks between words but never inside one.
+static func name_label(words: String, color: Color) -> Label:
+	var made := paragraph(words, BODY, color, DISPLAY)
+	for word in words.split(" "):
+		var width := DISPLAY.get_string_size(word, 0, -1, BODY).x + 2
+		made.custom_minimum_size.x = maxf(made.custom_minimum_size.x, width)
+	return made
+
+
 static func column(gap := GAP) -> VBoxContainer:
 	var made := VBoxContainer.new()
 	made.add_theme_constant_override("separation", gap)
@@ -134,6 +149,14 @@ static func row(gap := 0) -> HBoxContainer:
 static func space() -> Control:
 	var made := Control.new()
 	made.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	made.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return made
+
+
+## Empty room of a fixed width in a row.
+static func gap(width: float) -> Control:
+	var made := Control.new()
+	made.custom_minimum_size.x = width
 	made.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return made
 

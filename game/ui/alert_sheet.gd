@@ -2,6 +2,8 @@ class_name AlertSheet
 extends RefCounted
 ## Fills a sheet with the first alert on the list. The main button moves on to the next one.
 
+const OUTCOME_CELLS := 30
+
 
 ## "answer" takes the number of the chosen option. "open" shows what the alert is about.
 static func fill(sheet: Sheet, state: GameState, answer: Callable, open: Callable) -> void:
@@ -32,10 +34,13 @@ static func _results(sheet: Sheet, state: GameState, alert: Dictionary) -> void:
 	sheet.heading(alert.title, [], false)
 	var mine: Dictionary = alert.earned.districts
 	var total: int = mine.values().reduce(func(a: int, b: int) -> int: return a + b, 0)
+	sheet.split()
 	var totals := Look.row(0)
 	totals.add_child(_total(state.player().title(), total, Look.me))
 	totals.add_child(_total(state.rival().title(), alert.earned.rival, Look.them))
 	sheet.add(totals)
+	sheet.facts(alert.facts.map(func(parts: Array) -> Fact: return Fact.from_list(parts)))
+	sheet.next_column()
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 12)
@@ -66,7 +71,6 @@ static func _results(sheet: Sheet, state: GameState, alert: Dictionary) -> void:
 		var change := Look.change(Economy.anger_change(state, district))
 		grid.add_child(_cell(change if kept else "–", Look.text))
 	sheet.add(grid)
-	sheet.facts(alert.facts.map(func(parts: Array) -> Fact: return Fact.from_list(parts)))
 
 
 static func _total(corp: String, amount: int, color: Color) -> Control:
@@ -95,13 +99,12 @@ static func _decision(sheet: Sheet, state: GameState, alert: Dictionary, answer:
 		var row := ActionRow.new(option.label, answer.bind(i), not can, false, true)
 		row.add_name()
 		var facts := _option_facts(state, district, option, can)
-		if facts:
-			var line := Look.row(4)
-			for fact in facts:
-				line.add_child(fact)
-			row.content.add_child(line)
+		var line := Look.row(4)
+		for fact in facts:
+			line.add_child(fact)
 		if not option.get("sell", false):
-			row.content.add_child(_outcome(district, option))
+			line.add_child(_outcome(district, option))
+		row.content.add_child(line)
 		sheet.add(row)
 
 
@@ -148,8 +151,11 @@ static func _outcome(district: District, option: Dictionary) -> Control:
 	var change: int = option.get("anger", 0) + option.get("anger_all", 0)
 	var after := clampi(district.anger + change, 0, Rules.REVOLT)
 	var row := Look.row(16)
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var color := Look.anger_color(after)
-	row.add_child(CellBar.new(50).show_parts([[0.0, float(after) / Rules.REVOLT, color]]))
+	row.add_child(
+		CellBar.new(OUTCOME_CELLS).show_parts([[0.0, float(after) / Rules.REVOLT, color]])
+	)
 	var figure := Look.label(str(after), Look.BODY, color, Look.TEXT_BOLD)
 	figure.custom_minimum_size.x = 44
 	figure.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
