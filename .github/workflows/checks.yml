@@ -94,6 +94,11 @@ jobs:
           path: build/corpo-draw-test.apk
           archive: false
           retention-days: 14
+      - uses: actions/upload-artifact@v7
+        with:
+          path: build/corpo-gritty-test.apk
+          archive: false
+          retention-days: 14
 
   emulator:
     name: Android install and launch
@@ -137,6 +142,10 @@ jobs:
         run: >
           PATH="$ANDROID_HOME/platform-tools:$PATH"
           tools/smoke_android.sh build/corpo-draw-test.apk com.example.corpo.drawtest
+      - name: Install and open the gritty test
+        run: >
+          PATH="$ANDROID_HOME/platform-tools:$PATH"
+          tools/smoke_android.sh build/corpo-gritty-test.apk com.example.corpo.grittytest
       - uses: actions/upload-artifact@v7
         if: always()
         with:

@@ -40,4 +40,6 @@ mkdir -p build && touch build/.gdignore
 "$GODOT" --headless --path . --export-debug Android build/corpo-debug.apk
 "$GODOT" --headless --path . --export-debug "Touch test" build/corpo-touch-test.apk
 "$GODOT" --headless --path . --export-debug "Draw test" build/corpo-draw-test.apk
+"$GODOT" --headless --path . --export-debug "Gritty test" build/corpo-gritty-test.apk
 test -s build/corpo-debug.apk && test -s build/corpo-touch-test.apk && test -s build/corpo-draw-test.apk
+test -s build/corpo-gritty-test.apk
