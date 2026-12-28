@@ -14,9 +14,9 @@ Goal: the playable city gets the framed cyber-corp look from the "Corpo game scr
 | Top bar | Cash, quarter, science, power used and available, materials, influence, and a bar for income against the board's target |
 | Quarter results | Both corps' earnings, each district's income and anger, and the science, materials and influence that came in |
 | Alerts and decisions | One sentence. Each choice shows its cost, its anger and where that leaves the district |
-| Own district | Income and next quarter's anger in large figures, which update as you pick a service. One row of icons shows its level, effect on neighbors, what it makes, the power it uses and its security. Upgrades show their cost in cash and materials. The resident's thought is behind the person icon |
+| Own district | Income and next quarter's anger in large figures, which update as you pick a service. One row of icons shows its population, level, effect on neighbors, what it makes, the power it uses and its security. Upgrades show their cost in cash and materials. The resident's thought is behind the person icon |
 | Research | One row per project with its effect as an icon and a figure, paid for in science |
-| Rival | Paired bars instead of a table, then steal research and buy a truce |
+| Rival | Paired bars instead of a table, with population added, then steal research and buy a truce |
 | Choose a corp | Home, starting districts, strength and weakness as icons |
 | District for sale, empty lot, rival's district, menu, ending | Not drawn yet. They use the same panels and rows, and Matt sees them as screenshots in the pull request |
 
@@ -26,7 +26,7 @@ Wars, merc teams and elections have their own spec. The bottom bar can take two 
 
 Fonts: Chakra Petch for names and figures, IBM Plex Sans Condensed for sentences. Both are free under the Open Font License and replace Barlow. The icons are drawn for this project.
 
-The resources appear only once their rules are in the game. If this is built first, the top bar leaves that row out.
+The resources, population and security appear only once their rules are in the game. If this is built first, the screens leave them out.
 
 Limits: no rules for the resources, no screens for wars, mercs or elections, no landscape, no glitch or scan line effects, no sound changes, and no change to the city itself.
 
