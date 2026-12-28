@@ -7,13 +7,19 @@ apk="${1:-build/corpo-debug.apk}"
 package="${2:-com.example.corpo}"
 name="$(basename "$apk" .apk)"
 
-# A freshly started emulator is busy for a while and closes apps on its own.
-for _ in $(seq 40); do
-  load="$(adb shell cut -d. -f1 /proc/loadavg | tr -d '\r')"
-  (( load < 3 )) && break
+# Android changes its own settings for a while after starting up. Godot can't
+# survive that and closes, so wait until nothing has changed for 30 seconds.
+adb logcat -G 16M
+previous=-1
+quiet=0
+for _ in $(seq 60); do
+  changes="$(adb logcat -d | grep -c 'Config changes=' || true)"
+  if [[ "$changes" == "$previous" ]]; then quiet=$((quiet + 1)); else quiet=0; fi
+  previous="$changes"
+  (( quiet >= 10 )) && break
   sleep 3
 done
-echo "Device load before launch: $load"
+echo "Settled after $changes configuration changes"
 
 adb install -r "$apk"
 adb shell settings put secure immersive_mode_confirmations confirmed
