@@ -1,0 +1,44 @@
+class_name Corp
+extends RefCounted
+## One corporation. The player and the rival have exactly the same fields.
+
+const FIELDS: Array[String] = [
+	"index", "id", "cash", "techs", "researching", "research_left", "schemed", "strikes"
+]
+
+var index := 0
+## A key of Rules.CORPS.
+var id := ""
+var cash := Rules.START_CASH
+var techs: Array[String] = []
+var researching := ""
+var research_left := 0
+## Whether this turn's one scheme has been used.
+var schemed := false
+## Board targets missed so far.
+var strikes := 0
+
+
+func title() -> String:
+	return Rules.CORPS[id].name
+
+
+func has_tech(tech: String) -> bool:
+	return tech in techs
+
+
+func to_data() -> Dictionary:
+	var data := {}
+	for field in FIELDS:
+		data[field] = get(field)
+	data.techs = techs.duplicate()
+	return data
+
+
+static func from_data(data: Dictionary) -> Corp:
+	var corp := Corp.new()
+	for field in FIELDS:
+		if field != "techs":
+			corp.set(field, data[field])
+	corp.techs.assign(data.techs)
+	return corp

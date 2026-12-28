@@ -1,6 +1,6 @@
 # Corpo
 
-A mobile game built with Godot 4.8. The repository currently holds the production setup and a placeholder scene, not the game design.
+A mobile game built with Godot 4.8. You run a megacorp that squeezes one city for profit while a rival does the same.
 
 Run `tools/setup.sh` once to install Godot and the Python tools, then `tools/check.sh` to run every check.
 

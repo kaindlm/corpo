@@ -1,0 +1,109 @@
+class_name GameState
+extends RefCounted
+## Everything that changes during a game. Economy reads it, Actions and TurnRunner change it.
+
+const PLAYER := 0
+const RIVAL := 1
+const SAVE_VERSION := 1
+const FIELDS: Array[String] = ["turn", "truce_until", "used_events", "result"]
+
+var turn := 1
+var corps: Array[Corp] = []
+var districts: Array[District] = []
+## What the player has to go through this turn. See Alerts for the fields.
+var alerts: Array[Dictionary] = []
+## Schemes are off until this turn.
+var truce_until := 0
+var used_events: Array = []
+## Empty while the game is on, then {"won": bool, "reason": String}.
+var result := {}
+var rng := RandomNumberGenerator.new()
+
+
+static func start(player_corp: String, game_seed: int) -> GameState:
+	var state := GameState.new()
+	state.rng.seed = game_seed
+	var ids: Array[String] = [player_corp]
+	for id: String in Rules.CORPS:
+		if id != player_corp:
+			ids.append(id)
+	for i in ids.size():
+		var corp := Corp.new()
+		corp.index = i
+		corp.id = ids[i]
+		state.corps.append(corp)
+	for i in Rules.DISTRICTS:
+		var district := District.new()
+		district.index = i
+		district.industry = Rules.DISTRICT_START[i]
+		state.districts.append(district)
+	state._settle(PLAYER, Rules.PLAYER_START)
+	state._settle(RIVAL, Rules.RIVAL_START)
+	state.alerts.append(Alerts.welcome(state))
+	state.alerts.append(Alerts.how_to_squeeze())
+	return state
+
+
+func player() -> Corp:
+	return corps[PLAYER]
+
+
+func rival() -> Corp:
+	return corps[RIVAL]
+
+
+func opponent(corp: Corp) -> Corp:
+	return corps[1 - corp.index]
+
+
+func owned_by(corp: Corp) -> Array[District]:
+	return districts.filter(func(d: District) -> bool: return d.owner == corp.index)
+
+
+func neighbors(district: District) -> Array[District]:
+	var found: Array[District] = []
+	for i in Rules.neighbors(district.index):
+		found.append(districts[i])
+	return found
+
+
+func is_over() -> bool:
+	return not result.is_empty()
+
+
+func has_truce() -> bool:
+	return turn < truce_until
+
+
+func to_data() -> Dictionary:
+	var data := {"version": SAVE_VERSION, "seed": rng.seed, "rng": rng.state}
+	for field in FIELDS:
+		data[field] = get(field)
+	data.corps = corps.map(func(c: Corp) -> Dictionary: return c.to_data())
+	data.districts = districts.map(func(d: District) -> Dictionary: return d.to_data())
+	data.alerts = alerts.duplicate(true)
+	return data.duplicate(true)
+
+
+## Returns null if the data comes from an older version of the game.
+static func from_data(data: Dictionary) -> GameState:
+	if data.get("version") != SAVE_VERSION:
+		return null
+	var state := GameState.new()
+	for field in FIELDS:
+		state.set(field, data[field])
+	for corp: Dictionary in data.corps:
+		state.corps.append(Corp.from_data(corp))
+	for district: Dictionary in data.districts:
+		state.districts.append(District.from_data(district))
+	state.alerts.assign(data.alerts)
+	state.rng.seed = data.seed
+	state.rng.state = data.rng
+	return state
+
+
+func _settle(corp: int, places: Array[int]) -> void:
+	for i in places.size():
+		var district := districts[places[i]]
+		district.owner = corp
+		district.industry = Rules.CORPS[corps[corp].id].start[i]
