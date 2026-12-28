@@ -6,7 +6,8 @@ Mobile game in Godot 4.8 with GDScript, Android first. The game design has not b
 
 - `tools/setup.sh` installs Godot and the Python tools. Add `--art` for Blender.
 - `tools/check.sh` runs asset, style and game tests. Run it before every push.
-- `tools/screenshot.sh` renders the main scene to `build/screenshot.png`. Look at it after any visual change.
+- `tools/screenshot.sh` renders every screen to `build/screens/`. Look at them after any visual change, and add new screens to `tools/screenshot.gd`.
+- `tools/compare_screens.sh` compares those with the approved screens in `tests/screens/`. After an intended change, run it with `--accept` and commit the images.
 - `tools/build_android.sh` needs the Android SDK and normally runs on GitHub.
 
 ## Layout
