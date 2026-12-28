@@ -1,11 +1,5 @@
-# Music samples
+# Music sample
 
-Three 30-second loops, so Matt can pick a mood for the game. Nothing here ships in the game.
+Matt chose this calm mood on December 27, 2026, over a tense one and a hold music joke. New music should match it: slow pads, soft bass and electric piano at 80 beats a minute. `calm.ogg` is a 30-second loop and does not ship in the game.
 
-| File | Mood | Speed |
-| --- | --- | --- |
-| `calm.ogg` | Slow and a little lonely, for building the city | 80 beats a minute |
-| `tense.ogg` | A driving pulse, for corp wars and takeovers | 112 beats a minute |
-| `hold_music.ogg` | Cheerful bossa nova, as if the city has you on hold | 128 beats a minute |
-
-`python art/samples/music/build.py` makes them as WAV files in `build/music/`, using only NumPy. The OGG files were made from those with `ffmpeg -i calm.wav -c:a libvorbis -q:a 6 calm.ogg`.
+`python art/samples/music/build.py` makes it as a WAV file in `build/music/`, using only NumPy. The OGG file was made from that with `ffmpeg -i calm.wav -c:a libvorbis -q:a 6 calm.ogg`.
