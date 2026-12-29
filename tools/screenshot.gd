@@ -85,6 +85,8 @@ func _open_close_up(main: Main) -> void:
 
 ## Halfway through a line, after tapping an upgrade without the materials for it.
 func _open_advisor(main: Main) -> void:
+	# Loaded first, because the city moves on by however many frames loading takes.
+	var frames: Texture2D = load(Advisor.SHEET % "materials")
 	main.state.player().materials = 0
 	main.state.player().cash = 200
 	main.open_district(8)
@@ -93,8 +95,10 @@ func _open_advisor(main: Main) -> void:
 			row.explain()
 	while not main._advisor.visible:
 		await process_frame
-	# The camera waits for 40 more frames, so this ends up in the middle of the words.
-	main._advisor._seconds = 1.0
+	assert(frames != null)
+	main._advisor._seconds = 1.7
+	main._advisor._process(0.0)
+	main._advisor.set_process(false)
 
 
 ## A game in its middle, with every kind of owner, mood and level on the map.
