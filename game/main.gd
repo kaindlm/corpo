@@ -24,6 +24,7 @@ var _strip := Strip.new()
 var _sheet := Sheet.new()
 var _notes: Notes
 var _advisor := Advisor.new()
+var _spotlight := Spotlight.new()
 ## What was already wrong when the last quarter started, so the advisor says it only once.
 var _known_wrongs: Array[String] = []
 var _notice_box := PanelContainer.new()
@@ -40,8 +41,11 @@ func _ready() -> void:
 	_dress()
 	_ui.add_child(_strip)
 	_ui.add_child(_sheet)
+	_spotlight.find_targets = _lit
+	_ui.add_child(_spotlight)
 	_ui.add_child(_advisor)
 	_build_notice()
+	_advisor.dismissed.connect(_on_advisor_dismissed)
 	_sheet.closed.connect(_go_back)
 	city.district_tapped.connect(open_district)
 	city.ground_tapped.connect(close_sheet)
@@ -84,7 +88,13 @@ func show_start() -> void:
 
 
 func start_game(corp: String) -> void:
-	play(GameState.start(corp, randi()))
+	var last := SaveFile.load_game(save_path)
+	if last:
+		Walkthrough.retire(last)
+	var fresh := GameState.start(corp, randi())
+	if SaveFile.is_walkthrough_on():
+		Walkthrough.begin(fresh)
+	play(fresh)
 
 
 func play(new_state: GameState) -> void:
@@ -119,7 +129,9 @@ func _point_out_wrongs() -> void:
 	var wrongs := Refusals.at_quarter_start(state, state.player())
 	if not state.is_over():
 		for wrong in wrongs:
-			if wrong not in _known_wrongs:
+			# The walkthrough has its own words for the lab.
+			var is_taught: bool = wrong == "lab_idle" and "lab" in state.lessons
+			if wrong not in _known_wrongs and not is_taught:
 				_advisor.say(wrong)
 				break
 	_known_wrongs = wrongs
@@ -146,6 +158,9 @@ func open_district(index: int) -> void:
 	if state == null:
 		return
 	_district = index
+	var owner := state.districts[index].owner
+	if owner != GameState.RIVAL:
+		_finish_step("own" if owner == GameState.PLAYER else "for_sale")
 	_open(Showing.DISTRICT)
 	_look_at(index)
 
@@ -159,14 +174,19 @@ func open_research() -> void:
 
 
 func open_rival() -> void:
+	_finish_step("rival")
 	_open(Showing.RIVAL)
 
 
 func open_mercs() -> void:
+	_finish_step("mercs")
+	if state.is_at_war():
+		_finish_step("war")
 	_open(Showing.MERCS)
 
 
 func open_election() -> void:
+	_finish_step("election")
 	_open(Showing.ELECTION)
 
 
@@ -179,15 +199,19 @@ func close_sheet() -> void:
 	_strip.hide()
 	_sheet.hide()
 	_select(-1)
-	city.look_back()
-	if state:
-		_hud.show()
-		_hud.show_turn(state, false)
+	if state == null:
+		city.look_back()
+		return
+	_hud.show()
+	_hud.show_turn(state, false)
+	_teach()
 
 
 ## Runs a move from Actions, then shows what changed.
 func act(move: Callable, builds: bool) -> void:
+	var before := Walkthrough.snapshot(state)
 	var result: Variant = move.call()
+	Walkthrough.finish_moves(state, before)
 	if result is String:
 		_report_scheme(result)
 	elif result and builds:
@@ -200,6 +224,10 @@ func act(move: Callable, builds: bool) -> void:
 func refresh() -> void:
 	city.show_state(state)
 	_hud.show_state(state)
+	_save()
+
+
+func _save() -> void:
 	if state.is_over():
 		SaveFile.delete_game(save_path)
 	else:
@@ -237,6 +265,108 @@ func _open(what: Showing, keep_scroll := false) -> void:
 	_hud.visible = on_map
 	_hud.show_turn(state, what == Showing.ALERT)
 	_fit.call_deferred()
+	_teach()
+
+
+## Brings up the step of the walkthrough that fits what is open, or sends the last one away.
+func _teach() -> void:
+	if Walkthrough.settle(state):
+		_save()
+	var said := _advisor.line
+	var step := ""
+	if said and said not in Walkthrough.STEPS:
+		# What the player is short of comes first.
+		step = said
+	elif _strip.visible or _showing == Showing.NOTHING:
+		step = Walkthrough.next(state, _showing == Showing.ALERT, _open_district())
+	if step != said:
+		_advisor.leave()
+		if step:
+			_advisor.teach(step)
+			_fit.call_deferred()
+	if _showing == Showing.NOTHING:
+		var places := Walkthrough.places(step, state, -1)
+		if places:
+			_look_over(places)
+		else:
+			city.look_back()
+
+
+func _finish_step(step: String) -> void:
+	if Walkthrough.finish(state, step):
+		_save()
+
+
+func _on_advisor_dismissed(line: String, tapped: bool) -> void:
+	if state == null or state.is_over():
+		return
+	if tapped:
+		_finish_step(line)
+	_teach()
+
+
+## The district on the strip, or -1.
+func _open_district() -> int:
+	return _district if _showing == Showing.DISTRICT else -1
+
+
+## Where on the screen the things are that the advisor is talking about.
+func _lit() -> Array[Rect2]:
+	if state == null or not _advisor.visible or not _hud.visible:
+		return []
+	var controls: Array[Control] = []
+	match _advisor.line:
+		"goal":
+			controls = _on_strip(["Board target", "Districts to win"])
+		"price":
+			var district := state.districts[_district]
+			for tier in Rules.TIER_INCOME.size():
+				controls.append_array(_on_strip([district.tier_name(tier)]))
+		"end":
+			controls = [_hud.turn_button()]
+		"lab":
+			controls = [_hud.find("Research")]
+		"rival":
+			controls = [_hud.find("Rival")]
+		"mercs", "war":
+			controls = [_hud.find("Mercs")]
+		"election":
+			controls = [_hud.find("Election")]
+		"power":
+			controls = [_hud.find("Power")]
+		_:
+			return _lit_places()
+	# What lies side by side gets one outline.
+	var all := controls[0].get_global_rect()
+	for control in controls:
+		all = all.merge(control.get_global_rect())
+	return [all.grow(-Spotlight.ROOM) if controls[0] is ActionRow else all]
+
+
+## A step about a district lights it up on the map, and once it is open, the move on the strip.
+func _lit_places() -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	var moves := {"upgrade": "Upgrade", "protest": "Apologize"}
+	var free := _hud.free_area()
+	if _strip.visible:
+		free.end.y = _strip.position.y
+	for index in Walkthrough.places(_advisor.line, state, _open_district()):
+		if index == _open_district() and moves.has(_advisor.line):
+			for cell in _on_strip([moves[_advisor.line]]):
+				found.append(cell.get_global_rect().grow(-Spotlight.ROOM))
+		elif free.has_point(city.middle(index)):
+			var side := Vector2.ONE * MapLabel.RING
+			found.append(Rect2(city.middle(index) - side, side * 2))
+	return found
+
+
+## The rows and facts on the strip that have one of these names.
+func _on_strip(names: Array) -> Array[Control]:
+	var found: Array[Control] = []
+	for control: Control in _strip.find_children("*", "Control", true, false):
+		if (control is ActionRow or control is Fact) and control.title in names:
+			found.append(control)
+	return found
 
 
 func _select(index: int) -> void:
@@ -263,7 +393,7 @@ func _fill(keep_scroll := false) -> void:
 		Showing.ELECTION:
 			ElectionSheet.fill(_sheet, state, act)
 		Showing.MENU:
-			CorpSheets.menu(_sheet, _toggle_music, show_start)
+			CorpSheets.menu(_sheet, _toggle_music, _toggle_walkthrough, show_start)
 
 
 ## Centers a district in the part of the map that the strip leaves free.
@@ -282,15 +412,19 @@ func _look_over(districts: Array) -> void:
 		city.look_over(districts, free.grow(-MapLabel.ROOM))
 
 
-## Where the map is free of the interface. Empty if the strip has closed.
+## Where the map is free of the interface. Empty if something else has opened.
 func _open_map() -> Rect2:
+	var before := _showing
 	# The strip knows its height once its text has wrapped.
 	for i in 3:
 		await get_tree().process_frame
-	if state == null or not _strip.visible:
+	if state == null or state.is_over() or _showing != before:
 		return Rect2()
 	var free := _hud.free_area()
-	free.end.y = _strip.position.y
+	if _strip.visible:
+		free.end.y = _strip.position.y
+	if _advisor.line in Walkthrough.STEPS:
+		free.end.x = _advisor.position.x - Look.GAP
 	return free
 
 
@@ -300,9 +434,20 @@ func _toggle_music() -> void:
 	_fill()
 
 
+## Turning it off ends it in this game too. Turning it on is for the next new game.
+func _toggle_walkthrough() -> void:
+	SaveFile.set_walkthrough_on(not SaveFile.is_walkthrough_on())
+	if not SaveFile.is_walkthrough_on():
+		state.lessons.clear()
+		_save()
+	_fill()
+
+
 func _finish_if_over() -> bool:
 	if not state.is_over():
 		return false
+	Walkthrough.retire(state)
+	state.lessons.clear()
 	close_sheet()
 	_advisor.leave()
 	_hud.hide()

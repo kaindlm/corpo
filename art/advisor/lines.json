@@ -8,5 +8,17 @@
 	"grudge": {"words": "They still won’t deal with us.", "mood": "calm"},
 	"lab_busy": {"words": "The lab is busy.", "mood": "calm"},
 	"power": {"words": "We need more power.", "mood": "warn"},
-	"lab_idle": {"words": "The lab has nothing to do.", "mood": "idea"}
+	"lab_idle": {"words": "The lab has nothing to do.", "mood": "idea"},
+	"goal": {"words": "Own seven districts and we win.", "mood": "pleased"},
+	"own": {"words": "This one is ours. Open it.", "mood": "calm"},
+	"price": {"words": "The more we charge, the angrier they get.", "mood": "idea"},
+	"for_sale": {"words": "The dashed ones are for sale.", "mood": "idea"},
+	"lab": {"words": "Give the lab a project.", "mood": "calm"},
+	"end": {"words": "That’s all for this quarter.", "mood": "pleased"},
+	"upgrade": {"words": "We can afford an upgrade.", "mood": "pleased"},
+	"rival": {"words": "See what the other side is up to.", "mood": "idea"},
+	"mercs": {"words": "Hire mercs here, before a war.", "mood": "warn"},
+	"election": {"words": "An election is next. Buy some votes.", "mood": "idea"},
+	"protest": {"words": "They’re protesting. We could apologize.", "mood": "warn"},
+	"war": {"words": "We’re at war. Give the mercs a plan.", "mood": "warn"}
 }

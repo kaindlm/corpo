@@ -1,7 +1,10 @@
 class_name Advisor
 extends PanelContainer
-## A hologram above the turn button that says in a few words what the player is short of, then
-## leaves. art/advisor films one sheet of frames for each line.
+## A hologram above the turn button. It says in a few words what the player is short of, then
+## leaves, or stays to show a step of the walkthrough. art/advisor films a sheet for each line.
+
+## When it goes by itself or at a tap, but not when "leave" sends it away.
+signal dismissed(line: String, tapped: bool)
 
 const GROUP := "advisor"
 const SHEET := "res://assets/advisor/%s.jpg"
@@ -17,6 +20,18 @@ const LINES := {
 	"lab_busy": "The lab is busy.",
 	"power": "We need more power.",
 	"lab_idle": "The lab has nothing to do.",
+	"goal": "Own seven districts and we win.",
+	"own": "This one is ours. Open it.",
+	"price": "The more we charge, the angrier they get.",
+	"for_sale": "The dashed ones are for sale.",
+	"lab": "Give the lab a project.",
+	"end": "That’s all for this quarter.",
+	"war": "We’re at war. Give the mercs a plan.",
+	"protest": "They’re protesting. We could apologize.",
+	"upgrade": "We can afford an upgrade.",
+	"rival": "See what the other side is up to.",
+	"mercs": "Hire mercs here, before a war.",
+	"election": "An election is next. Buy some votes.",
 }
 const SHORTAGES: Array[String] = ["cash", "materials", "power"]
 const TINTS := {"lagoon": Color(1.0, 0.2, 0.5), "bridge": Color(0.1, 0.65, 1.0)}
@@ -28,12 +43,15 @@ const FRAMES := 48
 const FRAMES_A_SECOND := 15.0
 ## The lips start a little late, and the letters appear with them.
 const FIRST_WORD := 0.25
+## Frames until the lips have closed after the last word.
+const CLOSING := 3
 
 var line := ""
 
 var _corp := "lagoon"
 var _seconds := 0.0
 var _is_loading := false
+var _stays := false
 var _material := ShaderMaterial.new()
 var _words := Look.paragraph("", Look.BODY)
 
@@ -70,8 +88,15 @@ func use_corp(corp: String) -> void:
 	leave()
 
 
+## Says a line and stays until it is tapped or sent away.
+func teach(which: String) -> void:
+	say(which)
+	_stays = true
+
+
 func say(which: String) -> void:
 	line = which
+	_stays = false
 	_seconds = 0.0
 	_words.text = LINES[which]
 	_words.add_theme_color_override("font_color", Look.text)
@@ -95,7 +120,13 @@ func leave() -> void:
 func _gui_input(event: InputEvent) -> void:
 	# Leaving on the way down would let the rest of the tap through to the map.
 	if event is InputEventMouseButton and not event.pressed:
-		leave()
+		_dismiss(true)
+
+
+func _dismiss(tapped: bool) -> void:
+	var said := line
+	leave()
+	dismissed.emit(said, tapped)
 
 
 func _process(delta: float) -> void:
@@ -106,8 +137,14 @@ func _process(delta: float) -> void:
 		return
 	_seconds += delta
 	var frame := int(_seconds * FRAMES_A_SECOND)
-	if frame >= FRAMES:
-		leave()
+	if _stays:
+		# Once the words are out, the quiet end of the film plays back and forth.
+		var quiet := FIRST_WORD * FRAMES_A_SECOND + _words.text.length() + CLOSING
+		var from := mini(int(quiet), FRAMES - 1)
+		if frame > from:
+			frame = from + pingpong(frame - from, FRAMES - 1 - from)
+	elif frame >= FRAMES:
+		_dismiss(false)
 		return
 	_material.set_shader_parameter(
 		"frame", Vector2(frame % COLUMNS, floori(frame / float(COLUMNS)))

@@ -128,6 +128,21 @@ func free_area() -> Rect2:
 	return Rect2(from, _safe.end - Vector2(Look.EDGE, SPACE * 1.5) - from)
 
 
+## What the advisor can point at: a button on the left or a figure at the top, by its name.
+func find(name_of_it: String) -> Control:
+	for button: Button in _tabs.get_children():
+		if button.tooltip_text == name_of_it:
+			return button
+	for figure in _figures.get_children():
+		if figure is Fact and figure.title == name_of_it:
+			return figure
+	return null
+
+
+func turn_button() -> Button:
+	return _turn
+
+
 func turn_top() -> float:
 	return free_area().end.y - TURN_SIZE.y
 

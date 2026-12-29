@@ -137,12 +137,18 @@ static func rival(sheet: Sheet, state: GameState, act: Callable) -> void:
 	)
 
 
-static func menu(sheet: Sheet, toggle_music: Callable, new_game: Callable) -> void:
+static func menu(
+	sheet: Sheet, toggle_music: Callable, toggle_walkthrough: Callable, new_game: Callable
+) -> void:
 	sheet.heading("Menu")
 	sheet.split()
 	var state := "On" if SaveFile.is_music_on() else "Off"
 	var music := Fact.new("music", "", "Music", "Turns the music on or off.")
 	sheet.add(ActionRow.listed(music, toggle_music, [], state))
+	var tour := "On" if SaveFile.is_walkthrough_on() else "Off"
+	var about := "The advisor shows you around in a new game. Turning it off stops it right away."
+	var talk := Fact.new("talk", "", "Walkthrough", about)
+	sheet.add(ActionRow.listed(talk, toggle_walkthrough, [], tour))
 	sheet.next_column()
 	var again := Fact.new("restart", "", "Start a new game", "This deletes the game you are in.")
 	sheet.add(ActionRow.listed(again, new_game, [], ""))
