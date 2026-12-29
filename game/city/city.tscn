@@ -34,6 +34,6 @@ light_specular = 0.0
 [node name="Camera" type="Camera3D" parent="."]
 rotation_degrees = Vector3(-37.9, 45, 0)
 projection = 1
-size = 150.0
+size = 285.0
 far = 600.0
 script = ExtResource("2")

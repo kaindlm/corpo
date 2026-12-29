@@ -105,7 +105,8 @@ func test_the_map_opens_a_district_and_closes_a_panel() -> void:
 	assert_eq(_main._showing, Main.Showing.DISTRICT)
 	assert_eq(_main._district, 4)
 	_main.open_research()
-	await wait_process_frames(4)
+	# The map is still sliding to the district, which would undo the move below.
+	await wait_seconds(CityView.LOOK_TIME + 0.2)
 	_main.city.camera.position += Vector3(500, 0, 500)
 	await _tap(Vector2(_main._ui.size.x - 150, 200))
 	assert_false(_main._sheet.visible)

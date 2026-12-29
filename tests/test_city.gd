@@ -47,11 +47,13 @@ func test_districts_show_vacant_lots_protests_and_blackouts() -> void:
 	state.districts[3].industry = "clinic"
 	_main.refresh()
 	var views := _main.city._districts
-	assert_eq(views[0].block.look(), "")
+	for home in views[0].homes:
+		assert_true(home.visible)
+		assert_eq(home.look(), "")
 	assert_false(views[0].has_police())
 	assert_true(views[1].has_police())
-	assert_eq(views[1].block._lit, 1.0)
-	assert_eq(views[2].block._lit, DistrictView.STRIKE_LIGHT)
+	assert_eq(views[1].lit(), 1.0)
+	assert_eq(views[2].lit(), DistrictView.STRIKE_LIGHT)
 	assert_false(views[3].has_police())
 	state.districts[1].anger = 0
 	_main.refresh()
@@ -79,3 +81,4 @@ func test_dropping_detail_hides_the_surroundings_but_no_district() -> void:
 	_main.city.drop_detail(2)
 	assert_false(_main.city._around[0].visible)
 	assert_true(_main.city._districts[0].is_visible_in_tree())
+	assert_true(_main.city._street.is_visible_in_tree(), "traffic shows the state of the game")

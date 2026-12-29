@@ -4,7 +4,7 @@ Goal: the playable city gets the gritty blocks from `art/samples/gritty_block`, 
 
 ## City
 
-- Each district shows one of the 30 building looks. Its income level picks the group, so squeezing people visibly drags a neighborhood down. An upgrade also changes the look.
+- Each district is four blocks, with homes in some of the 30 building looks. Its income level picks the group, so squeezing people visibly drags a neighborhood down. An upgrade also changes the look.
 - A plot without buildings is an empty lot. The outline has the owner's color, and the billboards in Lagoon's and Ninth Bridge's districts run their own ads.
 - Police with flashing lights arrive when people protest. In a strike the block goes dark.
 - Zooming out swaps in simpler buildings. The blocks around the nine districts are scenery and can't be tapped.
@@ -17,7 +17,7 @@ Goal: the playable city gets the gritty blocks from `art/samples/gritty_block`, 
 - Only a power shortage and an idle lab bring it up by itself, once each time they start.
 - It gives no advice on strategy, as Matt asked.
 
-Limits: no voice, no fires or ambulances, and no company buildings yet.
+Limits: no voice, no fires or ambulances, and only three of the company buildings. `living-map.md` covers what moves through the city.
 
 Done when:
 

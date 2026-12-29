@@ -1,22 +1,20 @@
 class_name CityView
 extends Node3D
-## The city map: nine districts and the blocks around them, in smog, rain and reflections.
+## The city map: nine districts, what moves between them, and the blocks around them, in smog,
+## rain and reflections.
 
 signal district_tapped(index: int)
 signal ground_tapped
 
 const Shaders := preload("gritty_shaders.gd")
-## Metres from one street to the next.
-const BLOCK := 46.0
-const MIDDLE := Vector3(23, 0, 23)
 ## Moves the city down a little on the screen, below the top bar.
-const UP_SHIFT := Vector3(-6, 0, -6)
+const UP_SHIFT := Vector3(-2, 0, -2)
 const LOOK_TIME := 0.45
 const CAMERA_DISTANCE := 250.0
 ## How many metres fit on screen before the simpler version of every block takes over.
 const FAR_VIEW := 75.0
 const CLOSEST := 42.0
-const FARTHEST := 200.0
+const FARTHEST := 320.0
 ## The looks around the districts, from the ones that are quickest to draw.
 const AROUND: Array[Array] = [
 	["middle", "supermarket_tower"],
@@ -28,13 +26,16 @@ const AROUND: Array[Array] = [
 	["low_middle", "low_middle"],
 ]
 ## Dimmer than the districts, so that those stand out.
-const AROUND_LIGHT := 0.45
-const LIMITS := Rect2(-55, -55, 156, 156)
+const AROUND_LIGHT := 0.3
+const LIMITS := Rect2(-165, -165, 330, 330)
 
 var _districts: Array[DistrictView] = []
 var _around: Array[BlockView] = []
 var _surfaces: CitySurfaces
 var _crowd := StreetLife.new()
+var _street := StreetTraffic.new()
+var _air: AirTraffic
+var _smoke := Smoke.new()
 var _mirror_view := SubViewport.new()
 var _mirror_camera := Camera3D.new()
 var _guard := DetailGuard.new()
@@ -52,7 +53,7 @@ func _ready() -> void:
 	_gestures.panned.connect(_on_panned)
 	_gestures.pinched.connect(_on_pinched)
 	get_viewport().msaa_3d = Viewport.MSAA_2X
-	camera.position = MIDDLE + UP_SHIFT + camera.basis.z * CAMERA_DISTANCE
+	camera.position = UP_SHIFT + camera.basis.z * CAMERA_DISTANCE
 	camera.closest = CLOSEST
 	camera.farthest = FARTHEST
 	camera.limits = LIMITS
@@ -61,10 +62,11 @@ func _ready() -> void:
 	_surfaces = CitySurfaces.new(_mirror_view.get_texture())
 	for i in Rules.DISTRICTS:
 		var view := DistrictView.new(_surfaces)
-		view.position = _corner(i)
+		view.position = CityLayout.middle(i)
 		_districts.append(view)
 		add_child(view)
 	_add_streets()
+	_add_traffic()
 	_add_blocks_around()
 	_add_rain()
 
@@ -79,7 +81,7 @@ func _process(delta: float) -> void:
 		_mirror_view.size = wanted
 	var is_far := camera.size > FAR_VIEW or _guard.step >= 3
 	for view in _districts:
-		view.block.show_far(is_far)
+		view.show_far(is_far)
 	if OS.has_feature("mobile") and _guard.read(delta):
 		drop_detail(_guard.step)
 
@@ -91,6 +93,7 @@ func drop_detail(step: int) -> void:
 		_surfaces.set_all("mirrored", 0.0)
 	if step >= 2:
 		_crowd.hide()
+		_smoke.hide()
 		for block in _around:
 			block.hide()
 
@@ -108,6 +111,9 @@ func _notification(what: int) -> void:
 func show_state(state: GameState) -> void:
 	for i in _districts.size():
 		_districts[i].show_district(state, state.districts[i])
+	_street.show_state(state)
+	_air.show_state(state)
+	_smoke.show_state(state)
 
 
 func select(index: int) -> void:
@@ -131,7 +137,7 @@ func look_back() -> void:
 
 ## Where the front corner of a district is on the screen.
 func front_corner(index: int) -> Vector2:
-	return camera.unproject_position(place(index) + Vector3(17, 0, 17))
+	return camera.unproject_position(place(index) + Vector3(36, 0, 36))
 
 
 ## Where the middle of a district is on the screen.
@@ -141,19 +147,11 @@ func middle(index: int) -> Vector2:
 
 ## The middle of a district on the ground.
 static func place(index: int) -> Vector3:
-	return _corner(index) + Vector3(BLOCK / 2, 0, BLOCK / 2)
+	return CityLayout.middle(index)
 
 
 static func district_at(ground: Vector3) -> int:
-	var cell := Vector2i(floori(ground.x / BLOCK) + 1, floori(ground.z / BLOCK) + 1)
-	if not Rect2i(0, 0, Rules.COLUMNS, Rules.COLUMNS).has_point(cell):
-		return -1
-	return cell.y * Rules.COLUMNS + cell.x
-
-
-static func _corner(index: int) -> Vector3:
-	var row := floori(float(index) / Rules.COLUMNS)
-	return Vector3((index % Rules.COLUMNS - 1) * BLOCK, 0, (row - 1) * BLOCK)
+	return CityLayout.district_at(ground)
 
 
 func _on_tapped(screen: Vector2) -> void:
@@ -195,7 +193,7 @@ func _add_mirror() -> void:
 	_mirror_camera.cull_mask = BlockView.MIRROR_LAYER
 	_mirror_camera.environment = Environment.new()
 	_mirror_camera.environment.background_mode = Environment.BG_COLOR
-	_mirror_camera.environment.background_color = Color(0.17, 0.165, 0.15)
+	_mirror_camera.environment.background_color = Color(0.05, 0.05, 0.047)
 	_mirror_view.add_child(_mirror_camera)
 	add_child(_mirror_view)
 
@@ -216,29 +214,44 @@ func _add_streets() -> void:
 	add_child(ground)
 	var corners: Array[Vector3] = []
 	for i in Rules.DISTRICTS:
-		corners.append(_corner(i))
+		for part in DistrictView.BLOCKS:
+			corners.append(CityLayout.middle(i) + CityLayout.block_corner(part))
 	_crowd.add_crowd("middle", corners)
 	for material in _crowd.materials:
 		_surfaces.adopt(material)
 	add_child(_crowd)
 
 
+func _add_traffic() -> void:
+	_air = AirTraffic.new(_surfaces)
+	for material in _street.materials + _air.materials + _smoke.materials:
+		_surfaces.adopt(material)
+	add_child(_street)
+	add_child(_air)
+	add_child(_smoke)
+
+
 ## The rest of the city, which the smog swallows further out. These blocks belong to nobody.
 func _add_blocks_around() -> void:
 	var dice := RandomNumberGenerator.new()
 	dice.seed = 3
-	for x in range(-4, 5):
-		for z in range(-4, 5):
-			# A phone held sideways shows more to the left and right than above and below.
-			if maxi(absi(x), absi(z)) <= 1 or absi(x + z) > 3 or absi(x - z) > 5:
+	for x in range(-2, 3):
+		for z in range(-2, 3):
+			# The far corner is behind the top bar.
+			if maxi(absi(x), absi(z)) <= 1 or x + z < -2 or x + z > 3:
 				continue
-			var kind: Array = AROUND[dice.randi() % AROUND.size()]
-			var block := BlockView.new(_surfaces, false)
-			block.position = Vector3(x, 0, z) * BLOCK
-			block.show_look(kind[0], kind[1])
-			block.set_lit(AROUND_LIGHT)
-			_around.append(block)
-			add_child(block)
+			for part in DistrictView.BLOCKS:
+				var at := Vector3(x, 0, z) * CityLayout.DISTRICT + CityLayout.block_corner(part)
+				_add_block_around(at, AROUND[dice.randi() % AROUND.size()])
+
+
+func _add_block_around(at: Vector3, kind: Array) -> void:
+	var block := BlockView.new(_surfaces, false)
+	block.position = at
+	block.show_look(kind[0], kind[1])
+	block.set_lit(AROUND_LIGHT)
+	_around.append(block)
+	add_child(block)
 
 
 ## The rain and the color grading, over the city but under the interface.

@@ -5,6 +5,7 @@ extends Node3D
 
 const FOLDER := "res://game/prototypes/gritty_block/"
 const CITY := "res://assets/city/"
+const ROAD := FOLDER + "companies/probable_road.res"
 const Shaders := preload("res://game/city/gritty_shaders.gd")
 const Mood := preload("res://game/city/gritty_mood.gd")
 const MIRROR_LAYER := 2
@@ -103,7 +104,9 @@ func build(camera: Camera3D) -> void:
 	_camera.cull_mask = MAIN_LAYER
 	_solid = _part("solid", 0)
 	_paving = _part("paving", 0)
-	_road = _part("road", 0)
+	# The game's own buildings come without a road. Every single building has the same one.
+	var is_in_game := level in MainBuilding.MODELS.values()
+	_road = load(ROAD) if is_in_game else _part("road", 0)
 	_mirror()
 	add_child(_copies)
 	for i in PLACES.size() if level in LEVELS else 1:
@@ -238,6 +241,8 @@ func _add_street_life() -> void:
 
 ## Where the files for this income level or company start.
 static func path_to(which: String) -> String:
+	if which in MainBuilding.MODELS.values():
+		return MainBuilding.FOLDER + which
 	return (FOLDER + "companies/" if which in COMPANIES else CITY + "blocks/") + which
 
 

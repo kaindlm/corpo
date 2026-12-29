@@ -36,7 +36,10 @@ func _init() -> void:
 		var data := file.get_buffer(count * STRIDE * 4).to_float32_array()
 		var part: String = "solid" if event else MESHES.get(kind, "solid")
 		_add_surface(meshes[part], kind, data)
-		if part == "solid" and home in GrittyBlock.LEVELS:
+		if (
+			part == "solid"
+			and (home in GrittyBlock.LEVELS or level in MainBuilding.MODELS.values())
+		):
 			_add_surface(meshes.far, kind, _simpler(kind, data))
 	if event:
 		var target := StreetLife.EVENT_FOLDER + level + ".res"
@@ -49,11 +52,12 @@ func _init() -> void:
 		)
 		meshes.solid.set_meta("halos", halos)
 	for part: String in meshes:
-		if meshes[part].get_surface_count() == 0:
+		var is_unused: bool = part == "road" and level in MainBuilding.MODELS.values()
+		if meshes[part].get_surface_count() == 0 or is_unused:
 			continue
 		var path := GrittyBlock.path_to(level) + "_" + part + ".res"
 		ResourceSaver.save(meshes[part], path, ResourceSaver.FLAG_COMPRESS)
-	if home == level:
+	if home == level and level not in MainBuilding.WITHOUT_ADS:
 		_save_ads(level)
 	print("Packed the block")
 	quit()

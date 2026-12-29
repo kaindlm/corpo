@@ -18,6 +18,7 @@ var _buildings := Node3D.new()
 var _halos := Node3D.new()
 var _near: MeshInstance3D
 var _far: MeshInstance3D
+var _below: MeshInstance3D
 var _paving: MeshInstance3D
 var _is_far := true
 var _lit := 1.0
@@ -42,6 +43,7 @@ func show_look(level: String, look: String, corp := "") -> void:
 			old.free()
 	_near = null
 	_far = null
+	_below = null
 	for old in _buildings.get_children():
 		if old != _halos:
 			old.free()
@@ -55,10 +57,10 @@ func show_look(level: String, look: String, corp := "") -> void:
 		_buildings.add_child(_far)
 		if _is_mirrored:
 			# A wet street hides small details, so its reflection always uses the simpler version.
-			var below := _shown(look, "far", level)
-			below.scale.y = -1
-			below.layers = MIRROR_LAYER
-			_buildings.add_child(below)
+			_below = _shown(look, "far", level)
+			_below.scale.y = -1
+			_below.layers = MIRROR_LAYER
+			_buildings.add_child(_below)
 	_show_halos(level)
 	show_far(_is_far)
 	set_lit(_lit)
@@ -74,6 +76,9 @@ func show_far(on: bool) -> void:
 	if _near:
 		_near.visible = not on
 		_far.visible = on
+	if _below:
+		# From far away, only the reflections of the main buildings can be made out.
+		_below.visible = not on
 
 
 ## From 0, a blackout, to 1.
@@ -115,13 +120,22 @@ func _show_halos(level: String) -> void:
 
 
 func _add_halo(at: Vector3, size: Vector2, tint: Color) -> void:
+	_halos.add_child(make_halo(at, size, tint))
+
+
+## A soft glow that always faces the camera.
+static func make_halo(at: Vector3, size: Vector2, tint: Color) -> MeshInstance3D:
 	var material := Shaders.make(Shaders.GLOW)
 	material.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
-	var halo := MeshInstance3D.new()
-	halo.mesh = QuadMesh.new()
-	halo.scale = Vector3(size.x, size.y, 1)
-	halo.position = at
-	halo.material_override = material
-	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	halo.custom_aabb = AABB(-Vector3.ONE, Vector3.ONE * 2)
-	_halos.add_child(halo)
+	return make_sprite(at, size, material)
+
+
+static func make_sprite(at: Vector3, size: Vector2, material: ShaderMaterial) -> MeshInstance3D:
+	var sprite := MeshInstance3D.new()
+	sprite.mesh = QuadMesh.new()
+	sprite.scale = Vector3(size.x, size.y, 1)
+	sprite.position = at
+	sprite.material_override = material
+	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sprite.custom_aabb = AABB(-Vector3.ONE, Vector3.ONE * 2)
+	return sprite

@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dxdcytwxc21rn"
-path.s3tc="res://.godot/imported/autoplay_ads.jpg-e86951236487d5708e286dd2fff7a42b.s3tc.ctex"
-path.etc2="res://.godot/imported/autoplay_ads.jpg-e86951236487d5708e286dd2fff7a42b.etc2.ctex"
+uid="uid://rn4y12ib6bgr"
+path.s3tc="res://.godot/imported/tolerable_ads.jpg-032ff34ac0c5eada6f2142a7497ca91b.s3tc.ctex"
+path.etc2="res://.godot/imported/tolerable_ads.jpg-032ff34ac0c5eada6f2142a7497ca91b.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://game/prototypes/gritty_block/companies/autoplay_ads.jpg"
-dest_files=["res://.godot/imported/autoplay_ads.jpg-e86951236487d5708e286dd2fff7a42b.s3tc.ctex", "res://.godot/imported/autoplay_ads.jpg-e86951236487d5708e286dd2fff7a42b.etc2.ctex"]
+source_file="res://assets/city/buildings/tolerable_ads.jpg"
+dest_files=["res://.godot/imported/tolerable_ads.jpg-032ff34ac0c5eada6f2142a7497ca91b.s3tc.ctex", "res://.godot/imported/tolerable_ads.jpg-032ff34ac0c5eada6f2142a7497ca91b.etc2.ctex"]
 
 [params]
 

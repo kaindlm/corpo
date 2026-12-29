@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://rn4y12ib6bgr"
-path.s3tc="res://.godot/imported/tolerable_ads.jpg-4bd0dd3e4dc8615af38688c7898c1d1a.s3tc.ctex"
-path.etc2="res://.godot/imported/tolerable_ads.jpg-4bd0dd3e4dc8615af38688c7898c1d1a.etc2.ctex"
+uid="uid://p6k8djyp1jew"
+path.s3tc="res://.godot/imported/softglove_ads.jpg-a51713de1c9e3ee9fe64c1162fc59aa1.s3tc.ctex"
+path.etc2="res://.godot/imported/softglove_ads.jpg-a51713de1c9e3ee9fe64c1162fc59aa1.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://game/prototypes/gritty_block/companies/tolerable_ads.jpg"
-dest_files=["res://.godot/imported/tolerable_ads.jpg-4bd0dd3e4dc8615af38688c7898c1d1a.s3tc.ctex", "res://.godot/imported/tolerable_ads.jpg-4bd0dd3e4dc8615af38688c7898c1d1a.etc2.ctex"]
+source_file="res://assets/city/buildings/softglove_ads.jpg"
+dest_files=["res://.godot/imported/softglove_ads.jpg-a51713de1c9e3ee9fe64c1162fc59aa1.s3tc.ctex", "res://.godot/imported/softglove_ads.jpg-a51713de1c9e3ee9fe64c1162fc59aa1.etc2.ctex"]
 
 [params]
 

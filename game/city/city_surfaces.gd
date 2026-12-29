@@ -5,10 +5,11 @@ extends RefCounted
 const Shaders := preload("gritty_shaders.gd")
 const TEXTURES := "res://assets/city/textures/%s_%s.jpg"
 const ADS := "res://assets/city/ads/%s_ads.jpg"
+const BUILDING_ADS := "res://assets/city/buildings/%s_ads.jpg"
 const CORP_ADS := {"lagoon": "lagoon", "bridge": "ninth_bridge"}
 const SCROLL_SECONDS := 16.0
 ## How far from the middle of the city the smog closes in.
-const CLEAR_RADIUS := 125.0
+const CLEAR_RADIUS := 215.0
 
 ## Made once, on another thread, and kept when a new city replaces this one.
 static var _noise := make_noise(0.012, 6, 0.5, 0)
@@ -23,7 +24,8 @@ func _init(mirror: Texture2D) -> void:
 	_mirror = mirror
 
 
-## The materials for each part of a mesh. Signs show the owner's ads, or else those of the area.
+## The materials for each part of a mesh. Signs show the ads of whoever is given: a corp or the
+## company in a main building. Otherwise they show those of the area.
 func dress(mesh: ArrayMesh, level: String, corp := "") -> Array[ShaderMaterial]:
 	var list: Array[ShaderMaterial] = []
 	for i in mesh.get_surface_count():
@@ -87,8 +89,12 @@ func _make(kind: String, level: String, corp: String) -> ShaderMaterial:
 		material.set_shader_parameter("mirror", _mirror)
 		material.set_shader_parameter("is_road", 1.0 if kind == "asphalt" else 0.0)
 		material.set_shader_parameter("own_block_only", 0.0 if kind == "asphalt" else 1.0)
+		material.set_shader_parameter("district", CityLayout.DISTRICT)
 	if code == Shaders.SIGN:
-		material.set_shader_parameter("ads", load(ADS % CORP_ADS.get(corp, level)))
+		var ads: String = ADS % CORP_ADS.get(corp, level)
+		if corp in MainBuilding.MODELS.values():
+			ads = BUILDING_ADS % corp
+		material.set_shader_parameter("ads", load(ads))
 	var look: Dictionary = BlockLooks.LEVELS[level]
 	material.set_shader_parameter("wear", look.wear)
 	material.set_shader_parameter("smog", look.smog)

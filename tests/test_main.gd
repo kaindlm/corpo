@@ -111,7 +111,7 @@ func test_the_map_slides_back_unless_the_player_moved_it() -> void:
 func test_tapping_each_district_finds_it() -> void:
 	for i in Rules.DISTRICTS:
 		assert_eq(CityView.district_at(CityView.place(i)), i)
-	assert_eq(CityView.district_at(Vector3(CityView.BLOCK * 3, 0, 0)), -1)
+	assert_eq(CityView.district_at(Vector3(CityLayout.DISTRICT * 2, 0, 0)), -1)
 
 
 func test_a_fact_explains_itself_without_doing_anything() -> void:

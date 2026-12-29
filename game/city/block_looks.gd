@@ -26,10 +26,10 @@ const SKINS := {
 const BY_INCOME: Array[String] = ["slums", "low", "low_middle", "middle", "high_middle", "high"]
 
 
-## Neighbors with the same income level look different, and an upgrade changes the buildings.
-static func look_for(district: District) -> String:
+## The blocks of a district and those next door look different, and an upgrade changes them.
+static func look_for(district: District, part := 0) -> String:
 	var looks: Array = SKINS[level_for(district)]
-	return looks[(district.index + district.level - 1) % looks.size()]
+	return looks[(district.index + part + district.level - 1) % looks.size()]
 
 
 static func level_for(district: District) -> String:
