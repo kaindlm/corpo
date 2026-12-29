@@ -14,7 +14,7 @@ const CAMERA_DISTANCE := 250.0
 ## How many metres fit on screen before the simpler version of every block takes over.
 const FAR_VIEW := 75.0
 const CLOSEST := 42.0
-const FARTHEST := 320.0
+const FARTHEST := 345.0
 ## The looks around the districts, from the ones that are quickest to draw.
 const AROUND: Array[Array] = [
 	["middle", "supermarket_tower"],
@@ -42,8 +42,9 @@ var _guard := DetailGuard.new()
 var _clock := 0.0
 var _gestures := GestureReader.new()
 var _look: Tween
-## Where the player left the map before it slid to a district.
+## Where the player left the map before it slid to a district, and how much of it was in view.
 var _left_at := Vector3.INF
+var _left_size := 0.0
 
 @onready var camera: MapCamera = $Camera
 
@@ -123,21 +124,31 @@ func select(index: int) -> void:
 
 ## Slides the map until the district sits at this point of the screen.
 func look_at_district(index: int, screen: Vector2) -> void:
-	if _left_at == Vector3.INF:
-		_left_at = camera.position
+	_remember()
 	_slide_to(camera.position + place(index) - camera.ground_at(screen))
+
+
+## Slides and zooms out until all of these districts sit in this area, unless they already do.
+func look_over(districts: Array, area: Rect2) -> void:
+	var box := Rect2(middle(districts[0]), Vector2.ZERO)
+	for index: int in districts:
+		box = box.expand(middle(index))
+	if area.encloses(box):
+		return
+	_remember()
+	var wanted := camera.size * maxf(1, maxf(box.size.x / area.size.x, box.size.y / area.size.y))
+	wanted = minf(wanted, FARTHEST)
+	# Zooming keeps the middle of the screen where it is and stretches everything around it.
+	var center := camera.ground_at(get_viewport().get_visible_rect().get_center())
+	var there := center + (camera.ground_at(area.get_center()) - center) * wanted / camera.size
+	_slide_to(camera.position + camera.ground_at(box.get_center()) - there, wanted)
 
 
 ## Slides back after look_at_district, unless the player has moved the map since.
 func look_back() -> void:
 	if _left_at != Vector3.INF:
-		_slide_to(_left_at)
+		_slide_to(_left_at, _left_size)
 		_left_at = Vector3.INF
-
-
-## Where the front corner of a district is on the screen.
-func front_corner(index: int) -> Vector2:
-	return camera.unproject_position(place(index) + Vector3(36, 0, 36))
 
 
 ## Where the middle of a district is on the screen.
@@ -178,11 +189,18 @@ func _take_over() -> void:
 		_look.kill()
 
 
-func _slide_to(target: Vector3) -> void:
+func _remember() -> void:
+	if _left_at == Vector3.INF:
+		_left_at = camera.position
+		_left_size = camera.size
+
+
+func _slide_to(target: Vector3, view := camera.size) -> void:
 	if _look:
 		_look.kill()
 	_look = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_look.tween_property(camera, "position", target, LOOK_TIME)
+	_look.parallel().tween_property(camera, "size", view, LOOK_TIME)
 
 
 ## Draws the city upside down at half size. The wet streets read that picture.

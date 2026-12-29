@@ -40,7 +40,7 @@ func _start_by_touch() -> void:
 
 func test_the_main_button_goes_through_the_alerts_and_ends_the_quarter() -> void:
 	await _start_by_touch()
-	assert_true(_main._sheet.visible, "the first alert is open")
+	assert_true(_main._strip.visible, "the first alert is open")
 	for i in 12:
 		if _main.state.turn == 2:
 			break
@@ -55,7 +55,7 @@ func test_a_waiting_alert_opens() -> void:
 	await wait_process_frames(2)
 	await _tap_on(_main._hud._turn)
 	assert_eq(_main._showing, Main.Showing.ALERT)
-	assert_true(_main._sheet.visible)
+	assert_true(_main._strip.visible)
 
 
 func test_every_button_on_the_left_opens_its_panel() -> void:
@@ -104,9 +104,46 @@ func test_the_map_opens_a_district_and_closes_a_panel() -> void:
 	await _tap(_main.city.camera.unproject_position(_main.city.place(4)))
 	assert_eq(_main._showing, Main.Showing.DISTRICT)
 	assert_eq(_main._district, 4)
-	_main.open_research()
 	# The map is still sliding to the district, which would undo the move below.
 	await wait_seconds(CityView.LOOK_TIME + 0.2)
 	_main.city.camera.position += Vector3(500, 0, 500)
 	await _tap(Vector2(_main._ui.size.x - 150, 200))
-	assert_false(_main._sheet.visible)
+	assert_false(_main._strip.visible)
+
+
+func test_a_move_on_the_strip_asks_first() -> void:
+	await _start_by_touch()
+	_main.state.player().cash = 500
+	_main.state.player().materials = 50
+	_main.open_district(8)
+	await wait_process_frames(40)
+	var level := _main.state.districts[8].level
+	await _tap_on(_find("Upgrade"))
+	assert_true(_main._notes.is_open())
+	assert_eq(_main.state.districts[8].level, level)
+	await _tap(Vector2(_main._ui.size.x - 150, 200))
+	assert_false(_main._notes.is_open(), "a tap beside it changes nothing")
+	assert_eq(_main._showing, Main.Showing.DISTRICT)
+	await _tap_on(_find("Upgrade"))
+	await _tap_on(_main._notes._row.button)
+	assert_eq(_main.state.districts[8].level, level + 1)
+	assert_false(_main._notes.is_open())
+	assert_true(_main._strip.visible, "the strip stays open")
+
+
+func test_a_service_changes_with_one_tap() -> void:
+	await _start_by_touch()
+	_main.open_district(8)
+	await wait_process_frames(40)
+	await _tap_on(_find("Ads in dreams"))
+	assert_eq(_main.state.districts[8].tier, 3)
+	assert_eq(_main._showing, Main.Showing.DISTRICT)
+
+
+func test_figures_at_the_top_explain_themselves() -> void:
+	await _start_by_touch()
+	_main.close_sheet()
+	await wait_process_frames(2)
+	await _tap_on(_fact("Science"))
+	assert_true(_main._notes.is_open())
+	assert_eq(_main._showing, Main.Showing.NOTHING, "the map did not get the tap")

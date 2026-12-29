@@ -9,9 +9,6 @@ OUTPUT = Path(__file__).resolve().parents[2] / "assets/icons"
 
 # Paths on a 24 by 24 grid.
 ICONS = {
-    "anger": (
-        "M12 3a9 9 0 1 0 .01 0zM7.8 8.6l2.8 1.6M16.2 8.6l-2.8 1.6M8.4 16.6c.9-1.6 2.1-2.2 3.6-2.2s2.7.6 3.6 2.2"
-    ),
     "ballot": "M4 11h16v10H4zM8 11V3h8v8M9.5 15h5",
     "bill": "M6 3h12v18l-3-2-3 2-3-2-3 2zM9.5 8h5M9.5 12h5",
     "box": "M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9",
@@ -43,6 +40,7 @@ ICONS = {
     "lot": "M4 4h16v16H4zM4 20 20 4",
     "media": "M3 5h18v12H3zM8 21h8",
     "menu": "M3 6.5h18M3 12h18M3 17.5h18",
+    "more": "M9 4H4v5M15 20h5v-5M4 4l6 6M20 20l-6-6",
     "music": "M9 18V5l11-2v13M9 18a2.5 2.5 0 1 1-.01-1M20 16a2.5 2.5 0 1 1-.01-1",
     "people": (
         "M9 5a3.5 3.5 0 1 0 .01 0zM2 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5M16 5.3a3.3 3.3 0 0 1 0 6.4M18 14c2.5.8 4 3 4 6"
@@ -70,13 +68,29 @@ ICONS = {
     "wall": "M3 5h18v14H3zM3 12h18M9 5v7M15 12v7",
     "wallet": "M4 7.5h16V19H4zM4 7.5L16 4v3.5M15.5 13.2v.1",
 }
+# Solid shapes. The gaps between the fingers and around the thumb are left open.
+SOLID = {
+    "anger": (
+        "M3.9 5.4a1.75 1.75 0 0 1 3.5 0V9.8H3.9zM8.2 4a1.75 1.75 0 0 1 3.5 0V9.8H8.2z"
+        "M12.5 4.2a1.75 1.75 0 0 1 3.5 0V9.8H12.5z"
+        "M16.8 5.9a1.75 1.75 0 0 1 3.5 0V13c0 2.2-1 3.7-2.5 4.8V22.5H7.2V17.7"
+        "C5.1 16.5 3.9 14.8 3.9 12.4V10.7H13.7a1.7 1.7 0 0 1 0 3.4H10.3V15"
+        "H13.9a2.6 2.6 0 0 0 2.5-3.2c.2-.4.4-.8.4-1.3z"
+    ),
+}
 SVG = (
     '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" '
     'fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" '
     'stroke-linecap="round"><path d="%s"/></svg>\n'
+)
+SOLID_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" '
+    'fill="#fff"><path d="%s"/></svg>\n'
 )
 
 if __name__ == "__main__":
     OUTPUT.mkdir(parents=True, exist_ok=True)
     for name, path in ICONS.items():
         (OUTPUT / f"{name}.svg").write_text(SVG % path, encoding="utf-8")
+    for name, path in SOLID.items():
+        (OUTPUT / f"{name}.svg").write_text(SOLID_SVG % path, encoding="utf-8")

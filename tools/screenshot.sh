@@ -10,7 +10,7 @@ rm -rf build/screens && mkdir build/screens
 for part in 1 2 3; do
   # Each part needs its own data folder, or they read each other's half-written shader cache.
   mkdir -p "build/data-$part"
-  XDG_DATA_HOME="$ROOT/build/data-$part" timeout 240 xvfb-run -a -s "-screen 0 1560x720x24" "$GODOT" --path . --audio-driver Dummy \
+  XDG_DATA_HOME="$ROOT/build/data-$part" timeout 360 xvfb-run -a -s "-screen 0 1560x720x24" "$GODOT" --path . --audio-driver Dummy \
     --rendering-method gl_compatibility --resolution 1560x720 --fixed-fps 60 \
     -s res://tools/screenshot.gd -- "$part/3" > "build/screens-$part.log" 2>&1 &
   parts[part]=$!

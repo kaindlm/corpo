@@ -1,6 +1,6 @@
 class_name ElectionSheet
 extends RefCounted
-## Fills a sheet with the next election and how much influence the player puts into it.
+## Fills a full screen with the next election and how much influence the player puts into it.
 
 const CHOICES := {0: "Spend nothing", 50: "Spend half", 100: "Spend it all"}
 

@@ -8,6 +8,7 @@ func test_hire_a_team_and_fight_a_war() -> void:
 	state.player().cash = 500
 	state.turn = Rules.FIRST_WAR_TURN
 	_main.open_district(0)
+	_main.open_details()
 	assert_true(_find("Fight for it").disabled)
 	assert_string_contains(_fact("Fight for it").note, "need a merc team")
 	_main.open_mercs()
@@ -17,7 +18,7 @@ func test_hire_a_team_and_fight_a_war() -> void:
 	assert_eq(state.player().team_level, 2)
 	assert_eq(state.player().plan, "raid")
 	_main.open_district(0)
-	_press("Fight for it")
+	_take("Fight for it")
 	assert_eq(state.war.target, 0)
 	_main.open_mercs()
 	assert_eq(_fact("War aim").text, state.districts[0].title())

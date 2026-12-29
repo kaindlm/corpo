@@ -4,13 +4,18 @@ extends PanelContainer
 ## explains it without doing anything.
 
 const SIDE := 14
+const CELL_SIDE := 10
 
 var title: String
 var button := Button.new()
 var content: BoxContainer
+## Its explanation and its price, if "listed" made it.
+var about: Fact
+var price_words := ""
 ## The advisor's lines about why the row is grayed out, the most important first.
 var refusals: Array[String] = []
 
+var _padding := MarginContainer.new()
 var _price: Label
 var _pressed_at := Vector2.INF
 
@@ -35,27 +40,29 @@ func _init(
 	button.add_theme_stylebox_override("pressed", held)
 	button.mouse_filter = Control.MOUSE_FILTER_PASS
 	button.disabled = disabled
-	button.pressed.connect(action)
+	if action.is_valid():
+		button.pressed.connect(action)
 	add_child(button)
 	content = Look.column(0) if stacked else Look.row(6)
-	var padding := MarginContainer.new()
-	padding.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	padding.add_theme_constant_override("margin_right", SIDE)
+	_padding.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_padding.add_theme_constant_override("margin_right", SIDE)
 	if stacked:
-		padding.add_theme_constant_override("margin_left", SIDE)
-		padding.add_theme_constant_override("margin_top", SIDE)
-		padding.add_theme_constant_override("margin_bottom", SIDE)
-	padding.add_child(content)
-	add_child(padding)
+		_padding.add_theme_constant_override("margin_left", SIDE)
+		_padding.add_theme_constant_override("margin_top", SIDE)
+		_padding.add_theme_constant_override("margin_bottom", SIDE)
+	_padding.add_child(content)
+	add_child(_padding)
 
 
 ## An icon that explains the row, its name, some facts and what it costs.
 static func listed(
-	about: Fact, action: Callable, facts: Array, figure: String, disabled := false
+	explains: Fact, action: Callable, facts: Array, figure: String, disabled := false
 ) -> ActionRow:
-	var made := ActionRow.new(about.title, action, disabled)
-	Look.color_button(about, Look.quiet if disabled else Look.me)
-	made.content.add_child(about)
+	var made := ActionRow.new(explains.title, action, disabled)
+	made.about = explains
+	made.price_words = figure
+	Look.color_button(explains, Look.quiet if disabled else Look.me)
+	made.content.add_child(explains)
 	made.content.add_child(made._name_label())
 	for fact: Fact in facts:
 		made.content.add_child(fact)
@@ -86,6 +93,31 @@ func explain() -> void:
 			if fact is Fact and fact.title == "Materials":
 				Look.color_button(fact, Look.WARNING)
 	get_tree().call_group(Advisor.GROUP, "say", refusals[0])
+
+
+## Turns it into a cell of the strip, which has a line on its left instead of a frame.
+func as_cell(first := false) -> ActionRow:
+	var frame: Frame = button.get_theme_stylebox("normal")
+	var chosen := frame.fill == Look.me
+	for state: String in ["normal", "hover", "disabled", "pressed"]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Look.me if chosen else Color.TRANSPARENT
+		if state == "pressed":
+			box.bg_color = Look.me.darkened(0.2) if chosen else Look.track
+		box.border_color = Look.line
+		box.set_border_width(SIDE_LEFT, 0 if first else 2)
+		button.add_theme_stylebox_override(state, box)
+	for edge: String in ["left", "right", "top", "bottom"]:
+		_padding.add_theme_constant_override("margin_" + edge, CELL_SIDE)
+	return self
+
+
+## Makes all of it one button. Only for a place that already shows what the facts explain.
+func join() -> ActionRow:
+	for fact in content.get_children():
+		if fact is Fact:
+			fact.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return self
 
 
 func add_name() -> ActionRow:

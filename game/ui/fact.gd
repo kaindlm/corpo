@@ -15,7 +15,8 @@ func _init(
 ) -> void:
 	title = name_of_it
 	note = explanation
-	icon = Look.icon(icon_name)
+	if icon_name:
+		icon = Look.icon(icon_name)
 	text = figure
 	custom_minimum_size = Vector2(Look.TOUCH, Look.TOUCH)
 	mouse_filter = Control.MOUSE_FILTER_PASS
@@ -41,7 +42,7 @@ func resize(icon_size: int, text_size: int, font: Font = Look.TEXT_BOLD) -> Fact
 	# A button only centers its icon and its text apart, so the margins center them together.
 	var width := float(icon_size)
 	if text:
-		width += 8 + font.get_string_size(text, 0, -1, text_size).x
+		width += (8 if icon else 0) + font.get_string_size(text, 0, -1, text_size).x
 	var side := maxf(6, (Look.TOUCH - width) / 2)
 	var margins := StyleBoxEmpty.new()
 	margins.content_margin_left = side

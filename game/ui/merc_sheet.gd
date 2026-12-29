@@ -1,6 +1,6 @@
 class_name MercSheet
 extends RefCounted
-## Fills a sheet with the player's merc team and the war.
+## Fills a full screen with the player's merc team and the war.
 
 const PLAN_ICONS := {"press": "press", "raid": "raid", "guard": "security"}
 
@@ -9,9 +9,11 @@ static func fill(sheet: Sheet, state: GameState, act: Callable) -> void:
 	var player := state.player()
 	if player.team_level == 0:
 		sheet.heading("Mercs")
+		sheet.split()
 		sheet.add(_levels(state))
 		if state.is_at_war():
 			_score(sheet, state)
+		sheet.next_column()
 		sheet.add(_hire(player, act))
 		return
 	var note := "What the team costs each quarter. If you can't pay, it loses a level."

@@ -2,6 +2,12 @@ extends AppTest
 ## The advisor says what is missing, and nothing else.
 
 
+func _open_details() -> void:
+	var mine: District = _main.state.owned_by(_main.state.player())[0]
+	_main.open_district(mine.index)
+	_main.open_details()
+
+
 func _row(title: String) -> ActionRow:
 	for row: ActionRow in _main._sheet.find_children("*", "ActionRow", true, false):
 		if row.title == title:
@@ -36,17 +42,16 @@ func test_the_lips_follow_the_words_on_screen() -> void:
 func test_an_upgrade_names_the_cash_before_the_materials() -> void:
 	_start()
 	var player := _main.state.player()
-	var mine: District = _main.state.owned_by(player)[0]
 	player.cash = 0
 	player.materials = 0
-	_main.open_district(mine.index)
+	_open_details()
 	assert_eq(_row("Upgrade").refusals, ["cash", "materials"] as Array[String])
 	assert_eq(_say(_row("Upgrade")), "cash")
 	player.cash = 5000
-	_main.open_district(mine.index)
+	_open_details()
 	assert_eq(_say(_row("Upgrade")), "materials")
 	player.materials = 500
-	_main.open_district(mine.index)
+	_open_details()
 	assert_eq(_row("Upgrade").refusals.size(), 0)
 
 
@@ -101,7 +106,7 @@ func test_the_advisor_leaves_by_itself_and_stays_clear_of_the_panel() -> void:
 	await wait_until(func() -> bool: return _main._advisor.visible, 5)
 	await wait_process_frames(3)
 	var card := _main._advisor.get_global_rect()
-	assert_false(card.intersects(_main._sheet.get_global_rect()))
+	assert_false(card.intersects(_main._strip.get_global_rect()))
 	assert_false(card.intersects(_main._hud._turn.get_global_rect()))
 	assert_lt(card.size.y, Advisor.FACE.y + Advisor.WORDS_HEIGHT + 20)
 	assert_true(Rect2(Vector2.ZERO, _main._ui.size).encloses(card))

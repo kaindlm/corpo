@@ -2,10 +2,8 @@ class_name Main
 extends Node
 ## Connects the rules, the city and the interface, and saves after every move.
 
-enum Showing { NOTHING, ALERT, DISTRICT, RESEARCH, RIVAL, MERCS, ELECTION, MENU }
+enum Showing { NOTHING, ALERT, DISTRICT, RESEARCH, RIVAL, MERCS, ELECTION, MENU, DETAILS }
 
-## Moves districts down a little on the screen, because their towers reach up.
-const LABEL_ROOM := 40.0
 const NOTICE_TIME := 3.0
 const NOTICE_WIDTH := 560.0
 ## Tapping quickly through the alerts must not also end the turn.
@@ -22,6 +20,7 @@ var _district := -1
 var _turn_ready_at := 0
 var _screen: FullScreen
 var _hud: Hud
+var _strip := Strip.new()
 var _sheet := Sheet.new()
 var _notes: Notes
 var _advisor := Advisor.new()
@@ -39,10 +38,11 @@ var _notice_timer := Timer.new()
 func _ready() -> void:
 	Look.use_corp("lagoon")
 	_dress()
+	_ui.add_child(_strip)
 	_ui.add_child(_sheet)
 	_ui.add_child(_advisor)
 	_build_notice()
-	_sheet.closed.connect(close_sheet)
+	_sheet.closed.connect(_go_back)
 	city.district_tapped.connect(open_district)
 	city.ground_tapped.connect(close_sheet)
 	get_viewport().size_changed.connect(_fit)
@@ -62,7 +62,15 @@ func _notification(what: int) -> void:
 		elif _showing == Showing.NOTHING:
 			get_tree().quit()
 		else:
-			close_sheet()
+			_go_back()
+
+
+## Closes what is open. The details of a district lie over its strip.
+func _go_back() -> void:
+	if _showing == Showing.DETAILS:
+		open_district(_district)
+	else:
+		close_sheet()
 
 
 func show_start() -> void:
@@ -128,8 +136,10 @@ func open_next_alert() -> void:
 	var about: Variant = state.alerts[0].get("goto")
 	if about is int:
 		_look_at(about)
+	elif state.alerts[0].has("earned"):
+		_look_over(state.alerts[0].earned.districts.keys())
 	else:
-		city.select(-1)
+		_select(-1)
 
 
 func open_district(index: int) -> void:
@@ -138,6 +148,10 @@ func open_district(index: int) -> void:
 	_district = index
 	_open(Showing.DISTRICT)
 	_look_at(index)
+
+
+func open_details() -> void:
+	_open(Showing.DETAILS)
 
 
 func open_research() -> void:
@@ -162,10 +176,12 @@ func open_menu() -> void:
 
 func close_sheet() -> void:
 	_showing = Showing.NOTHING
+	_strip.hide()
 	_sheet.hide()
-	city.select(-1)
+	_select(-1)
 	city.look_back()
 	if state:
+		_hud.show()
 		_hud.show_turn(state, false)
 
 
@@ -184,7 +200,6 @@ func act(move: Callable, builds: bool) -> void:
 func refresh() -> void:
 	city.show_state(state)
 	_hud.show_state(state)
-	_hud.show_turn(state, false)
 	if state.is_over():
 		SaveFile.delete_game(save_path)
 	else:
@@ -213,29 +228,31 @@ func _open_alert_subject() -> void:
 
 func _open(what: Showing, keep_scroll := false) -> void:
 	_showing = what
-	if what != Showing.DISTRICT:
-		city.select(-1)
-	_fill_sheet(keep_scroll)
-	_sheet.show()
-	var tab := Hud.Tab.NONE
-	if what == Showing.RESEARCH:
-		tab = Hud.Tab.RESEARCH
-	elif what == Showing.RIVAL:
-		tab = Hud.Tab.RIVAL
-	elif what == Showing.MERCS:
-		tab = Hud.Tab.MERCS
-	elif what == Showing.ELECTION:
-		tab = Hud.Tab.ELECTION
-	_hud.show_turn(state, what == Showing.ALERT, tab)
+	if what not in [Showing.DISTRICT, Showing.DETAILS]:
+		_select(-1)
+	_fill(keep_scroll)
+	var on_map := what in [Showing.ALERT, Showing.DISTRICT]
+	_strip.visible = on_map
+	_sheet.visible = not on_map
+	_hud.visible = on_map
+	_hud.show_turn(state, what == Showing.ALERT)
 	_fit.call_deferred()
 
 
-func _fill_sheet(keep_scroll := false) -> void:
+func _select(index: int) -> void:
+	city.select(index)
+	_hud.select(index)
+
+
+func _fill(keep_scroll := false) -> void:
+	_strip.clear()
 	_sheet.clear(keep_scroll)
 	match _showing:
 		Showing.ALERT:
-			AlertSheet.fill(_sheet, state, answer_alert, _open_alert_subject)
+			AlertStrip.fill(_strip, state, answer_alert, _open_alert_subject)
 		Showing.DISTRICT:
+			DistrictStrip.fill(_strip, state, state.districts[_district], act, open_details)
+		Showing.DETAILS:
 			DistrictSheet.fill(_sheet, state, state.districts[_district], act)
 		Showing.RESEARCH:
 			CorpSheets.research(_sheet, state, act)
@@ -249,24 +266,38 @@ func _fill_sheet(keep_scroll := false) -> void:
 			CorpSheets.menu(_sheet, _toggle_music, show_start)
 
 
-## Centers a district in the part of the map that the sheet leaves free.
+## Centers a district in the part of the map that the strip leaves free.
 func _look_at(index: int) -> void:
-	city.select(index)
-	# The sheet knows its height once its text has wrapped.
+	_select(index)
+	var free := await _open_map()
+	if free.has_area():
+		city.look_at_district(index, free.get_center())
+
+
+## Makes sure that these districts are all in view.
+func _look_over(districts: Array) -> void:
+	_select(-1)
+	var free := await _open_map()
+	if free.has_area():
+		city.look_over(districts, free.grow(-MapLabel.ROOM))
+
+
+## Where the map is free of the interface. Empty if the strip has closed.
+func _open_map() -> Rect2:
+	# The strip knows its height once its text has wrapped.
 	for i in 3:
 		await get_tree().process_frame
-	if state == null or not _sheet.visible:
-		return
+	if state == null or not _strip.visible:
+		return Rect2()
 	var free := _hud.free_area()
-	var x := (_sheet.position.x + _sheet.size.x + free.end.x) / 2
-	var y := (free.position.y + free.end.y - Hud.TURN_SIZE.y) / 2
-	city.look_at_district(index, Vector2(x, y + LABEL_ROOM))
+	free.end.y = _strip.position.y
+	return free
 
 
 func _toggle_music() -> void:
 	SaveFile.set_music_on(not SaveFile.is_music_on())
 	_music.playing = SaveFile.is_music_on()
-	_fill_sheet()
+	_fill()
 
 
 func _finish_if_over() -> bool:
@@ -334,6 +365,8 @@ func _dress() -> void:
 	_ui.theme = Look.theme()
 	if _hud:
 		_hud.queue_free()
+		# Until it is gone, it would still answer to taps.
+		_notes.remove_from_group(Fact.NOTES)
 		_notes.queue_free()
 	_hud = Hud.new()
 	_hud.menu_pressed.connect(open_menu)
@@ -346,6 +379,7 @@ func _dress() -> void:
 	_ui.move_child(_hud, 0)
 	_notes = Notes.new()
 	_ui.add_child(_notes)
+	_advisor.move_to_front()
 
 
 ## Places everything inside the safe area. Both sides keep the same distance, so nothing moves when
@@ -363,16 +397,18 @@ func _fit() -> void:
 	_hud.fit_screen(safe)
 	if _screen:
 		_screen.fit_screen(safe, screen)
+	_sheet.fit_screen(safe, screen)
 	var free := _hud.free_area()
-	var beside_turn := free.size.x - Hud.TURN_SIZE.x - Look.GAP
-	_sheet.has_room_for_two = beside_turn >= Sheet.WIDE * 0.9
-	var width := minf(Sheet.WIDE if _sheet.is_wide else Sheet.NARROW, beside_turn)
-	_sheet.position = free.position
-	_sheet.fit(width, free.size.y)
-	_advisor.size = Vector2(Hud.TURN_SIZE.x, 0)
+	var beside_turn := free
+	beside_turn.size.x -= Hud.TURN_SIZE.x + Look.GAP
+	_strip.fit(free if _strip.is_wide else beside_turn)
+	_advisor.size = Vector2(Advisor.FACE.x, 0)
+	var floor_of_it := _hud.turn_top()
+	if _strip.visible:
+		floor_of_it = minf(floor_of_it, _strip.position.y)
 	_advisor.position = (
-		free.end - Hud.TURN_SIZE - Vector2(0, _advisor.get_minimum_size().y + Look.GAP)
+		Vector2(free.end.x, floor_of_it - Look.GAP) - _advisor.get_combined_minimum_size()
 	)
-	var left := free.position.x + (width + Look.GAP if _sheet.visible else 0.0)
-	_notice_box.size.x = minf(NOTICE_WIDTH, free.end.x - left)
+	_notes.right_edge = _advisor.position.x - Look.GAP
+	_notice_box.size.x = minf(NOTICE_WIDTH, free.size.x)
 	_notice_box.position = Vector2(free.end.x - _notice_box.size.x, free.position.y)

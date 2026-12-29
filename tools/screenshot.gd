@@ -16,9 +16,12 @@ var _screens := {
 	"start": func(_main: Main) -> void: pass,
 	"saved": _open_saved_start,
 	"city": func(main: Main) -> void: main.close_sheet(),
-	"alert": func(main: Main) -> void: main.open_next_alert(),
+	"alert": _open_news,
 	"decision": _open_decision,
+	"results": _open_results,
 	"district": func(main: Main) -> void: main.open_district(8),
+	"details": _open_details,
+	"offer": _open_offer,
 	"lot": func(main: Main) -> void: main.open_district(6),
 	"rival_district": func(main: Main) -> void: main.open_district(0),
 	"research": func(main: Main) -> void: main.open_research(),
@@ -90,9 +93,11 @@ func _open_advisor(main: Main) -> void:
 	main.state.player().materials = 0
 	main.state.player().cash = 200
 	main.open_district(8)
-	for row: ActionRow in main._sheet.find_children("*", "ActionRow", true, false):
-		if row.title == "Upgrade":
-			row.explain()
+	for i in 4:
+		await process_frame
+	_cell(main, "Upgrade").button.pressed.emit()
+	for row: ActionRow in main._notes.find_children("*", "ActionRow", true, false):
+		row.explain()
 	while not main._advisor.visible:
 		await process_frame
 	assert(frames != null)
@@ -134,8 +139,39 @@ func _busy_city() -> GameState:
 	return state
 
 
-func _open_note(main: Main) -> void:
+func _open_news(main: Main) -> void:
+	main.play(GameState.start("lagoon", 1))
+
+
+func _open_results(main: Main) -> void:
+	main.state.alerts = main.state.alerts.slice(0, 1)
+	main.open_next_alert()
+
+
+func _open_details(main: Main) -> void:
 	main.open_district(8)
+	main.open_details()
+
+
+## The upgrade, after tapping it on the strip.
+func _open_offer(main: Main) -> void:
+	main.state.player().cash = 184
+	main.refresh()
+	main.open_district(8)
+	for i in 4:
+		await process_frame
+	_cell(main, "Upgrade").button.pressed.emit()
+
+
+func _cell(main: Main, title: String) -> ActionRow:
+	for row: ActionRow in main.find_children("*", "ActionRow", true, false):
+		if row.title == title and row.is_visible_in_tree():
+			return row
+	return null
+
+
+func _open_note(main: Main) -> void:
+	_open_details(main)
 	for i in 4:
 		await process_frame
 	var facts := main.find_children("*", "Button", true, false).filter(

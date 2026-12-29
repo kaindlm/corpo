@@ -1,6 +1,6 @@
 class_name DistrictSheet
 extends RefCounted
-## Fills a sheet with one district and everything the player can do there.
+## Fills a full screen with everything about one district. DistrictStrip shows it in short.
 ## "act" takes a Callable that makes a move and says whether it worked.
 
 const BIG_ICON := 46
@@ -12,10 +12,8 @@ static func fill(sheet: Sheet, state: GameState, district: District, act: Callab
 	var speaker := "%s, resident" % Residents.resident(district)
 	var facts: Array[Fact] = [Fact.new("talk", "", speaker, Residents.thought(district))]
 	if district.is_vacant():
-		var price := Look.money(Economy.price(state, state.player(), district))
 		var stock := str(Rules.BUILD_MATERIALS)
 		facts.append(Fact.new("box", stock, "Materials", "What it takes to build here."))
-		facts.append(Fact.new("tag", price, "Price", "What it costs to build here."))
 	else:
 		var industry: Dictionary = Rules.INDUSTRIES[district.industry]
 		var level := "%d/%d" % [district.level, Rules.MAX_LEVEL]
@@ -24,20 +22,20 @@ static func fill(sheet: Sheet, state: GameState, district: District, act: Callab
 		if district.owner == GameState.RIVAL:
 			var service := "Residents pay for this: %s." % district.tier_name().to_lower()
 			facts.append(Fact.new("bill", "", "Service", service))
-	sheet.heading(district.title(), facts, true, color)
+	sheet.heading(district.title(), facts, color)
 	if district.is_vacant():
 		_build(sheet, state, district, act)
 		return
-	if district.owner != District.NOBODY:
-		sheet.split()
-	sheet.facts(_traits(state, district))
+	sheet.split()
+	sheet.facts(traits(state, district))
 	_figures(sheet, state, district, color)
 	if district.owner == GameState.PLAYER:
 		_mine(sheet, state, district, act)
 	elif district.owner == GameState.RIVAL:
 		_theirs(sheet, state, district, act)
 	else:
-		_for_sale(sheet, state, district, act)
+		sheet.next_column()
+		sheet.add(buy_row(state, district, act))
 
 
 ## What an industry does besides earning money, as an icon and a figure.
@@ -54,7 +52,7 @@ static func effect_fact(industry: String, level := 1, color := Look.text) -> Fac
 	return Fact.new(part[0], part[1], "Effect", Rules.INDUSTRIES[industry].effect, color)
 
 
-static func _traits(state: GameState, district: District) -> Array[Fact]:
+static func traits(state: GameState, district: District) -> Array[Fact]:
 	var people := "%dk" % roundi(district.population / 1000.0)
 	var homes := "There are homes for %dk. " % roundi(Economy.homes(district) / 1000.0)
 	homes += "Empty homes cut income, and people leave from %d anger." % Rules.PROTEST
@@ -91,7 +89,7 @@ static func _figures(sheet: Sheet, state: GameState, district: District, color: 
 	var income := Economy.income(state, district)
 	var about := "What it earns a quarter at this service."
 	if for_sale:
-		income = _income_if_bought(state, district, district.industry)
+		income = income_if_bought(state, district, district.industry)
 		about = "What it would earn you a quarter at the lowest service."
 	elif district.anger >= Rules.STRIKE:
 		about = "It is on strike until anger is below %d." % Rules.STRIKE
@@ -112,12 +110,12 @@ static func _figures(sheet: Sheet, state: GameState, district: District, color: 
 		mood = (
 			"It will be %d or more next quarter, so the district earns 25%% less." % Rules.PROTEST
 		)
-	var now_color := _loud(district.anger)
+	var now_color := Strip.loud(district.anger)
 	row.add_child(_big("anger", str(district.anger), "Anger", mood, now_color))
 	if not for_sale:
 		var arrow := Look.label(" →", 44, Look.quiet, Look.DISPLAY)
 		row.add_child(arrow)
-		var after := Look.label(" %d" % next, Look.FIGURE, _loud(next), Look.DISPLAY_BOLD)
+		var after := Look.label(" %d" % next, Look.FIGURE, Strip.loud(next), Look.DISPLAY_BOLD)
 		row.add_child(after)
 	sheet.add(row)
 	var meter := Look.column(0)
@@ -154,7 +152,6 @@ static func _thresholds(worst: int) -> Control:
 
 
 static func _mine(sheet: Sheet, state: GameState, district: District, act: Callable) -> void:
-	var player := state.player()
 	var services := Look.column(8)
 	var headings := Look.row(0)
 	headings.add_child(Look.space())
@@ -171,11 +168,15 @@ static func _mine(sheet: Sheet, state: GameState, district: District, act: Calla
 	services.add_child(headings)
 	for tier in Rules.TIER_INCOME.size():
 		services.add_child(_service(state, district, tier, act))
-	# With one column the services come first, because they matter most.
-	if not sheet.is_wide:
-		sheet.add(services)
 	if district.level < Rules.MAX_LEVEL:
-		sheet.add(_upgrade(state, district, act))
+		sheet.add(upgrade_row(state, district, act))
+	sheet.add(campaign_row(state, district, act))
+	sheet.next_column()
+	sheet.add(services)
+
+
+static func campaign_row(state: GameState, district: District, act: Callable) -> ActionRow:
+	var player := state.player()
 	var calm := Economy.campaign_calm(player)
 	var can := Actions.can_campaign(player, district)
 	var about := "An apology campaign calms people now. You can run one a quarter."
@@ -185,22 +186,17 @@ static func _mine(sheet: Sheet, state: GameState, district: District, act: Calla
 		about = "Nobody here is angry."
 	elif not can:
 		about = "You can't afford it yet."
-	sheet.add(
-		(
-			ActionRow
-			. listed(
-				Fact.new("horn", "", "Apologize", about),
-				act.bind(Actions.campaign.bind(player, district), false),
-				[Fact.new("anger", Look.change(-calm), "Anger", "Taken off now.")],
-				Look.money(Economy.campaign_cost(player, district)),
-				not can
-			)
-			. refuse(Refusals.campaign(player, district))
+	return (
+		ActionRow
+		. listed(
+			Fact.new("horn", "", "Apologize", about),
+			act.bind(Actions.campaign.bind(player, district), false),
+			[Fact.new("anger", Look.change(-calm), "Anger", "Taken off now.")],
+			Look.money(Economy.campaign_cost(player, district)),
+			not can
 		)
+		. refuse(Refusals.campaign(player, district))
 	)
-	if sheet.is_wide:
-		sheet.next_column()
-		sheet.add(services)
 
 
 static func _service(state: GameState, district: District, tier: int, act: Callable) -> ActionRow:
@@ -224,7 +220,7 @@ static func _service(state: GameState, district: District, tier: int, act: Calla
 	return row
 
 
-static func _upgrade(state: GameState, district: District, act: Callable) -> ActionRow:
+static func upgrade_row(state: GameState, district: District, act: Callable) -> ActionRow:
 	var player := state.player()
 	var can := Actions.can_upgrade(player, district)
 	var materials := Rules.UPGRADE_MATERIALS[district.level]
@@ -259,67 +255,74 @@ static func _upgrade(state: GameState, district: District, act: Callable) -> Act
 	)
 
 
-static func _for_sale(sheet: Sheet, state: GameState, district: District, act: Callable) -> void:
+static func buy_row(state: GameState, district: District, act: Callable) -> ActionRow:
 	var player := state.player()
-	var refuses := district.refuses(player.index, state.turn)
 	var can := Actions.can_buy(state, player, district)
 	var about := "The district is yours at once, at the lowest service."
 	var facts: Array[Fact] = []
-	if refuses:
+	if district.refuses(player.index, state.turn):
 		about = "They won't deal with you until Q%d." % district.grudge_until
 		var until := "Q%d" % district.grudge_until
 		facts.append(Fact.new("clock", until, "Grudge", about, Look.WARNING))
 	elif not can:
 		about = "You can't afford it yet."
-	sheet.add(
-		(
-			ActionRow
-			. listed(
-				Fact.new("tag", "", "Buy the district", about),
-				act.bind(Actions.buy.bind(state, player, district), true),
-				facts,
-				Look.money(Economy.price(state, player, district)),
-				not can
-			)
-			. refuse(Refusals.buy(state, player, district))
+	return (
+		ActionRow
+		. listed(
+			Fact.new("tag", "", "Buy the district", about),
+			act.bind(Actions.buy.bind(state, player, district), true),
+			facts,
+			Look.money(Economy.price(state, player, district)),
+			not can
 		)
+		. refuse(Refusals.buy(state, player, district))
 	)
 
 
 static func _build(sheet: Sheet, state: GameState, district: District, act: Callable) -> void:
-	var player := state.player()
-	var can := Actions.can_buy(state, player, district)
 	sheet.split()
 	var made := 0
 	for industry: String in Rules.INDUSTRIES:
 		if made == ceili(Rules.INDUSTRIES.size() / 2.0):
 			sheet.next_column()
 		made += 1
-		var rule: Dictionary = Rules.INDUSTRIES[industry]
-		var about: String = rule.effect
-		if player.materials < Rules.BUILD_MATERIALS:
-			about += " You don't have enough materials to build here."
-		elif not can:
-			about += " You can't afford to build here yet."
-		var earns := Look.money(_income_if_bought(state, district, industry))
-		var income := "What it would earn you a quarter at the lowest service."
-		sheet.add(
-			(
-				ActionRow
-				. listed(
-					Fact.new(industry, "", rule.name, about),
-					act.bind(Actions.buy.bind(state, player, district, industry), true),
-					[effect_fact(industry), Fact.new("coin", earns, "Income", income, Look.me)],
-					"",
-					not can
-				)
-				. refuse(Refusals.buy(state, player, district))
-			)
+		sheet.add(build_row(state, district, industry, act))
+
+
+static func build_row(
+	state: GameState, district: District, industry: String, act: Callable
+) -> ActionRow:
+	var player := state.player()
+	var can := Actions.can_buy(state, player, district)
+	var rule: Dictionary = Rules.INDUSTRIES[industry]
+	var about: String = rule.effect
+	if player.materials < Rules.BUILD_MATERIALS:
+		about += " You don't have enough materials to build here."
+	elif not can:
+		about += " You can't afford to build here yet."
+	var earns := Look.money(income_if_bought(state, district, industry))
+	var income := "What it would earn you a quarter at the lowest service."
+	return (
+		ActionRow
+		. listed(
+			Fact.new(industry, "", rule.name, about),
+			act.bind(Actions.buy.bind(state, player, district, industry), true),
+			[effect_fact(industry), Fact.new("coin", earns, "Income", income)],
+			Look.money(Economy.price(state, player, district)),
+			not can
 		)
+		. refuse(Refusals.buy(state, player, district))
+	)
 
 
 static func _theirs(sheet: Sheet, state: GameState, district: District, act: Callable) -> void:
 	sheet.next_column()
+	sheet.add(stir_row(state, district, act))
+	sheet.add(force_sale_row(state, district, act))
+	sheet.add(MercSheet.war_row(state, "district", district, act))
+
+
+static func stir_row(state: GameState, district: District, act: Callable) -> ActionRow:
 	var player := state.player()
 	var blocked := scheme_block(state)
 	var stir := "Send agents to make people angrier. You can run one scheme a quarter."
@@ -332,24 +335,26 @@ static func _theirs(sheet: Sheet, state: GameState, district: District, act: Cal
 		% Rules.CAUGHT_ANGER
 	)
 	var chance := "%d%%" % roundi(Economy.stir_chance(state, district) * 100)
-	sheet.add(
-		(
-			ActionRow
-			. listed(
-				Fact.new("fire", "", "Stir up trouble", stir),
-				act.bind(Actions.stir.bind(state, player, district), false),
-				[
-					Fact.new("dice", chance, "Chance", odds),
-					Fact.new(
-						"anger", Look.change(Rules.STIR_ANGER), "Anger", "Added here if it works."
-					)
-				],
-				Look.money(Rules.STIR_COST),
-				not Actions.can_stir(state, player, district)
-			)
-			. refuse(Refusals.stir(state, player))
+	var gain := Look.change(Rules.STIR_ANGER)
+	return (
+		ActionRow
+		. listed(
+			Fact.new("fire", "", "Stir up trouble", stir),
+			act.bind(Actions.stir.bind(state, player, district), false),
+			[
+				Fact.new("dice", chance, "Chance", odds),
+				Fact.new("anger", gain, "Anger", "Added here if it works.")
+			],
+			Look.money(Rules.STIR_COST),
+			not Actions.can_stir(state, player, district)
 		)
+		. refuse(Refusals.stir(state, player))
 	)
+
+
+static func force_sale_row(state: GameState, district: District, act: Callable) -> ActionRow:
+	var player := state.player()
+	var blocked := scheme_block(state)
 	var price := Economy.forced_sale_price(state, player, district)
 	var sale := "The district is yours at once. It counts as your scheme this quarter."
 	if district.anger < Rules.STRIKE:
@@ -359,20 +364,17 @@ static func _theirs(sheet: Sheet, state: GameState, district: District, act: Cal
 	elif player.cash < price:
 		sale = "You can't afford it yet."
 	var needed := "The district has to be on strike, which starts at this much anger."
-	sheet.add(
-		(
-			ActionRow
-			. listed(
-				Fact.new("land", "", "Force a sale", sale),
-				act.bind(Actions.force_sale.bind(state, player, district), true),
-				[Fact.new("strike", str(Rules.STRIKE), "Strike", needed)],
-				Look.money(price),
-				not Actions.can_force_sale(state, player, district)
-			)
-			. refuse(Refusals.force_sale(state, player, district))
+	return (
+		ActionRow
+		. listed(
+			Fact.new("land", "", "Force a sale", sale),
+			act.bind(Actions.force_sale.bind(state, player, district), true),
+			[Fact.new("strike", str(Rules.STRIKE), "Strike", needed)],
+			Look.money(price),
+			not Actions.can_force_sale(state, player, district)
 		)
+		. refuse(Refusals.force_sale(state, player, district))
 	)
-	sheet.add(MercSheet.war_row(state, "district", district, act))
 
 
 ## Why no scheme is possible at all right now, or an empty string.
@@ -397,10 +399,6 @@ static func _big(
 	)
 
 
-static func _loud(anger: int) -> Color:
-	return Look.anger_color(anger) if anger >= Rules.PROTEST else Look.text
-
-
 static func _upgrade_gain(state: GameState, district: District) -> int:
 	var before := district.to_data()
 	var now := Economy.corp_income(state, state.player())
@@ -411,7 +409,7 @@ static func _upgrade_gain(state: GameState, district: District) -> int:
 	return then - now
 
 
-static func _income_if_bought(state: GameState, district: District, industry: String) -> int:
+static func income_if_bought(state: GameState, district: District, industry: String) -> int:
 	var before := district.to_data()
 	district.owner = GameState.PLAYER
 	district.industry = industry

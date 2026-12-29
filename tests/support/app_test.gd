@@ -59,6 +59,16 @@ func _press(words: String) -> void:
 		button.pressed.emit()
 
 
+## A move on the strip: its cell brings up what it does, and the button there makes it.
+func _take(words: String) -> void:
+	_press(words)
+	var row := _main._notes._row
+	assert_not_null(row, words)
+	if row:
+		assert_false(row.button.disabled, words)
+		row.button.pressed.emit()
+
+
 func _touch(at: Vector2) -> void:
 	for pressed: bool in [true, false]:
 		var touch := InputEventScreenTouch.new()

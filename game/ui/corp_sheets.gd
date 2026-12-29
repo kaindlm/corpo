@@ -1,6 +1,6 @@
 class_name CorpSheets
 extends RefCounted
-## Fills a sheet with research, the rival or the menu.
+## Fills a full screen with research, the rival or the menu.
 
 const TECH_ICONS := {
 	"billing": "bill",
@@ -16,7 +16,10 @@ static func research(sheet: Sheet, state: GameState, act: Callable) -> void:
 	var made: int = Economy.production(state, player).science
 	var stock := "You make %d a quarter. A project is done once you have enough." % made
 	sheet.heading("Research", [Fact.new("flask", str(player.science), "Science", stock)])
+	sheet.split()
 	for tech: String in Rules.TECHS:
+		if tech == Rules.TECHS.keys()[ceili(Rules.TECHS.size() / 2.0)]:
+			sheet.next_column()
 		var rule: Dictionary = Rules.TECHS[tech]
 		var owned := player.has_tech(tech)
 		var running := player.researching == tech
@@ -68,16 +71,17 @@ static func tech_fact(tech: String, color := Look.text) -> Fact:
 
 static func rival(sheet: Sheet, state: GameState, act: Callable) -> void:
 	var player := state.player()
-	sheet.heading(state.rival().title(), [], true, Look.them)
-	sheet.is_wide = sheet.has_room_for_two
+	sheet.heading(state.rival().title(), [], Look.them)
 	var bars := GridContainer.new()
-	bars.columns = 3 if sheet.is_wide else 2
-	bars.add_theme_constant_override("h_separation", 20)
-	bars.add_theme_constant_override("v_separation", 0)
+	bars.columns = 3
+	bars.add_theme_constant_override("h_separation", 60)
+	bars.add_theme_constant_override("v_separation", 24)
 	bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for pair in PairedBars.all(state, true):
 		bars.add_child(pair)
 	sheet.add(bars)
+	sheet.add(Look.gap(0)).custom_minimum_size.y = 24
+	sheet.split()
 	var blocked := DistrictSheet.scheme_block(state)
 	var steal := "Take a finished project you lack. You can run one scheme a quarter."
 	if blocked:
@@ -110,6 +114,7 @@ static func rival(sheet: Sheet, state: GameState, act: Callable) -> void:
 			. refuse(Refusals.steal(state, player))
 		)
 	)
+	sheet.next_column()
 	var truce := "They get the money, and nobody schemes. It counts as your scheme this quarter."
 	if blocked:
 		truce = blocked
@@ -134,8 +139,10 @@ static func rival(sheet: Sheet, state: GameState, act: Callable) -> void:
 
 static func menu(sheet: Sheet, toggle_music: Callable, new_game: Callable) -> void:
 	sheet.heading("Menu")
+	sheet.split()
 	var state := "On" if SaveFile.is_music_on() else "Off"
 	var music := Fact.new("music", "", "Music", "Turns the music on or off.")
 	sheet.add(ActionRow.listed(music, toggle_music, [], state))
+	sheet.next_column()
 	var again := Fact.new("restart", "", "Start a new game", "This deletes the game you are in.")
 	sheet.add(ActionRow.listed(again, new_game, [], ""))
