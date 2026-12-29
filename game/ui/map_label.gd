@@ -1,15 +1,16 @@
 class_name MapLabel
 extends Control
 ## One district on the map: a ring in its owner's color around the icon of its industry. A dashed
-## ring means it is for sale. A fist appears once people protest.
+## ring means it is for sale. A flame appears once people protest, and a bigger one once they
+## strike.
 
-const RING := 31.0
+const RING := 30.0
 ## From the middle of a marker to its edge, with some space.
 const ROOM := 38.0
-const RING_FOR_SALE := 25.0
+const RING_FOR_SALE := 27.0
 const DASHES := 12
-const ICON := 34.0
-const FIST := 20.0
+const ICON := 40.0
+const FLAME := 42.0
 const PLATE := Color(Look.BASE, 0.82)
 const RESULT_HEIGHT := 44.0
 
@@ -49,7 +50,7 @@ func hide_result() -> void:
 	queue_redraw()
 
 
-## Whether the fist shows.
+## Whether the flame shows.
 func is_loud() -> bool:
 	return not _for_sale and _anger >= Rules.PROTEST
 
@@ -70,18 +71,15 @@ func _draw() -> void:
 	elif _for_sale:
 		for i in DASHES:
 			var from := TAU * i / DASHES
-			draw_arc(Vector2.ZERO, radius, from, from + TAU / DASHES * 0.6, 6, _color, 3, true)
+			draw_arc(Vector2.ZERO, radius, from, from + TAU / DASHES * 0.6, 6, _color, 2.5, true)
 	else:
-		draw_arc(Vector2.ZERO, radius, 0, TAU, 48, _color, 4, true)
+		draw_arc(Vector2.ZERO, radius, 0, TAU, 48, _color, 3, true)
 	var side := Vector2.ONE * (ICON if not _for_sale else ICON - 4)
-	var ink := Look.ON_ACCENT if _selected else _color
-	draw_texture_rect(_icon, Rect2(-side / 2, side), false, ink)
+	draw_texture_rect(_icon, Rect2(-side / 2, side), false)
 	if is_loud():
-		var middle := Vector2(RING, -RING + 2)
-		draw_circle(middle, FIST + 2, Look.BASE)
-		draw_circle(middle, FIST, Look.anger_color(_anger))
-		var fist := Vector2.ONE * FIST * 1.5
-		draw_texture_rect(Look.icon("anger"), Rect2(middle - fist / 2, fist), false, Look.ON_ACCENT)
+		var flame := Vector2.ONE * FLAME
+		var middle := Vector2(RING, -RING) * 0.9
+		draw_texture_rect(Look.icon(Icons.anger(_anger)), Rect2(middle - flame / 2, flame), false)
 
 
 ## To the right of the ring.
@@ -94,7 +92,5 @@ func _draw_result() -> void:
 	draw_rect(Rect2(RING, top, money + change + 86, RESULT_HEIGHT), PLATE)
 	draw_string(font, Vector2(x, top + 32), _result[0], 0, -1, Look.BODY, Look.me)
 	x += money + 14
-	draw_texture_rect(
-		Look.icon("anger"), Rect2(x, top + 9, 26, 26), false, Look.anger_color(_anger)
-	)
+	draw_texture_rect(Look.icon(Icons.anger(_anger)), Rect2(x - 2, top + 7, 30, 30), false)
 	draw_string(font, Vector2(x + 32, top + 32), _result[1], 0, -1, Look.BODY, Look.text)

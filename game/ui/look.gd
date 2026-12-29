@@ -102,7 +102,7 @@ static func picture(icon_name: String, color: Color, side := ICON) -> TextureRec
 	made.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	made.custom_minimum_size = Vector2(side, side)
 	made.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	made.modulate = color
+	made.modulate = Icons.tint(made.texture, color)
 	made.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return made
 
@@ -198,12 +198,13 @@ static func button(
 
 
 static func color_button(made: Button, ink: Color) -> void:
+	var tint := Icons.tint(made.icon, ink)
 	for state: String in ["", "_hover", "_pressed", "_focus", "_hover_pressed"]:
 		made.add_theme_color_override("font%s_color" % state, ink)
 	for state: String in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
-		made.add_theme_color_override("icon_%s_color" % state, ink)
+		made.add_theme_color_override("icon_%s_color" % state, tint)
 	made.add_theme_color_override("font_disabled_color", ink)
-	made.add_theme_color_override("icon_disabled_color", ink)
+	made.add_theme_color_override("icon_disabled_color", tint)
 
 
 static func money(amount: int) -> String:

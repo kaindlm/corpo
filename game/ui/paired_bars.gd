@@ -79,10 +79,10 @@ static func all(state: GameState, full: bool) -> Array[PairedBars]:
 				func(n: int) -> String: return "%dk" % n
 			)
 		)
-		var stock := Fact.new("box", "", "Materials", "What each corp has to build with.")
+		var stock := Fact.new("materials", "", "Materials", "What each corp has to build with.")
 		made.append(PairedBars.new(stock, me.materials, them.materials, str))
 		var projects := "Projects each corp has finished, out of %d." % Rules.TECHS.size()
-		var about := Fact.new("flask", "", "Finished research", projects)
+		var about := Fact.new("science", "", "Finished research", projects)
 		made.append(
 			PairedBars.new(about, me.techs.size(), them.techs.size(), str, Rules.TECHS.size())
 		)

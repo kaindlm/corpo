@@ -2,7 +2,7 @@ class_name MercSheet
 extends RefCounted
 ## Fills a full screen with the player's merc team and the war.
 
-const PLAN_ICONS := {"press": "press", "raid": "raid", "guard": "security"}
+const PLAN_ICONS := {"press": "press", "raid": "raid", "guard": "guard"}
 
 
 static func fill(sheet: Sheet, state: GameState, act: Callable) -> void:
@@ -91,7 +91,7 @@ static func war_block(state: GameState) -> String:
 
 static func _levels(state: GameState) -> PairedBars:
 	return PairedBars.new(
-		Fact.new("level", "", "Team level", "The better team gains ground in a war."),
+		Fact.new("rank", "", "Team level", "The better team gains ground in a war."),
 		state.player().team_level,
 		state.rival().team_level,
 		str,
@@ -128,7 +128,7 @@ static func _score(sheet: Sheet, state: GameState) -> void:
 		. facts(
 			[
 				Fact.new("target", aim, "War aim", "%s started the war for this." % attacker),
-				Fact.new("clock", quarter, "Quarters fought", draw),
+				Fact.new("calendar", quarter, "Quarters fought", draw),
 				Fact.new("anger", Look.change(Rules.WAR_ANGER), "Anger", anger),
 			]
 		)
@@ -144,9 +144,9 @@ static func _hire(player: Corp, act: Callable) -> ActionRow:
 	return (
 		ActionRow
 		. listed(
-			Fact.new("swords", "", "Hire a team", about),
+			Fact.new("mercs", "", "Hire a team", about),
 			act.bind(WarActions.hire_team.bind(player), false),
-			[Fact.new("clock", Look.money(Rules.TEAM_UPKEEP), "Upkeep", note)],
+			[Fact.new("coin", Look.money(Rules.TEAM_UPKEEP), "Upkeep", note)],
 			Look.money(Rules.TEAM_COST),
 			not can
 		)
@@ -165,9 +165,9 @@ static func _train(player: Corp, act: Callable) -> ActionRow:
 	return (
 		ActionRow
 		. listed(
-			Fact.new("up", "", "Train", about),
+			Fact.new("train", "", "Train", about),
 			act.bind(WarActions.train_team.bind(player), false),
-			[Fact.new("box", str(Rules.TRAIN_MATERIALS), "Materials", stock)],
+			[Fact.new("materials", str(Rules.TRAIN_MATERIALS), "Materials", stock)],
 			Look.money(Rules.TRAIN_COST),
 			not can
 		)

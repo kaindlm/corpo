@@ -6,7 +6,7 @@ const TECH_ICONS := {
 	"billing": "bill",
 	"sedatives": "pill",
 	"concrete": "wall",
-	"apologies": "horn",
+	"apologies": "flowers",
 	"scabs": "robot",
 }
 
@@ -15,7 +15,7 @@ static func research(sheet: Sheet, state: GameState, act: Callable) -> void:
 	var player := state.player()
 	var made: int = Economy.production(state, player).science
 	var stock := "You make %d a quarter. A project is done once you have enough." % made
-	sheet.heading("Research", [Fact.new("flask", str(player.science), "Science", stock)])
+	sheet.heading("Research", [Fact.new("science", str(player.science), "Science", stock)])
 	sheet.split()
 	for tech: String in Rules.TECHS:
 		if tech == Rules.TECHS.keys()[ceili(Rules.TECHS.size() / 2.0)]:
@@ -46,7 +46,7 @@ static func research(sheet: Sheet, state: GameState, act: Callable) -> void:
 		var end := Look.row(8)
 		end.custom_minimum_size.x = 92
 		end.alignment = BoxContainer.ALIGNMENT_END
-		end.add_child(Look.picture("check" if owned else "flask", color, 32))
+		end.add_child(Look.picture("check" if owned else "science", color, 32))
 		if not owned:
 			var need := str(rule.science)
 			if running:
@@ -95,7 +95,7 @@ static func rival(sheet: Sheet, state: GameState, act: Callable) -> void:
 		(
 			ActionRow
 			. listed(
-				Fact.new("key", "", "Steal research", steal),
+				Fact.new("thief", "", "Steal research", steal),
 				act.bind(Actions.steal.bind(state, player), false),
 				[
 					Fact.new(
@@ -105,7 +105,7 @@ static func rival(sheet: Sheet, state: GameState, act: Callable) -> void:
 						"How often it works."
 					),
 					Fact.new(
-						"eye", Look.change(Rules.CAUGHT_ANGER), "If caught", caught, Look.WARNING
+						"siren", Look.change(Rules.CAUGHT_ANGER), "If caught", caught, Look.WARNING
 					)
 				],
 				Look.money(Rules.STEAL_COST),
@@ -126,9 +126,13 @@ static func rival(sheet: Sheet, state: GameState, act: Callable) -> void:
 		(
 			ActionRow
 			. listed(
-				Fact.new("flag", "", "Buy a truce", truce),
+				Fact.new("truce", "", "Buy a truce", truce),
 				act.bind(Actions.make_truce.bind(state, player), false),
-				[Fact.new("clock", str(Rules.TRUCE_TURNS), "Length", "Quarters the truce lasts.")],
+				[
+					Fact.new(
+						"calendar", str(Rules.TRUCE_TURNS), "Length", "Quarters the truce lasts."
+					)
+				],
 				Look.money(Rules.TRUCE_COST),
 				not Actions.can_make_truce(state, player)
 			)

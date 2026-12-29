@@ -4,7 +4,7 @@ extends RefCounted
 
 const NAME_WIDTH := 150.0
 ## How much wider the first cell gets than the ones after it.
-const NAME_SHARE := 1.6
+const NAME_SHARE := 1.5
 const OFFER_WIDTH := 90.0
 
 
@@ -63,7 +63,7 @@ static func _name_cell(state: GameState, district: District, open_details: Calla
 		var price := Look.money(Economy.price(state, state.player(), district))
 		cost.add_child(Look.label(price, Look.STRIP_FIGURE, Look.me, Look.DISPLAY_BOLD))
 		cost.add_child(Look.gap(8))
-		cost.add_child(Look.picture("box", Look.text, 28))
+		cost.add_child(Look.picture("materials", Look.text, 28))
 		cost.add_child(Look.label(str(Rules.BUILD_MATERIALS), Look.BODY, Look.text, Look.DISPLAY))
 		cell.content.add_child(cost)
 		return cell
@@ -113,7 +113,7 @@ static func _offer(make_row: Callable, named := false, figure := "") -> ActionRo
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.custom_minimum_size = Vector2(40, 40)
-	icon.modulate = ink
+	icon.modulate = Icons.tint(icon.texture, ink)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var price := Look.label(figure if figure else row.price_words, Look.SMALL, ink, Look.TEXT_BOLD)
 	row.free()
@@ -126,9 +126,15 @@ static func _offer(make_row: Callable, named := false, figure := "") -> ActionRo
 		cell.custom_minimum_size.x = OFFER_WIDTH
 		cell.size_flags_horizontal = Control.SIZE_FILL
 		cell.content.alignment = BoxContainer.ALIGNMENT_CENTER
-		cell.content.add_theme_constant_override("separation", 10)
+		cell.content.add_theme_constant_override("separation", 6)
 		price.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		cell.content.add_child(icon)
+		var name_label := Look.label(
+			cell.title, Look.SMALL, Look.text if can else Look.quiet, Look.DISPLAY
+		)
+		name_label.name = Strip.WIDE_ONLY
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cell.content.add_child(name_label)
 	cell.content.add_child(price)
 	cell.button.pressed.connect(
 		func() -> void: cell.get_tree().call_group(Fact.NOTES, "offer", cell, make_row.call())
