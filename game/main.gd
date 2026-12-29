@@ -322,7 +322,6 @@ func _show_notice(words: String, fact: Fact) -> void:
 
 
 func _build_notice() -> void:
-	_notice_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_notice_box.hide()
 	_ui.add_child(_notice_box)
 	_notice_timer.one_shot = true

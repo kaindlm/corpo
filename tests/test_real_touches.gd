@@ -1,0 +1,111 @@
+extends AppTest
+## Plays with finger taps that go through Godot's own input, as on a phone. Tests that call a
+## button directly can't notice a tap that also reaches the map behind it.
+
+
+func before_all() -> void:
+	_show_test_window(false)
+
+
+func after_all() -> void:
+	super()
+	_show_test_window(true)
+
+
+## The test tool draws its own window over the game, which would catch some of the taps.
+func _show_test_window(on: bool) -> void:
+	for layer: CanvasLayer in get_tree().root.find_children("*", "CanvasLayer", true, false):
+		layer.visible = on
+
+
+func _tap(at: Vector2) -> void:
+	var window := get_tree().root
+	for pressed: bool in [true, false]:
+		var touch := InputEventScreenTouch.new()
+		touch.pressed = pressed
+		touch.position = at * Vector2(window.size) / window.get_visible_rect().size
+		Input.parse_input_event(touch)
+		await wait_process_frames(3)
+
+
+func _tap_on(control: Control) -> void:
+	await _tap(control.get_global_rect().get_center())
+
+
+func _start_by_touch() -> void:
+	await wait_process_frames(3)
+	await _tap_on(_find("Start"))
+	assert_not_null(_main.state, "the game started")
+
+
+func test_the_main_button_goes_through_the_alerts_and_ends_the_quarter() -> void:
+	await _start_by_touch()
+	assert_true(_main._sheet.visible, "the first alert is open")
+	for i in 12:
+		if _main.state.turn == 2:
+			break
+		_main._turn_ready_at = 0
+		await _tap_on(_main._hud._turn)
+	assert_eq(_main.state.turn, 2)
+
+
+func test_a_waiting_alert_opens() -> void:
+	await _start_by_touch()
+	_main.close_sheet()
+	await wait_process_frames(2)
+	await _tap_on(_main._hud._turn)
+	assert_eq(_main._showing, Main.Showing.ALERT)
+	assert_true(_main._sheet.visible)
+
+
+func test_every_button_on_the_left_opens_its_panel() -> void:
+	await _start_by_touch()
+	var panels := [
+		Main.Showing.RESEARCH, Main.Showing.RIVAL, Main.Showing.MERCS, Main.Showing.ELECTION
+	]
+	for i in panels.size():
+		_main.close_sheet()
+		await wait_process_frames(2)
+		await _tap_on(_main._hud._tabs.get_child(i))
+		assert_eq(_main._showing, panels[i])
+		assert_true(_main._sheet.visible)
+
+
+func test_the_menu_and_the_close_button_work() -> void:
+	await _start_by_touch()
+	_main.close_sheet()
+	await wait_process_frames(2)
+	await _tap_on(_main._hud._figures.get_child(-1))
+	assert_eq(_main._showing, Main.Showing.MENU)
+	await _tap_on(_main._sheet._bar_row.get_child(-1))
+	assert_false(_main._sheet.visible)
+
+
+func test_a_grayed_out_action_brings_up_the_advisor() -> void:
+	await _start_by_touch()
+	_main.state.player().cash = 0
+	_main.open_mercs()
+	await wait_process_frames(4)
+	var row: ActionRow = _main._sheet.find_children("*", "ActionRow", true, false)[0]
+	await _tap_on(row.button)
+	assert_eq(_main._advisor.line, "cash")
+	assert_true(_main._sheet.visible, "the panel stays open")
+	await wait_until(func() -> bool: return _main._advisor.visible, 5)
+	await wait_process_frames(2)
+	await _tap_on(_main._advisor)
+	assert_false(_main._advisor.visible)
+	assert_true(_main._sheet.visible, "the panel stays open")
+
+
+func test_the_map_opens_a_district_and_closes_a_panel() -> void:
+	await _start_by_touch()
+	_main.close_sheet()
+	await wait_process_frames(40)
+	await _tap(_main.city.camera.unproject_position(_main.city.place(4)))
+	assert_eq(_main._showing, Main.Showing.DISTRICT)
+	assert_eq(_main._district, 4)
+	_main.open_research()
+	await wait_process_frames(4)
+	_main.city.camera.position += Vector3(500, 0, 500)
+	await _tap(Vector2(_main._ui.size.x - 150, 200))
+	assert_false(_main._sheet.visible)

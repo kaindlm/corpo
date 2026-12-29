@@ -93,7 +93,8 @@ func leave() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed:
+	# Leaving on the way down would let the rest of the tap through to the map.
+	if event is InputEventMouseButton and not event.pressed:
 		leave()
 
 
