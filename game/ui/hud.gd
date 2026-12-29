@@ -14,6 +14,8 @@ const SPACE := 10.0
 const TURN_SIZE := Vector2(224, 92)
 ## How far the dark fade behind the figures reaches.
 const FADE := 130.0
+const TAB_WIDTH := 96.0
+const TAB_ICON := 50
 
 var _figures := Look.row(0)
 var _tabs := Look.column(0)
@@ -47,7 +49,7 @@ func show_state(state: GameState) -> void:
 	var quarter := "%d/%d" % [state.turn, Rules.LAST_TURN]
 	var ending := "After Q%d, the corp with the higher value wins." % Rules.LAST_TURN
 	var clock := Fact.new(
-		"clock", quarter, "Quarter %d of %d" % [state.turn, Rules.LAST_TURN], ending
+		"calendar", quarter, "Quarter %d of %d" % [state.turn, Rules.LAST_TURN], ending
 	)
 	_figures.add_child(clock)
 	var menu := Button.new()
@@ -114,7 +116,7 @@ func fit_screen(safe: Rect2) -> void:
 	_safe = safe
 	_figures.position = Vector2(safe.position.x + Look.EDGE - 6, safe.position.y)
 	_figures.size = Vector2(safe.size.x - Look.EDGE * 2 + 6, Look.TOUCH)
-	_tabs.position = Vector2(safe.position.x + Look.EDGE - 10, top_height())
+	_tabs.position = Vector2(safe.position.x + Look.EDGE - 2, top_height())
 	_place_turn()
 
 
@@ -157,11 +159,11 @@ func _stocks(state: GameState) -> Array[Fact]:
 		var cut := roundi((1.0 - Economy.power_share(state, player)) * 100)
 		power = "You use more than you have, which cuts your income by %d%%." % cut
 	return [
-		Fact.new("flask", str(player.science), "Science", science),
-		Fact.new("box", str(player.materials), "Materials", materials),
-		Fact.new("star", str(player.influence), "Influence", influence),
+		Fact.new("science", str(player.science), "Science", science),
+		Fact.new("materials", str(player.materials), "Materials", materials),
+		Fact.new("influence", str(player.influence), "Influence", influence),
 		Fact.new(
-			"power",
+			"bolt",
 			"%d/%d" % [use, supply],
 			"Power",
 			power,
@@ -200,24 +202,29 @@ func _show_board(state: GameState) -> void:
 
 func _build_tabs() -> void:
 	var tabs: Array[Array] = [
-		[research_pressed, "flask", "Research"],
-		[rival_pressed, "eye", "Rival"],
-		[mercs_pressed, "swords", "Mercs"],
+		[research_pressed, "science", "Research"],
+		[rival_pressed, "rival", "Rival"],
+		[mercs_pressed, "mercs", "Mercs"],
 		[election_pressed, "ballot", "Election"],
 	]
 	for made: Array in tabs:
 		var opened: Signal = made[0]
 		var button := Button.new()
-		button.icon = Look.icon(made[1])
-		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		button.add_theme_constant_override("icon_max_width", 38)
-		button.tooltip_text = made[2]
-		button.custom_minimum_size = Vector2(Look.TOUCH, Look.TOUCH)
-		Look.color_button(button, Look.text)
-		var plate := Disc.new(Color(Look.BASE, 0.75))
-		for state: String in ["normal", "hover", "focus"]:
-			button.add_theme_stylebox_override(state, plate)
-		button.add_theme_stylebox_override("pressed", Disc.new(Look.track))
+		button.custom_minimum_size = Vector2(TAB_WIDTH, Look.TOUCH)
+		for state: String in ["normal", "hover", "focus", "pressed"]:
+			button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+		var content := Look.column(-2)
+		content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		content.alignment = BoxContainer.ALIGNMENT_CENTER
+		content.add_child(Look.picture(made[1], Look.text, TAB_ICON))
+		var title := Look.label(made[2], Look.SMALL, Look.text, Look.TEXT_BOLD)
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		title.add_theme_constant_override("outline_size", 10)
+		title.add_theme_color_override("font_outline_color", Color(Look.BASE, 0.8))
+		content.add_child(title)
+		button.add_child(content)
+		button.button_down.connect(func() -> void: content.modulate = Look.me)
+		button.button_up.connect(func() -> void: content.modulate = Color.WHITE)
 		button.pressed.connect(func() -> void: opened.emit())
 		_tabs.add_child(button)
 

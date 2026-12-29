@@ -5,6 +5,10 @@ extends PanelContainer
 
 const HEIGHT := 184.0
 const PADDING := 18
+## Names under the icons at its end only show from this width. Matt's phone has it, a 16:9 one
+## doesn't.
+const WIDE := 1000.0
+const WIDE_ONLY := "WideOnly"
 
 ## Whether it takes the whole width. The main button is away then.
 var is_wide := false
@@ -45,6 +49,8 @@ func add(control: Control) -> void:
 ## Puts it at the bottom of this area, as high as what is in it needs.
 func fit(area: Rect2) -> void:
 	_area = area
+	for part: Control in find_children(WIDE_ONLY, "", true, false):
+		part.visible = area.size.x >= WIDE
 	_refit()
 
 
@@ -69,7 +75,7 @@ static func padded(content: Control, side := PADDING, top := 14) -> MarginContai
 static func mood(now: int, next: int) -> HBoxContainer:
 	var made := Look.row(8)
 	var color := loud(now)
-	made.add_child(Look.picture("anger", color, 32))
+	made.add_child(Look.picture(Icons.anger(now), color, 32))
 	made.add_child(Look.label(str(now), Look.BODY, color, Look.DISPLAY_BOLD))
 	made.add_child(Look.label("→", Look.BODY, Look.quiet, Look.DISPLAY))
 	made.add_child(Look.label(str(next), Look.BODY, loud(next), Look.DISPLAY_BOLD))

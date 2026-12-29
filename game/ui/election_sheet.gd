@@ -16,8 +16,10 @@ static func fill(sheet: Sheet, state: GameState, act: Callable) -> void:
 	sheet.heading(
 		"Election",
 		[
-			Fact.new("clock", "Q%d" % due, "Next election", "Residents vote when Q%d ends." % due),
-			Fact.new("star", str(player.influence), "Influence", stock)
+			Fact.new(
+				"calendar", "Q%d" % due, "Next election", "Residents vote when Q%d ends." % due
+			),
+			Fact.new("influence", str(player.influence), "Influence", stock)
 		]
 	)
 	sheet.split()
@@ -26,7 +28,7 @@ static func fill(sheet: Sheet, state: GameState, act: Callable) -> void:
 	if Elections.can_rule(state, player):
 		var won := "%d/%d" % [state.landslides[GameState.PLAYER], Rules.ELECTION_TURNS.size()]
 		var note := "Get %d%% in every election and you win the game." % Rules.LANDSLIDE_VOTES
-		facts.append(Fact.new("flag", won, "Landslides", note))
+		facts.append(Fact.new("trophy", won, "Landslides", note))
 	if state.vote_shift:
 		var won_war := state.vote_shift > 0
 		var shift := "%s won the war for votes." % ("You" if won_war else state.rival().title())
@@ -81,7 +83,7 @@ static func _poll(sheet: Sheet, state: GameState) -> void:
 		"Residents of independent and protesting districts. They follow whoever spends more "
 		+ "influence, in proportion."
 	)
-	row.add_child(Fact.new("people", _percent(votes.undecided), "Undecided", undecided, Look.quiet))
+	row.add_child(Fact.new("people", _percent(votes.undecided), "Undecided", undecided, Look.CALM))
 	row.add_child(Look.space())
 	row.add_child(
 		Fact.new(
@@ -108,7 +110,7 @@ static func _choice(state: GameState, percent: int, act: Callable) -> ActionRow:
 	row.content.add_child(Look.paragraph(row.title, Look.BODY, ink, Look.DISPLAY))
 	var amount := str(roundi(player.influence * percent / 100.0))
 	var note := "What this takes from the influence you have now, on election day."
-	row.content.add_child(Fact.new("star", amount, "Influence", note, ink))
+	row.content.add_child(Fact.new("influence", amount, "Influence", note, ink))
 	return row
 
 

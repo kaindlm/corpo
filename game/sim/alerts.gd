@@ -50,7 +50,12 @@ static func how_to_squeeze() -> Dictionary:
 				"At this much anger a district earns 25% less."
 			],
 			["strike", str(Rules.STRIKE), "Strike", "At this much anger a district earns nothing."],
-			["exit", str(Rules.REVOLT), "Revolt", "At this much anger a district throws you out."],
+			[
+				"revolt",
+				str(Rules.REVOLT),
+				"Revolt",
+				"At this much anger a district throws you out."
+			],
 		],
 		"goto": Rules.PLAYER_START[0],
 	}
@@ -77,9 +82,9 @@ static func report(state: GameState, incomes: Array) -> Dictionary:
 static func report_facts(state: GameState, left: int) -> Array:
 	var made := Economy.production(state, state.player())
 	var facts := [
-		["flask", "+%d" % made.science, "Science", "What came in last quarter."],
-		["box", "+%d" % made.materials, "Materials", "What came in last quarter."],
-		["star", "+%d" % made.influence, "Influence", "What came in last quarter."],
+		["science", "+%d" % made.science, "Science", "What came in last quarter."],
+		["materials", "+%d" % made.materials, "Materials", "What came in last quarter."],
+		["influence", "+%d" % made.influence, "Influence", "What came in last quarter."],
 	]
 	if left:
 		var thousands := maxi(roundi(left / 1000.0), 1)
@@ -95,7 +100,7 @@ static func report_facts(state: GameState, left: int) -> Array:
 	if power < 1.0:
 		var cut := roundi((1.0 - power) * 100)
 		var note := "You are short of power, which cuts your income by this much."
-		facts.append(["power", "−%d%%" % cut, "Power shortage", note])
+		facts.append(["bolt", "−%d%%" % cut, "Power shortage", note])
 	return facts
 
 
@@ -112,7 +117,9 @@ static func revolt(state: GameState, district: District) -> Dictionary:
 	}
 	if district.owner == GameState.PLAYER:
 		var until := state.turn + Rules.GRUDGE_TURNS
-		alert.facts = [["clock", "Q%d" % until, "Grudge", "They won't deal with you until then."]]
+		alert.facts = [
+			["calendar", "Q%d" % until, "Grudge", "They won't deal with you until then."]
+		]
 	return alert
 
 
@@ -149,7 +156,7 @@ static func war_declared(state: GameState) -> Dictionary:
 		"text": "It wants %s." % wants,
 		"facts":
 		[
-			["clock", str(Rules.WAR_TURNS), "Length", "The most quarters a war can last."],
+			["calendar", str(Rules.WAR_TURNS), "Length", "The most quarters a war can last."],
 			[
 				"anger",
 				"+%d" % Rules.WAR_ANGER,
@@ -241,7 +248,7 @@ static func election_result(state: GameState, election: Dictionary) -> Dictionar
 		"facts":
 		[
 			["ballot", "%d%%" % election.votes, "Your votes", "Your share of the whole vote."],
-			["star", str(election.spent[GameState.PLAYER]), "Influence", spent],
+			["influence", str(election.spent[GameState.PLAYER]), "Influence", spent],
 		],
 		"goto": "election",
 	}
@@ -274,11 +281,11 @@ static func board(state: GameState, met: bool, earned: int, target: int) -> Dict
 	else:
 		var missed := "%d of %d" % [state.player().strikes, Rules.BOARD_PATIENCE]
 		var warning := "Miss %d and you are fired." % Rules.BOARD_PATIENCE
-		facts.append(["exit", missed, "Missed targets", warning])
+		facts.append(["revolt", missed, "Missed targets", warning])
 	var next := Economy.next_board_turn(state.turn + 1)
 	if next:
 		var figure := "$%dM by Q%d" % [Rules.BOARD_TARGETS[next], next]
-		facts.append(["clock", figure, "Next target", "What the board wants a quarter by then."])
+		facts.append(["calendar", figure, "Next target", "What the board wants a quarter by then."])
 	return {
 		"title": "Board review",
 		"text": "You %s the board's target." % ("met" if met else "missed"),
@@ -293,7 +300,9 @@ static func warnings(state: GameState) -> Array[Dictionary]:
 		var change := Economy.anger_change(state, district)
 		if district.anger + change >= Rules.REVOLT:
 			found.append(
-				_warning(district, "is about to revolt", "exit", "It throws you out next quarter.")
+				_warning(
+					district, "is about to revolt", "revolt", "It throws you out next quarter."
+				)
 			)
 		elif district.anger >= Rules.STRIKE and district.anger - change < Rules.STRIKE:
 			found.append(
