@@ -10,6 +10,6 @@ const float FILMED = 0.45;
 
 void fragment() {
 	float light = max(texture(sheet, (frame + clamp(UV, 0.004, 0.996)) / grid).r - 0.02, 0.0);
-	vec3 color = tint * light / FILMED + vec3(0.6) * smoothstep(0.5, 1.0, light);
+	vec3 color = tint * light / FILMED + vec3(0.5) * smoothstep(0.25, 0.55, light);
 	COLOR = vec4(vec3(0.027, 0.022, 0.032) + color, 1.0);
 }

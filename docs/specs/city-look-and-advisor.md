@@ -12,7 +12,7 @@ Goal: the playable city gets the gritty blocks from `art/samples/gritty_block`, 
 
 ## Advisor
 
-- A hologram face in the corp's color comes up above the turn button, says one line in text, and leaves after about three seconds or on a tap.
+- A hologram of a woman in the corp's color comes up above the turn button, says one line in text, and leaves after about three seconds or on a tap.
 - It comes up when the player taps a dimmed action, and names the first thing that is missing. Missing costs turn amber.
 - Only a power shortage and an idle lab bring it up by itself, once each time they start.
 - It gives no advice on strategy, as Matt asked. `walkthrough.md` covers what it shows in a first game.
