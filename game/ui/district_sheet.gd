@@ -186,12 +186,16 @@ static func _mine(sheet: Sheet, state: GameState, district: District, act: Calla
 	elif not can:
 		about = "You can't afford it yet."
 	sheet.add(
-		ActionRow.listed(
-			Fact.new("horn", "", "Apologize", about),
-			act.bind(Actions.campaign.bind(player, district), false),
-			[Fact.new("anger", Look.change(-calm), "Anger", "Taken off now.")],
-			Look.money(Economy.campaign_cost(player, district)),
-			not can
+		(
+			ActionRow
+			. listed(
+				Fact.new("horn", "", "Apologize", about),
+				act.bind(Actions.campaign.bind(player, district), false),
+				[Fact.new("anger", Look.change(-calm), "Anger", "Taken off now.")],
+				Look.money(Economy.campaign_cost(player, district)),
+				not can
+			)
+			. refuse(Refusals.campaign(player, district))
 		)
 	)
 	if sheet.is_wide:
@@ -234,20 +238,24 @@ static func _upgrade(state: GameState, district: District, act: Callable) -> Act
 		about += " You can't afford it yet."
 	var gain := Look.money_change(_upgrade_gain(state, district))
 	var stock := "Materials the upgrade uses up."
-	return ActionRow.listed(
-		Fact.new("up", "", "Upgrade", about),
-		act.bind(Actions.upgrade.bind(player, district), true),
-		[
-			Fact.new(
-				"coin",
-				gain,
-				"Income",
-				"What it adds a quarter to all your income, at this service."
-			),
-			Fact.new("box", str(materials), "Materials", stock)
-		],
-		Look.money(Economy.upgrade_cost(player, district)),
-		not can
+	return (
+		ActionRow
+		. listed(
+			Fact.new("up", "", "Upgrade", about),
+			act.bind(Actions.upgrade.bind(player, district), true),
+			[
+				Fact.new(
+					"coin",
+					gain,
+					"Income",
+					"What it adds a quarter to all your income, at this service."
+				),
+				Fact.new("box", str(materials), "Materials", stock)
+			],
+			Look.money(Economy.upgrade_cost(player, district)),
+			not can
+		)
+		. refuse(Refusals.upgrade(player, district))
 	)
 
 
@@ -264,12 +272,16 @@ static func _for_sale(sheet: Sheet, state: GameState, district: District, act: C
 	elif not can:
 		about = "You can't afford it yet."
 	sheet.add(
-		ActionRow.listed(
-			Fact.new("tag", "", "Buy the district", about),
-			act.bind(Actions.buy.bind(state, player, district), true),
-			facts,
-			Look.money(Economy.price(state, player, district)),
-			not can
+		(
+			ActionRow
+			. listed(
+				Fact.new("tag", "", "Buy the district", about),
+				act.bind(Actions.buy.bind(state, player, district), true),
+				facts,
+				Look.money(Economy.price(state, player, district)),
+				not can
+			)
+			. refuse(Refusals.buy(state, player, district))
 		)
 	)
 
@@ -292,12 +304,16 @@ static func _build(sheet: Sheet, state: GameState, district: District, act: Call
 		var earns := Look.money(_income_if_bought(state, district, industry))
 		var income := "What it would earn you a quarter at the lowest service."
 		sheet.add(
-			ActionRow.listed(
-				Fact.new(industry, "", rule.name, about),
-				act.bind(Actions.buy.bind(state, player, district, industry), true),
-				[effect_fact(industry), Fact.new("coin", earns, "Income", income, Look.me)],
-				"",
-				not can
+			(
+				ActionRow
+				. listed(
+					Fact.new(industry, "", rule.name, about),
+					act.bind(Actions.buy.bind(state, player, district, industry), true),
+					[effect_fact(industry), Fact.new("coin", earns, "Income", income, Look.me)],
+					"",
+					not can
+				)
+				. refuse(Refusals.buy(state, player, district))
 			)
 		)
 
@@ -317,15 +333,21 @@ static func _theirs(sheet: Sheet, state: GameState, district: District, act: Cal
 	)
 	var chance := "%d%%" % roundi(Economy.stir_chance(state, district) * 100)
 	sheet.add(
-		ActionRow.listed(
-			Fact.new("fire", "", "Stir up trouble", stir),
-			act.bind(Actions.stir.bind(state, player, district), false),
-			[
-				Fact.new("dice", chance, "Chance", odds),
-				Fact.new("anger", Look.change(Rules.STIR_ANGER), "Anger", "Added here if it works.")
-			],
-			Look.money(Rules.STIR_COST),
-			not Actions.can_stir(state, player, district)
+		(
+			ActionRow
+			. listed(
+				Fact.new("fire", "", "Stir up trouble", stir),
+				act.bind(Actions.stir.bind(state, player, district), false),
+				[
+					Fact.new("dice", chance, "Chance", odds),
+					Fact.new(
+						"anger", Look.change(Rules.STIR_ANGER), "Anger", "Added here if it works."
+					)
+				],
+				Look.money(Rules.STIR_COST),
+				not Actions.can_stir(state, player, district)
+			)
+			. refuse(Refusals.stir(state, player))
 		)
 	)
 	var price := Economy.forced_sale_price(state, player, district)
@@ -338,12 +360,16 @@ static func _theirs(sheet: Sheet, state: GameState, district: District, act: Cal
 		sale = "You can't afford it yet."
 	var needed := "The district has to be on strike, which starts at this much anger."
 	sheet.add(
-		ActionRow.listed(
-			Fact.new("land", "", "Force a sale", sale),
-			act.bind(Actions.force_sale.bind(state, player, district), true),
-			[Fact.new("strike", str(Rules.STRIKE), "Strike", needed)],
-			Look.money(price),
-			not Actions.can_force_sale(state, player, district)
+		(
+			ActionRow
+			. listed(
+				Fact.new("land", "", "Force a sale", sale),
+				act.bind(Actions.force_sale.bind(state, player, district), true),
+				[Fact.new("strike", str(Rules.STRIKE), "Strike", needed)],
+				Look.money(price),
+				not Actions.can_force_sale(state, player, district)
+			)
+			. refuse(Refusals.force_sale(state, player, district))
 		)
 	)
 	sheet.add(MercSheet.war_row(state, "district", district, act))

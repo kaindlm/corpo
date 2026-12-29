@@ -1,0 +1,18 @@
+path,author,license,source
+assets/city/textures/concrete_*.jpg,Poly Haven,CC0,https://polyhaven.com/a/dirty_concrete
+assets/city/textures/brick_*.jpg,Poly Haven,CC0,https://polyhaven.com/a/brick_wall_006
+assets/city/textures/plaster_*.jpg,Poly Haven,CC0,https://polyhaven.com/a/damaged_plaster
+assets/city/textures/metal_*.jpg,Poly Haven,CC0,https://polyhaven.com/a/rusty_metal_04
+assets/city/textures/corrugated_*.jpg,Poly Haven,CC0,https://polyhaven.com/a/worn_corrugated_iron
+assets/city/textures/roof_*.jpg,Poly Haven,CC0,https://polyhaven.com/a/bitumen
+assets/city/textures/asphalt_*.jpg,Poly Haven,CC0,https://polyhaven.com/a/asphalt_02
+assets/city/textures/paving_*.jpg,Poly Haven,CC0,https://polyhaven.com/a/large_square_pattern_01
+assets/city/textures/stone_*.jpg,Poly Haven,CC0,https://polyhaven.com/a/marble_01
+assets/city/textures/pale_*.jpg,Poly Haven,CC0,https://polyhaven.com/a/stone_tile_wall
+assets/city/textures/smooth_*.jpg,Poly Haven,CC0,https://polyhaven.com/a/concrete_wall_008
+assets/city/textures/slate_*.jpg,Poly Haven,CC0,https://polyhaven.com/a/concrete_tile_facade
+assets/city/textures/steel_*.jpg,Poly Haven,CC0,https://polyhaven.com/a/clean_asphalt
+assets/city/textures/flagstone_*.jpg,Poly Haven,CC0,https://polyhaven.com/a/granite_tile_04
+assets/city/textures/deck_*.jpg,Poly Haven,CC0,https://polyhaven.com/a/wood_floor_deck
+assets/city/textures/grass_*.jpg,Poly Haven,CC0,https://polyhaven.com/a/leafy_grass
+assets/city/textures/cloth_*.jpg,Corpo project (made with Claude),Project-owned,textures.py

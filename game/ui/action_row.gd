@@ -8,6 +8,11 @@ const SIDE := 14
 var title: String
 var button := Button.new()
 var content: BoxContainer
+## The advisor's lines about why the row is grayed out, the most important first.
+var refusals: Array[String] = []
+
+var _price: Label
+var _pressed_at := Vector2.INF
 
 
 func _init(
@@ -60,12 +65,42 @@ static func listed(
 		price.custom_minimum_size.x = 92
 		price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		made.content.add_child(price)
+		made._price = price
 	return made
+
+
+## Lets the advisor say why the row is grayed out when it is tapped.
+func refuse(reasons: Array[String]) -> ActionRow:
+	if button.disabled and not reasons.is_empty():
+		refusals = reasons
+		button.gui_input.connect(_on_refused_input)
+	return self
+
+
+## Says the first reason, and marks every cost that is missing.
+func explain() -> void:
+	if "cash" in refusals and _price:
+		_price.add_theme_color_override("font_color", Look.WARNING)
+	if "materials" in refusals:
+		for fact in content.get_children():
+			if fact is Fact and fact.title == "Materials":
+				Look.color_button(fact, Look.WARNING)
+	get_tree().call_group(Advisor.GROUP, "say", refusals[0])
 
 
 func add_name() -> ActionRow:
 	content.add_child(_name_label())
 	return self
+
+
+## A finger that moves is scrolling, not tapping.
+func _on_refused_input(event: InputEvent) -> void:
+	if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if event.pressed:
+		_pressed_at = event.global_position
+	elif _pressed_at.distance_to(event.global_position) <= GestureReader.TAP_SLOP:
+		explain()
 
 
 func _name_label() -> Label:

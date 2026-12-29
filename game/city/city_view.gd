@@ -1,15 +1,44 @@
 class_name CityView
 extends Node3D
-## The city map: nine districts, the streets and the towers around them.
+## The city map: nine districts and the blocks around them, in smog, rain and reflections.
 
 signal district_tapped(index: int)
 signal ground_tapped
 
-const BLOCK := 5.0
-const SKYLINE_BLOCKS := 6
+const Shaders := preload("gritty_shaders.gd")
+## Metres from one street to the next.
+const BLOCK := 46.0
+const MIDDLE := Vector3(23, 0, 23)
+## Moves the city down a little on the screen, below the top bar.
+const UP_SHIFT := Vector3(-6, 0, -6)
 const LOOK_TIME := 0.45
+const CAMERA_DISTANCE := 250.0
+## How many metres fit on screen before the simpler version of every block takes over.
+const FAR_VIEW := 75.0
+const CLOSEST := 42.0
+const FARTHEST := 200.0
+## The looks around the districts, from the ones that are quickest to draw.
+const AROUND: Array[Array] = [
+	["middle", "supermarket_tower"],
+	["low_middle", "bus_depot"],
+	["middle", "midrise_rows"],
+	["low_middle", "panel_blocks"],
+	["middle", "middle"],
+	["low", "arcade_street"],
+	["low_middle", "low_middle"],
+]
+## Dimmer than the districts, so that those stand out.
+const AROUND_LIGHT := 0.45
+const LIMITS := Rect2(-55, -55, 156, 156)
 
 var _districts: Array[DistrictView] = []
+var _around: Array[BlockView] = []
+var _surfaces: CitySurfaces
+var _crowd := StreetLife.new()
+var _mirror_view := SubViewport.new()
+var _mirror_camera := Camera3D.new()
+var _guard := DetailGuard.new()
+var _clock := 0.0
 var _gestures := GestureReader.new()
 var _look: Tween
 ## Where the player left the map before it slid to a district.
@@ -22,12 +51,48 @@ func _ready() -> void:
 	_gestures.tapped.connect(_on_tapped)
 	_gestures.panned.connect(_on_panned)
 	_gestures.pinched.connect(_on_pinched)
+	get_viewport().msaa_3d = Viewport.MSAA_2X
+	camera.position = MIDDLE + UP_SHIFT + camera.basis.z * CAMERA_DISTANCE
+	camera.closest = CLOSEST
+	camera.farthest = FARTHEST
+	camera.limits = LIMITS
+	camera.cull_mask = 1
+	_add_mirror()
+	_surfaces = CitySurfaces.new(_mirror_view.get_texture())
 	for i in Rules.DISTRICTS:
-		var view := DistrictView.new()
-		view.position = place(i)
+		var view := DistrictView.new(_surfaces)
+		view.position = _corner(i)
 		_districts.append(view)
 		add_child(view)
-	_build_skyline()
+	_add_streets()
+	_add_blocks_around()
+	_add_rain()
+
+
+func _process(delta: float) -> void:
+	_clock += delta
+	_surfaces.show_time(_clock)
+	_mirror_camera.global_transform = camera.global_transform
+	_mirror_camera.size = camera.size
+	var wanted := get_window().size / 2
+	if _mirror_view.size != wanted:
+		_mirror_view.size = wanted
+	var is_far := camera.size > FAR_VIEW or _guard.step >= 3
+	for view in _districts:
+		view.block.show_far(is_far)
+	if OS.has_feature("mobile") and _guard.read(delta):
+		drop_detail(_guard.step)
+
+
+## Makes the city cheaper to draw: first the reflections go, then what surrounds the districts.
+func drop_detail(step: int) -> void:
+	if step >= 1:
+		_mirror_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		_surfaces.set_all("mirrored", 0.0)
+	if step >= 2:
+		_crowd.hide()
+		for block in _around:
+			block.hide()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -66,7 +131,7 @@ func look_back() -> void:
 
 ## Where the front corner of a district is on the screen.
 func front_corner(index: int) -> Vector2:
-	return camera.unproject_position(place(index) + Vector3(1.9, 0, 1.9))
+	return camera.unproject_position(place(index) + Vector3(17, 0, 17))
 
 
 ## Where the middle of a district is on the screen.
@@ -74,18 +139,21 @@ func middle(index: int) -> Vector2:
 	return camera.unproject_position(place(index))
 
 
+## The middle of a district on the ground.
 static func place(index: int) -> Vector3:
-	var middle := (Rules.COLUMNS - 1) / 2.0
-	var row := floori(float(index) / Rules.COLUMNS)
-	return Vector3((index % Rules.COLUMNS - middle) * BLOCK, 0, (row - middle) * BLOCK)
+	return _corner(index) + Vector3(BLOCK / 2, 0, BLOCK / 2)
 
 
 static func district_at(ground: Vector3) -> int:
-	var half := Rules.COLUMNS * BLOCK / 2
-	var cell := Vector2i(floori((ground.x + half) / BLOCK), floori((ground.z + half) / BLOCK))
+	var cell := Vector2i(floori(ground.x / BLOCK) + 1, floori(ground.z / BLOCK) + 1)
 	if not Rect2i(0, 0, Rules.COLUMNS, Rules.COLUMNS).has_point(cell):
 		return -1
 	return cell.y * Rules.COLUMNS + cell.x
+
+
+static func _corner(index: int) -> Vector3:
+	var row := floori(float(index) / Rules.COLUMNS)
+	return Vector3((index % Rules.COLUMNS - 1) * BLOCK, 0, (row - 1) * BLOCK)
 
 
 func _on_tapped(screen: Vector2) -> void:
@@ -119,28 +187,68 @@ func _slide_to(target: Vector3) -> void:
 	_look.tween_property(camera, "position", target, LOOK_TIME)
 
 
-## Fills the blocks around the city. Towers in front stay low so they don't hide it.
-func _build_skyline() -> void:
-	var random := RandomNumberGenerator.new()
-	random.seed = 5
-	var boxes: Array[Transform3D] = []
-	for x in range(-SKYLINE_BLOCKS, SKYLINE_BLOCKS + 1):
-		for z in range(-SKYLINE_BLOCKS, SKYLINE_BLOCKS + 1):
-			if maxi(absi(x), absi(z)) <= 1:
+## Draws the city upside down at half size. The wet streets read that picture.
+func _add_mirror() -> void:
+	_mirror_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_mirror_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	_mirror_camera.far = camera.far
+	_mirror_camera.cull_mask = BlockView.MIRROR_LAYER
+	_mirror_camera.environment = Environment.new()
+	_mirror_camera.environment.background_mode = Environment.BG_COLOR
+	_mirror_camera.environment.background_color = Color(0.17, 0.165, 0.15)
+	_mirror_view.add_child(_mirror_camera)
+	add_child(_mirror_view)
+
+
+func _add_streets() -> void:
+	var road := MeshInstance3D.new()
+	road.mesh = load(BlockLooks.FOLDER + "middle_road.res")
+	road.set_surface_override_material(0, _surfaces.dress(road.mesh, "low_middle")[0])
+	road.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(road)
+	# Lies under everything, so that the smog has ground to cover all the way out.
+	var ground := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2.ONE * 1200.0
+	ground.mesh = plane
+	ground.position.y = -0.4
+	ground.material_override = road.get_surface_override_material(0)
+	add_child(ground)
+	var corners: Array[Vector3] = []
+	for i in Rules.DISTRICTS:
+		corners.append(_corner(i))
+	_crowd.add_crowd("middle", corners)
+	for material in _crowd.materials:
+		_surfaces.adopt(material)
+	add_child(_crowd)
+
+
+## The rest of the city, which the smog swallows further out. These blocks belong to nobody.
+func _add_blocks_around() -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 3
+	for x in range(-4, 5):
+		for z in range(-4, 5):
+			# A phone held sideways shows more to the left and right than above and below.
+			if maxi(absi(x), absi(z)) <= 1 or absi(x + z) > 3 or absi(x - z) > 5:
 				continue
-			var tallest := 1.0 if maxi(x, z) > 1 else 5.0
-			for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-				var size := Vector3(
-					random.randf_range(1.2, 1.9),
-					random.randf_range(0.4, 1.0) * tallest,
-					random.randf_range(1.2, 1.9)
-				)
-				var middle := Vector3(x * BLOCK + corner.x, size.y / 2, z * BLOCK + corner.y)
-				boxes.append(Transform3D(Basis.from_scale(size), middle))
-	var towers := MultiMesh.new()
-	towers.transform_format = MultiMesh.TRANSFORM_3D
-	towers.mesh = BoxMesh.new()
-	towers.instance_count = boxes.size()
-	for i in boxes.size():
-		towers.set_instance_transform(i, boxes[i])
-	$Skyline.multimesh = towers
+			var kind: Array = AROUND[dice.randi() % AROUND.size()]
+			var block := BlockView.new(_surfaces, false)
+			block.position = Vector3(x, 0, z) * BLOCK
+			block.show_look(kind[0], kind[1])
+			block.set_lit(AROUND_LIGHT)
+			_around.append(block)
+			add_child(block)
+
+
+## The rain and the color grading, over the city but under the interface.
+func _add_rain() -> void:
+	var sheet := ColorRect.new()
+	sheet.material = Shaders.make(Shaders.FINISH)
+	sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_surfaces.adopt(sheet.material)
+	var layer := CanvasLayer.new()
+	layer.layer = -1
+	layer.add_child(sheet)
+	add_child(layer)

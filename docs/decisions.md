@@ -12,3 +12,10 @@
 | 2026-12-27 | The first playable city is locked to portrait (Claude's choice) | The panels are made for one hand; landscape can come back later |
 | 2026-12-27 | Godot's Compatibility renderer on phones instead of Mobile (Claude's choice) | Matt's building sample and the screenshot check use it, and the Mobile renderer shows the same scene with different brightness |
 | 2026-12-28 | The game runs in landscape instead of portrait | Matt's request. The layout is in `docs/specs/interface.md` |
+| 2026-12-27 | The city uses the realistic, gritty look in `art/samples/gritty_block`, with clean, high-income areas as well as run-down ones | Matt's choice after seeing the sample block; how much of it a phone can draw is still being measured |
+| 2026-12-28 | Every area has one of six income levels, from High to Slums, with four or five building skins each, and an area's level can change during a game | Matt's choice, to reduce repeats and to show what the player's prices do to people |
+| 2026-12-28 | The companies, ad lines and skins in `docs/world.md` | Matt approved Claude's draft; the names still need a trademark check before release |
+| 2026-12-28 | No live shadows in the full city view (Claude's recommendation) | On Matt's phone, nine blocks ran at 48 frames a second with them and 78 without |
+| 2026-12-28 | The advisor is a hologram that only says what the player is short of | Matt's choice, instead of advice on strategy |
+| 2026-12-29 | The advisor is filmed to picture sheets instead of drawn live (Claude's choice) | A phone only has to show pictures; changing a line means running `art/advisor` again |
+| 2026-12-29 | The game lowers the city's detail by itself when a phone is too slow (Claude's choice) | The full city hasn't been measured on a phone, and slower phones than Matt's need it |

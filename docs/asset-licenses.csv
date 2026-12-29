@@ -2,47 +2,6 @@ path,author,license,source
 assets/icon.svg,Corpo project (made with Claude),Project-owned,assets/icon.svg
 assets/audio/place.wav,Corpo project (made with Claude),Project-owned,art/audio/place.py
 assets/music/calm.ogg,Corpo project (made with Claude),Project-owned,art/samples/music/build.py
-assets/models/districts/clinic_1.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/clinic_2.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/clinic_3.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/factory_1.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/factory_2.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/factory_3.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/housing_1.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/housing_2.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/housing_3.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/lot.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/media_1.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/media_2.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/media_3.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/power_1.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/power_2.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/power_3.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/security_1.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/security_2.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/security_3.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/textures/facade_color.png,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/textures/facade_glow.png,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/textures/facade_rough.png,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/ads/bridge_clinic.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/bridge_factory.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/bridge_housing.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/bridge_media.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/bridge_power.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/bridge_security.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/lagoon_clinic.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/lagoon_factory.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/lagoon_housing.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/lagoon_media.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/lagoon_power.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/lagoon_security.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/nobody_clinic.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/nobody_factory.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/nobody_housing.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/nobody_lot.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/nobody_media.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/nobody_power.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/nobody_security.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
 assets/fonts/chakra_petch_semibold.ttf,The Chakra Petch Project Authors,OFL-1.1,https://github.com/google/fonts/tree/main/ofl/chakrapetch
 assets/fonts/chakra_petch_bold.ttf,The Chakra Petch Project Authors,OFL-1.1,https://github.com/google/fonts/tree/main/ofl/chakrapetch
 assets/fonts/chakra_petch_ofl.txt,The Chakra Petch Project Authors,OFL-1.1,https://github.com/google/fonts/tree/main/ofl/chakrapetch
@@ -97,3 +56,178 @@ assets/icons/up.svg,Corpo project (made with Claude),Project-owned,art/icons/ico
 assets/icons/value.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/wall.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/wallet.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/city/ads/high_ads.jpg,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/ads.py
+assets/city/ads/high_middle_ads.jpg,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/ads.py
+assets/city/ads/lagoon_ads.jpg,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/ads.py
+assets/city/ads/low_ads.jpg,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/ads.py
+assets/city/ads/low_middle_ads.jpg,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/ads.py
+assets/city/ads/middle_ads.jpg,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/ads.py
+assets/city/ads/ninth_bridge_ads.jpg,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/ads.py
+assets/city/ads/slums_ads.jpg,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/ads.py
+assets/city/blocks/arcade_street_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/arcade_street_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/arcade_street_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/arcade_street_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/billboard_camp_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/billboard_camp_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/billboard_camp_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/billboard_camp_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/bus_depot_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/bus_depot_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/bus_depot_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/bus_depot_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/capsule_hotel_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/capsule_hotel_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/capsule_hotel_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/capsule_hotel_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/collapsed_tower_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/collapsed_tower_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/collapsed_tower_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/collapsed_tower_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/condo_towers_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/condo_towers_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/condo_towers_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/condo_towers_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/courtyard_flats_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/courtyard_flats_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/courtyard_flats_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/courtyard_flats_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/deck_villas_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/deck_villas_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/deck_villas_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/deck_villas_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/design_offices_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/design_offices_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/design_offices_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/design_offices_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/garage_flats_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/garage_flats_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/garage_flats_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/garage_flats_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/glass_spires_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/glass_spires_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/glass_spires_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/glass_spires_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/high_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/high.py
+assets/city/blocks/high_middle_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/high_middle.py
+assets/city/blocks/high_middle_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/high_middle.py
+assets/city/blocks/high_middle_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/high_middle.py
+assets/city/blocks/high_middle_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/high_middle.py
+assets/city/blocks/high_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/high.py
+assets/city/blocks/high_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/high.py
+assets/city/blocks/high_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/high.py
+assets/city/blocks/low_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/low.py
+assets/city/blocks/low_middle_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/low_middle.py
+assets/city/blocks/low_middle_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/low_middle.py
+assets/city/blocks/low_middle_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/low_middle.py
+assets/city/blocks/low_middle_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/low_middle.py
+assets/city/blocks/low_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/low.py
+assets/city/blocks/low_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/low.py
+assets/city/blocks/low_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/low.py
+assets/city/blocks/marina_club_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/marina_club_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/marina_club_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/marina_club_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/middle_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/middle.py
+assets/city/blocks/middle_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/middle.py
+assets/city/blocks/middle_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/middle.py
+assets/city/blocks/middle_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/middle.py
+assets/city/blocks/midrise_rows_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/midrise_rows_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/midrise_rows_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/midrise_rows_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/overpass_flats_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/overpass_flats_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/overpass_flats_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/overpass_flats_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/panel_blocks_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/panel_blocks_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/panel_blocks_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/panel_blocks_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/park_hotel_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/park_hotel_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/park_hotel_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/park_hotel_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/pipeline_shacks_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/pipeline_shacks_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/pipeline_shacks_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/pipeline_shacks_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/school_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/school_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/school_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/school_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/scrap_yard_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/scrap_yard_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/scrap_yard_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/scrap_yard_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/slums_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/slums.py
+assets/city/blocks/slums_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/slums.py
+assets/city/blocks/slums_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/slums.py
+assets/city/blocks/slums_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/slums.py
+assets/city/blocks/supermarket_tower_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/supermarket_tower_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/supermarket_tower_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/supermarket_tower_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/tenement_yard_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/tenement_yard_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/tenement_yard_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/tenement_yard_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/townhouses_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/townhouses_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/townhouses_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/townhouses_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/tram_plaza_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/tram_plaza_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/tram_plaza_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/tram_plaza_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/walk_ups_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/walk_ups_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/walk_ups_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/walk_ups_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/events/ambulance.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/events.py
+assets/city/events/fire.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/events.py
+assets/city/events/police.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/events.py
+assets/city/textures/asphalt_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/asphalt_02
+assets/city/textures/asphalt_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/asphalt_02
+assets/city/textures/brick_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/brick_wall_006
+assets/city/textures/brick_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/brick_wall_006
+assets/city/textures/cloth_color.jpg,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/textures.py
+assets/city/textures/cloth_detail.jpg,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/textures.py
+assets/city/textures/concrete_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/dirty_concrete
+assets/city/textures/concrete_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/dirty_concrete
+assets/city/textures/corrugated_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/worn_corrugated_iron
+assets/city/textures/corrugated_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/worn_corrugated_iron
+assets/city/textures/deck_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/wood_floor_deck
+assets/city/textures/deck_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/wood_floor_deck
+assets/city/textures/flagstone_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/granite_tile_04
+assets/city/textures/flagstone_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/granite_tile_04
+assets/city/textures/grass_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/leafy_grass
+assets/city/textures/grass_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/leafy_grass
+assets/city/textures/metal_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/rusty_metal_04
+assets/city/textures/metal_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/rusty_metal_04
+assets/city/textures/pale_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/stone_tile_wall
+assets/city/textures/pale_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/stone_tile_wall
+assets/city/textures/paving_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/large_square_pattern_01
+assets/city/textures/paving_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/large_square_pattern_01
+assets/city/textures/plaster_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/damaged_plaster
+assets/city/textures/plaster_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/damaged_plaster
+assets/city/textures/roof_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/bitumen
+assets/city/textures/roof_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/bitumen
+assets/city/textures/slate_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/concrete_tile_facade
+assets/city/textures/slate_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/concrete_tile_facade
+assets/city/textures/smooth_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/concrete_wall_008
+assets/city/textures/smooth_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/concrete_wall_008
+assets/city/textures/steel_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/clean_asphalt
+assets/city/textures/steel_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/clean_asphalt
+assets/city/textures/stone_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/marble_01
+assets/city/textures/stone_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/marble_01
+assets/advisor/cash.jpg,Corpo project (made with Claude),Project-owned,art/advisor/render.js
+assets/advisor/grudge.jpg,Corpo project (made with Claude),Project-owned,art/advisor/render.js
+assets/advisor/lab_busy.jpg,Corpo project (made with Claude),Project-owned,art/advisor/render.js
+assets/advisor/lab_idle.jpg,Corpo project (made with Claude),Project-owned,art/advisor/render.js
+assets/advisor/materials.jpg,Corpo project (made with Claude),Project-owned,art/advisor/render.js
+assets/advisor/no_strike.jpg,Corpo project (made with Claude),Project-owned,art/advisor/render.js
+assets/advisor/no_team.jpg,Corpo project (made with Claude),Project-owned,art/advisor/render.js
+assets/advisor/power.jpg,Corpo project (made with Claude),Project-owned,art/advisor/render.js
+assets/advisor/schemed.jpg,Corpo project (made with Claude),Project-owned,art/advisor/render.js
+assets/advisor/truce.jpg,Corpo project (made with Claude),Project-owned,art/advisor/render.js

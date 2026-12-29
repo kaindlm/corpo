@@ -28,12 +28,16 @@ static func research(sheet: Sheet, state: GameState, act: Callable) -> void:
 			about += " You are working on it."
 		elif not can:
 			about += " Another project is running."
-		var row := ActionRow.listed(
-			Fact.new(TECH_ICONS[tech], "", rule.name, about),
-			act.bind(Actions.research.bind(player, tech), false),
-			[tech_fact(tech, Look.text if can or running else Look.quiet)],
-			"",
-			not can
+		var row := (
+			ActionRow
+			. listed(
+				Fact.new(TECH_ICONS[tech], "", rule.name, about),
+				act.bind(Actions.research.bind(player, tech), false),
+				[tech_fact(tech, Look.text if can or running else Look.quiet)],
+				"",
+				not can
+			)
+			. refuse(Refusals.research(player, tech))
 		)
 		var color := Look.me if can or running else Look.quiet
 		var end := Look.row(8)
@@ -84,20 +88,26 @@ static func rival(sheet: Sheet, state: GameState, act: Callable) -> void:
 		steal = "You can't afford it yet."
 	var caught := "Anger rises by this much in all your districts."
 	sheet.add(
-		ActionRow.listed(
-			Fact.new("key", "", "Steal research", steal),
-			act.bind(Actions.steal.bind(state, player), false),
-			[
-				Fact.new(
-					"dice",
-					"%d%%" % roundi(Rules.STEAL_CHANCE * 100),
-					"Chance",
-					"How often it works."
-				),
-				Fact.new("eye", Look.change(Rules.CAUGHT_ANGER), "If caught", caught, Look.WARNING)
-			],
-			Look.money(Rules.STEAL_COST),
-			not Actions.can_steal(state, player)
+		(
+			ActionRow
+			. listed(
+				Fact.new("key", "", "Steal research", steal),
+				act.bind(Actions.steal.bind(state, player), false),
+				[
+					Fact.new(
+						"dice",
+						"%d%%" % roundi(Rules.STEAL_CHANCE * 100),
+						"Chance",
+						"How often it works."
+					),
+					Fact.new(
+						"eye", Look.change(Rules.CAUGHT_ANGER), "If caught", caught, Look.WARNING
+					)
+				],
+				Look.money(Rules.STEAL_COST),
+				not Actions.can_steal(state, player)
+			)
+			. refuse(Refusals.steal(state, player))
 		)
 	)
 	var truce := "They get the money, and nobody schemes. It counts as your scheme this quarter."
@@ -108,12 +118,16 @@ static func rival(sheet: Sheet, state: GameState, act: Callable) -> void:
 	elif player.cash < Rules.TRUCE_COST:
 		truce = "You can't afford it yet."
 	sheet.add(
-		ActionRow.listed(
-			Fact.new("flag", "", "Buy a truce", truce),
-			act.bind(Actions.make_truce.bind(state, player), false),
-			[Fact.new("clock", str(Rules.TRUCE_TURNS), "Length", "Quarters the truce lasts.")],
-			Look.money(Rules.TRUCE_COST),
-			not Actions.can_make_truce(state, player)
+		(
+			ActionRow
+			. listed(
+				Fact.new("flag", "", "Buy a truce", truce),
+				act.bind(Actions.make_truce.bind(state, player), false),
+				[Fact.new("clock", str(Rules.TRUCE_TURNS), "Length", "Quarters the truce lasts.")],
+				Look.money(Rules.TRUCE_COST),
+				not Actions.can_make_truce(state, player)
+			)
+			. refuse(Refusals.truce(state, player))
 		)
 	)
 

@@ -1,14 +1,16 @@
 extends SceneTree
-## Renders every screen in _screens to build/screens/<name>.png.
+## Renders the screens in _screens to build/screens/<name>.png. After --, a part such as 1/3 renders
+## every third screen, starting at the first.
 
 const OUTPUT := "res://build/screens/"
 const SAVE := "user://screenshot.save"
 ## Lets the map finish sliding.
 const FRAMES := 40
-const DRAWN_FRAMES := 5
+const DRAWN_FRAMES := 3
 ## About what the camera hole of a Galaxy S23 takes.
 const NOTCH := 60.0
 
+var _save := SAVE
 ## The function that sets up each screen. Add new screens here.
 var _screens := {
 	"start": func(_main: Main) -> void: pass,
@@ -28,6 +30,8 @@ var _screens := {
 	"mercs": _open_mercs,
 	"war": _open_war,
 	"election": _open_election,
+	"close": _open_close_up,
+	"advisor": _open_advisor,
 	"rival": func(main: Main) -> void: main.open_rival(),
 	"end": _end_game,
 }
@@ -39,31 +43,58 @@ func _init() -> void:
 
 func _capture_all() -> void:
 	await process_frame
-	SaveFile.delete_game(SAVE)
-	for screen_name: String in _screens:
+	var arguments := OS.get_cmdline_user_args()
+	var part: PackedStringArray = (arguments[0] if arguments else "1/1").split("/")
+	var names := _screens.keys()
+	_save += part[0]
+	# Skips drawing while a screen is set up and the map slides, which saves most of the time.
+	# Needs --fixed-fps, and must go if the game gets GPU particles.
+	RenderingServer.render_loop_enabled = false
+	while not CitySurfaces.is_ready():
+		await process_frame
+	for i in range(int(part[0]) - 1, names.size(), int(part[1])):
+		var screen_name: String = names[i]
+		SaveFile.delete_game(_save)
 		var main: Main = load("res://game/main.tscn").instantiate()
-		main.save_path = SAVE
+		main.save_path = _save
 		main.notch = NOTCH
 		root.add_child(main)
 		if screen_name not in ["start", "saved"]:
 			main.play(_busy_city())
-		_screens[screen_name].call(main)
-		# Skips drawing while the map slides, which saves most of the time. Needs --fixed-fps, and
-		# must go if the game gets GPU particles.
-		RenderingServer.render_loop_enabled = false
-		for i in FRAMES:
+		await _screens[screen_name].call(main)
+		for frame in FRAMES:
 			await process_frame
 		RenderingServer.render_loop_enabled = true
-		for i in DRAWN_FRAMES:
+		for frame in DRAWN_FRAMES:
 			await process_frame
+		RenderingServer.render_loop_enabled = false
 		var path := OUTPUT + screen_name + ".png"
 		if root.get_texture().get_image().save_png(path) != OK:
 			printerr("Could not save " + path)
 			quit(1)
 			return
 		main.free()
-		SaveFile.delete_game(SAVE)
+		SaveFile.delete_game(_save)
 	quit()
+
+
+func _open_close_up(main: Main) -> void:
+	main.close_sheet()
+	main.city.camera.size = 60
+
+
+## Halfway through a line, after tapping an upgrade without the materials for it.
+func _open_advisor(main: Main) -> void:
+	main.state.player().materials = 0
+	main.state.player().cash = 200
+	main.open_district(8)
+	for row: ActionRow in main._sheet.find_children("*", "ActionRow", true, false):
+		if row.title == "Upgrade":
+			row.explain()
+	while not main._advisor.visible:
+		await process_frame
+	# The camera waits for 40 more frames, so this ends up in the middle of the words.
+	main._advisor._seconds = 1.0
 
 
 ## A game in its middle, with every kind of owner, mood and level on the map.

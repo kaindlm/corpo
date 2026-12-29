@@ -58,12 +58,16 @@ static func war_row(state: GameState, aim: String, target: District, act: Callab
 	elif aim == "district":
 		name_of_it = "Fight for it"
 		prize = Fact.new("land", "+1", "District", "You get the district if you win the war.")
-	return ActionRow.listed(
-		Fact.new("swords", "", name_of_it, about),
-		act.bind(WarActions.declare_war.bind(state, player, aim, target), false),
-		[prize],
-		Look.money(Rules.WAR_COST),
-		not WarActions.can_declare_war(state, player)
+	return (
+		ActionRow
+		. listed(
+			Fact.new("swords", "", name_of_it, about),
+			act.bind(WarActions.declare_war.bind(state, player, aim, target), false),
+			[prize],
+			Look.money(Rules.WAR_COST),
+			not WarActions.can_declare_war(state, player)
+		)
+		. refuse(Refusals.war(state, player))
 	)
 
 
@@ -135,12 +139,16 @@ static func _hire(player: Corp, act: Callable) -> ActionRow:
 	if not can:
 		about += " You can't afford it yet."
 	var note := "What the team costs each quarter."
-	return ActionRow.listed(
-		Fact.new("swords", "", "Hire a team", about),
-		act.bind(WarActions.hire_team.bind(player), false),
-		[Fact.new("clock", Look.money(Rules.TEAM_UPKEEP), "Upkeep", note)],
-		Look.money(Rules.TEAM_COST),
-		not can
+	return (
+		ActionRow
+		. listed(
+			Fact.new("swords", "", "Hire a team", about),
+			act.bind(WarActions.hire_team.bind(player), false),
+			[Fact.new("clock", Look.money(Rules.TEAM_UPKEEP), "Upkeep", note)],
+			Look.money(Rules.TEAM_COST),
+			not can
+		)
+		. refuse(Refusals.hire_team(player))
 	)
 
 
@@ -152,12 +160,16 @@ static func _train(player: Corp, act: Callable) -> ActionRow:
 	elif not can:
 		about += " You can't afford it yet."
 	var stock := "What the training uses up."
-	return ActionRow.listed(
-		Fact.new("up", "", "Train", about),
-		act.bind(WarActions.train_team.bind(player), false),
-		[Fact.new("box", str(Rules.TRAIN_MATERIALS), "Materials", stock)],
-		Look.money(Rules.TRAIN_COST),
-		not can
+	return (
+		ActionRow
+		. listed(
+			Fact.new("up", "", "Train", about),
+			act.bind(WarActions.train_team.bind(player), false),
+			[Fact.new("box", str(Rules.TRAIN_MATERIALS), "Materials", stock)],
+			Look.money(Rules.TRAIN_COST),
+			not can
+		)
+		. refuse(Refusals.train_team(player))
 	)
 
 

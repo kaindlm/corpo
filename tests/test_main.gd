@@ -111,15 +111,7 @@ func test_the_map_slides_back_unless_the_player_moved_it() -> void:
 func test_tapping_each_district_finds_it() -> void:
 	for i in Rules.DISTRICTS:
 		assert_eq(CityView.district_at(CityView.place(i)), i)
-	assert_eq(CityView.district_at(Vector3(20, 0, 0)), -1)
-
-
-func test_every_district_has_models_and_ads() -> void:
-	for industry: String in Rules.INDUSTRIES:
-		for level in range(1, Rules.MAX_LEVEL + 1):
-			assert_true(ResourceLoader.exists(DistrictView.MODELS % ("%s_%d" % [industry, level])))
-		for corp: String in ["nobody"] + Rules.CORPS.keys():
-			assert_true(ResourceLoader.exists(DistrictView.ADS % [corp, industry]))
+	assert_eq(CityView.district_at(Vector3(CityView.BLOCK * 3, 0, 0)), -1)
 
 
 func test_a_fact_explains_itself_without_doing_anything() -> void:

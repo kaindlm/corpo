@@ -24,6 +24,9 @@ var _screen: FullScreen
 var _hud: Hud
 var _sheet := Sheet.new()
 var _notes: Notes
+var _advisor := Advisor.new()
+## What was already wrong when the last quarter started, so the advisor says it only once.
+var _known_wrongs: Array[String] = []
 var _notice_box := PanelContainer.new()
 var _notice_timer := Timer.new()
 
@@ -37,6 +40,7 @@ func _ready() -> void:
 	Look.use_corp("lagoon")
 	_dress()
 	_ui.add_child(_sheet)
+	_ui.add_child(_advisor)
 	_build_notice()
 	_sheet.closed.connect(close_sheet)
 	city.district_tapped.connect(open_district)
@@ -63,6 +67,7 @@ func _notification(what: int) -> void:
 
 func show_start() -> void:
 	state = null
+	_advisor.leave()
 	_hud.hide()
 	close_sheet()
 	city.show_state(GameState.start("lagoon", 1))
@@ -79,6 +84,10 @@ func play(new_state: GameState) -> void:
 	_remove_screen()
 	Look.use_corp(state.player().id)
 	_dress()
+	_advisor.use_corp(state.player().id)
+	_known_wrongs = Refusals.at_quarter_start(state, state.player())
+	if state.turn == 1:
+		_known_wrongs.erase("lab_idle")
 	refresh()
 	_fit()
 	open_next_alert()
@@ -93,7 +102,19 @@ func press_turn() -> void:
 	elif Time.get_ticks_msec() >= _turn_ready_at:
 		TurnRunner.end_turn(state)
 		refresh()
+		_point_out_wrongs()
 		open_next_alert()
+
+
+## The advisor brings up a problem unasked in the quarter when it begins.
+func _point_out_wrongs() -> void:
+	var wrongs := Refusals.at_quarter_start(state, state.player())
+	if not state.is_over():
+		for wrong in wrongs:
+			if wrong not in _known_wrongs:
+				_advisor.say(wrong)
+				break
+	_known_wrongs = wrongs
 
 
 func open_next_alert() -> void:
@@ -252,6 +273,7 @@ func _finish_if_over() -> bool:
 	if not state.is_over():
 		return false
 	close_sheet()
+	_advisor.leave()
 	_hud.hide()
 	_new_screen().show_end(state, show_start)
 	return true
@@ -348,6 +370,10 @@ func _fit() -> void:
 	var width := minf(Sheet.WIDE if _sheet.is_wide else Sheet.NARROW, beside_turn)
 	_sheet.position = free.position
 	_sheet.fit(width, free.size.y)
+	_advisor.size = Vector2(Hud.TURN_SIZE.x, 0)
+	_advisor.position = (
+		free.end - Hud.TURN_SIZE - Vector2(0, _advisor.get_minimum_size().y + Look.GAP)
+	)
 	var left := free.position.x + (width + Look.GAP if _sheet.visible else 0.0)
 	_notice_box.size.x = minf(NOTICE_WIDTH, free.end.x - left)
 	_notice_box.position = Vector2(free.end.x - _notice_box.size.x, free.position.y)
