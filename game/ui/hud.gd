@@ -81,10 +81,13 @@ func show_turn(state: GameState, reading_alert: bool, tab := Tab.NONE) -> void:
 		var button := Look.button("", func() -> void: opened.emit(), false, made[1], tab == made[3])
 		button.tooltip_text = made[2]
 		button.custom_minimum_size.x = Look.TOUCH
+		button.mouse_filter = Control.MOUSE_FILTER_STOP
 		_tabs.add_child(button)
 	if _turn:
 		_turn.queue_free()
 	_turn = Look.button(turn_words(state, reading_alert), _press_turn, true)
+	# These buttons lie on the map, and a tap that also reached it would close the panel again.
+	_turn.mouse_filter = Control.MOUSE_FILTER_STOP
 	_turn.visible = not (reading_alert and state.alerts[0].has("options"))
 	add_child(_turn)
 	_place_turn()
