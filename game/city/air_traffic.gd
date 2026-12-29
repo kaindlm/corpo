@@ -21,7 +21,7 @@ var _drones := Convoys.new(Vehicles.drone(), MOST_DRONES, DRONE_SPEED)
 
 
 func _init(surfaces: CitySurfaces) -> void:
-	materials.append(_drones.material)
+	materials.append_array(_drones.materials)
 	_drones.scale = Vector3.ONE
 	add_child(_drones)
 	for i in 2:

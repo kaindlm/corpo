@@ -83,6 +83,7 @@ func _process(delta: float) -> void:
 	var is_far := camera.size > FAR_VIEW or _guard.step >= 3
 	for view in _districts:
 		view.show_far(is_far)
+	_street.show_far(is_far)
 	if OS.has_feature("mobile") and _guard.read(delta):
 		drop_detail(_guard.step)
 
@@ -217,19 +218,16 @@ func _add_mirror() -> void:
 
 
 func _add_streets() -> void:
-	var road := MeshInstance3D.new()
-	road.mesh = load(BlockLooks.FOLDER + "middle_road.res")
-	road.set_surface_override_material(0, _surfaces.dress(road.mesh, "low_middle")[0])
-	road.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(road)
-	# Lies under everything, so that the smog has ground to cover all the way out.
+	# Reaches far enough that the smog has ground to cover all the way out.
 	var ground := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2.ONE * 1200.0
 	ground.mesh = plane
-	ground.position.y = -0.4
-	ground.material_override = road.get_surface_override_material(0)
+	ground.material_override = _surfaces.make_road()
 	add_child(ground)
+	var medians := Medians.new()
+	_surfaces.adopt(medians.material)
+	add_child(medians)
 	var corners: Array[Vector3] = []
 	for i in Rules.DISTRICTS:
 		for part in DistrictView.BLOCKS:

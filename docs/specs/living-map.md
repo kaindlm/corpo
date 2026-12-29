@@ -19,6 +19,8 @@ Goal: the map shows what is happening in the game, so that the player can read t
 
 Avenues between the districts are wide enough to see the traffic from the game's camera.
 
+Matt asked on 2026-12-29 for clearer streets without the wash of puddles, and for cars with as much detail as the people. So the road has plain asphalt, painted lanes, arrows, stop lines and crosswalks, and medians with hedges and street lamps. Lines are never drawn thinner than a pixel. Puddles only gather along the curb. Cars come as sedans, taxis, vans and low sports cars, with a simpler version for the zoomed-out view.
+
 Limits: cranes, protest crowds, moving vans, war convoys, scenes for events and playing a quarter on the map come in later steps. Trucks and drones show who supplies whom, and no rule depends on when they arrive.
 
 Done when:

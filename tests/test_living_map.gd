@@ -147,3 +147,47 @@ func test_factories_smoke_over_their_neighbors_until_a_strike() -> void:
 	factory.anger = Rules.STRIKE
 	smoke.show_state(state)
 	assert_eq(smoke.puffs(), 0)
+
+
+func test_every_car_around_a_district_is_drawn_near_and_far() -> void:
+	var state := _empty_state()
+	_give(state, 4, "media", 0, 3)
+	var street := StreetTraffic.new()
+	add_child_autofree(street)
+	street.show_state(state)
+	var wanted := 0
+	for district in state.districts:
+		wanted += StreetTraffic.cars_for(state, district)
+	for far: bool in [false, true]:
+		street.show_far(far)
+		var shown := 0
+		for kind: String in street._cars:
+			shown += street._cars[kind].visible_instance_count
+			assert_gt(street._cars[kind].visible_instance_count, 0, kind)
+		assert_eq(shown, wanted)
+		assert_eq(street.cars(), wanted, "each one has its shade and lights")
+
+
+func test_cars_up_close_have_more_detail_than_from_afar() -> void:
+	var far := Vehicles.far_car().surface_get_array_index_len(0)
+	for car: ArrayMesh in [Vehicles.sedan(), Vehicles.taxi(), Vehicles.wedge(), Vehicles.van()]:
+		assert_gt(car.surface_get_array_index_len(0), far * 4)
+		assert_lt(car.surface_get_array_index_len(0), 3000, "a phone draws hundreds of them")
+
+
+func test_no_block_reaches_into_the_avenues() -> void:
+	for level: String in BlockLooks.SKINS:
+		for look: String in BlockLooks.SKINS[level]:
+			var mesh: ArrayMesh = load("%s%s_solid.res" % [BlockLooks.FOLDER, look])
+			var box := mesh.get_aabb()
+			assert_gt(minf(box.position.x, box.position.z), 0.0, look)
+			assert_lt(maxf(box.end.x, box.end.z), CityLayout.BLOCK, look)
+
+
+func test_medians_leave_room_for_the_trucks() -> void:
+	var medians := Medians.new()
+	add_child_autofree(medians)
+	assert_gt(medians.multimesh.instance_count, 0)
+	var truck := Vehicles.truck().get_aabb().size.x / 2
+	var lane := CityLayout.AVENUE - StreetTraffic.TRUCK_LANE
+	assert_gt(lane - truck, Medians.WIDE / 2)

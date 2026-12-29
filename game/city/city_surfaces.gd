@@ -3,6 +3,7 @@ extends RefCounted
 ## Makes the materials of the city. Blocks with the same income level share them.
 
 const Shaders := preload("gritty_shaders.gd")
+const Road := preload("road_shader.gd")
 const TEXTURES := "res://assets/city/textures/%s_%s.jpg"
 const ADS := "res://assets/city/ads/%s_ads.jpg"
 const BUILDING_ADS := "res://assets/city/buildings/%s_ads.jpg"
@@ -10,6 +11,8 @@ const CORP_ADS := {"lagoon": "lagoon", "bridge": "ninth_bridge"}
 const SCROLL_SECONDS := 16.0
 ## How far from the middle of the city the smog closes in.
 const CLEAR_RADIUS := 215.0
+## How wet the pavement is, from 0 to 1.
+const PUDDLES := 0.35
 
 ## Made once, on another thread, and kept when a new city replaces this one.
 static var _noise := make_noise(0.012, 6, 0.5, 0)
@@ -44,6 +47,17 @@ func adopt(material: ShaderMaterial) -> void:
 	material.set_shader_parameter("pools", _pools)
 	material.set_shader_parameter("clear_radius", CLEAR_RADIUS)
 	_materials.append(material)
+
+
+## The ground of the whole city.
+func make_road() -> ShaderMaterial:
+	var road := Shaders.make(Road.CODE)
+	road.set_shader_parameter("color_map", load(TEXTURES % ["asphalt", "color"]))
+	road.set_shader_parameter("mirror", _mirror)
+	road.set_shader_parameter("district", CityLayout.DISTRICT)
+	road.set_shader_parameter("lamp_at", Medians.LAMP_AT)
+	adopt(road)
+	return road
 
 
 func show_time(seconds: float) -> void:
@@ -87,9 +101,9 @@ func _make(kind: String, level: String, corp: String) -> ShaderMaterial:
 		material.set_shader_parameter("polish", 0.8)
 	if code == Shaders.STREET:
 		material.set_shader_parameter("mirror", _mirror)
-		material.set_shader_parameter("is_road", 1.0 if kind == "asphalt" else 0.0)
-		material.set_shader_parameter("own_block_only", 0.0 if kind == "asphalt" else 1.0)
-		material.set_shader_parameter("district", CityLayout.DISTRICT)
+		material.set_shader_parameter("is_road", 0.0)
+		material.set_shader_parameter("own_block_only", 1.0)
+		material.set_shader_parameter("puddles", PUDDLES)
 	if code == Shaders.SIGN:
 		var ads: String = ADS % CORP_ADS.get(corp, level)
 		if corp in MainBuilding.MODELS.values():

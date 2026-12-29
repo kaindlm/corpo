@@ -89,9 +89,8 @@ uniform sampler2D mirror : source_color, repeat_disable, filter_linear;
 uniform float mirrored = 1.0;
 uniform float is_road = 1.0;
 uniform float ripples = 1.0;
+uniform float puddles = 1.0;
 uniform float own_block_only = 0.0;
-// Metres from one district to the next, or 0 where every street is the same distance apart.
-uniform float district = 0.0;
 varying vec3 place;
 varying vec2 from_middle;
 varying vec4 light;
@@ -110,15 +109,6 @@ vec2 ring(vec2 at) {
 	float wave = smoothstep(0.05, 0.0, abs(far - age * 0.42)) * (1.0 - age);
 	return away / max(far, 0.01) * wave;
 }
-// How far the nearest street is on one axis, and half its width. Avenues run between districts.
-vec2 street(float at) {
-	if (district == 0.0) {
-		return vec2(abs(at - 46.0 * round(at / 46.0)), 6.5);
-	}
-	float inside = abs(at - district * round(at / district));
-	float avenue = district * 0.5 - inside;
-	return avenue < 23.0 ? vec2(avenue, 17.0) : vec2(inside, 6.5);
-}
 float band(float at, float middle, float width) {
 	return 1.0 - smoothstep(width * 0.5 - 0.03, width * 0.5 + 0.03, abs(at - middle));
 }
@@ -133,24 +123,16 @@ void fragment() {
 	float wide = texture(pools, place.xz / 52.0).r;
 	float pool = smoothstep(0.50, 0.64, wide + (fine - 0.5) * 0.12);
 	if (is_road > 0.5) {
-		vec2 street_x = street(place.x);
-		vec2 street_z = street(place.z);
-		vec2 middle = vec2(street_x.x, street_z.x);
-		bool on_x = middle.y < street_z.y;
-		bool on_z = middle.x < street_x.y;
+		vec2 middle = abs(place.xz - 46.0 * round(place.xz / 46.0));
+		bool on_x = middle.y < 6.5;
+		bool on_z = middle.x < 6.5;
 		if (on_x != on_z) {
 			float across = on_x ? middle.y : middle.x;
 			float along = on_x ? place.x : place.z;
 			float gap = on_x ? middle.x : middle.y;
-			float half_way = on_x ? street_z.y : street_x.y;
-			float curb = on_x ? street_x.y : street_z.y;
 			float dash = step(0.5, fract(along / 5.0));
 			float paint = band(across, 0.22, 0.13) + band(across, 3.3, 0.12) * dash;
-			if (half_way > 10.0) {
-				paint = band(across, 0.4, 0.2) + band(across, 5.5, 0.2) * dash;
-				paint += band(across, 9.5, 0.2) * dash;
-			}
-			float cross_walk = step(curb + 0.7, gap) * step(gap, curb + 3.7);
+			float cross_walk = step(7.2, gap) * step(gap, 10.2);
 			paint = mix(paint, step(0.5, fract(across / 1.25)), cross_walk);
 			float worn = smoothstep(0.42, 0.68, texture(noise, place.xz / 5.3).r + (fine - 0.5) * 0.5);
 			vec3 white = vec3(0.62, 0.58, 0.50) * (0.6 + 0.6 * fine);
@@ -159,11 +141,11 @@ void fragment() {
 			tyres += band(across, 4.2, 0.5) + band(across, 5.5, 0.5);
 			color *= 1.0 - 0.25 * clamp(tyres, 0.0, 1.0);
 		}
-		float gutter = min(middle.x - street_x.y, middle.y - street_z.y);
-		pool = max(pool, smoothstep(-1.1, -0.1, gutter) * smoothstep(0.35, 0.5, wide));
+		pool = max(pool, smoothstep(5.4, 6.4, min(middle.x, middle.y)) * smoothstep(0.35, 0.5, wide));
 	} else {
 		pool *= 0.75;
 	}
+	pool *= puddles;
 	color *= mix(1.0, 0.3, (1.0 - smoothstep(0.1, 0.65, light.a)) * mix(0.4, 1.0, wear));
 	color *= mix(1.0, 0.55, wet);
 	color = mix(color, color * 0.45, pool * wet);
@@ -184,7 +166,7 @@ void fragment() {
 		seen += texture(mirror, spot).rgb * part;
 		total += part;
 	}
-	float shine = mix(0.5, 1.5, pool) * wet * mirrored * mix(0.6, 1.0, is_road);
+	float shine = mix(0.5, 1.5, pool) * wet * mirrored * puddles * mix(0.6, 1.0, is_road);
 	float haze = smog_at(place);
 	vec3 soft = mix(vec3(0.16), light.rgb, baked);
 	ALBEDO = color * (1.0 - haze);

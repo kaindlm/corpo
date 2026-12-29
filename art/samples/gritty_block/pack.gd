@@ -8,6 +8,16 @@ const STRIDE := 20
 ## The simpler version leaves out everything narrower than this many metres. Lights stay longer.
 const FAR_LIMIT := 0.2
 const FAR_LIGHT_LIMIT := 0.055
+## The part of a block that belongs to it. The samples also have a pole, a few cars and pavement
+## further out, where the game has avenues with their own traffic.
+const OWN_STREET := Rect2(2.7, 2.7, 40.6, 40.6)
+const OWN_PAVING := Rect2(5.0, 5.0, 36.0, 36.0)
+## Matt doesn't want power lines in the city. They are the long thin pieces of dark metal above
+## this height.
+const CABLE_HEIGHT := 5.0
+const CABLE_LONG := 1.5
+const CABLE_THIN := 0.06
+const CABLE_SHADE := 0.06
 ## Roofs, paving and the road are never seen in a reflection, so they are kept apart. The road
 ## is on its own because copies of the block share it.
 const MESHES := {
@@ -35,6 +45,8 @@ func _init() -> void:
 		var count := file.get_32()
 		var data := file.get_buffer(count * STRIDE * 4).to_float32_array()
 		var part: String = "solid" if event else MESHES.get(kind, "solid")
+		if home in GrittyBlock.LEVELS and part != "road" and not event:
+			data = _own_block(kind, data)
 		_add_surface(meshes[part], kind, data)
 		if (
 			part == "solid"
@@ -61,6 +73,36 @@ func _init() -> void:
 		_save_ads(level)
 	print("Packed the block")
 	quit()
+
+
+## Leaves out what stands beyond the streets around the block, and the power lines.
+func _own_block(kind: String, data: PackedFloat32Array) -> PackedFloat32Array:
+	var kept := PackedFloat32Array()
+	var size := STRIDE * 4
+	var own := OWN_PAVING if MESHES.get(kind, "") == "paving" else OWN_STREET
+	for i in int(data.size() / float(size)):
+		var part := data.slice(i * size, (i + 1) * size)
+		var spots: Array[Vector3] = []
+		for c in 4:
+			var at := c * STRIDE
+			spots.append(Vector3(part[at], part[at + 1], part[at + 2]))
+		var middle := (spots[0] + spots[1] + spots[2] + spots[3]) / 4.0
+		var sides := [spots[0].distance_to(spots[1]), spots[1].distance_to(spots[2])]
+		var is_cable: bool = (
+			kind == "metal"
+			and middle.y > CABLE_HEIGHT
+			and sides.min() < CABLE_THIN
+			and sides.max() > CABLE_LONG
+			and part[8] < CABLE_SHADE
+		)
+		if own.has_point(Vector2(middle.x, middle.z)) and not is_cable:
+			# Long pieces, such as pipes and rails, end where the block does.
+			for c in 4:
+				for axis: int in [0, 2]:
+					var at := c * STRIDE + axis
+					part[at] = clampf(part[at], OWN_STREET.position.x, OWN_STREET.end.x)
+			kept.append_array(part)
+	return kept
 
 
 ## Leaves out narrow things, and draws fewer but larger leaves.
