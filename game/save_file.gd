@@ -3,7 +3,9 @@ extends RefCounted
 ## Keeps the current game and the settings between launches.
 
 const GAME := "user://game.save"
-const SETTINGS := "user://settings.cfg"
+
+## Tests and screenshots point this at another file, so they never change real settings.
+static var settings := "user://settings.cfg"
 
 
 static func save_game(state: GameState, path := GAME) -> void:
@@ -35,13 +37,31 @@ static func delete_game(path := GAME) -> void:
 
 
 static func is_music_on() -> bool:
-	var config := ConfigFile.new()
-	config.load(SETTINGS)
-	return config.get_value("sound", "music", true)
+	return _setting("sound", "music")
 
 
 static func set_music_on(on: bool) -> void:
+	_set_setting("sound", "music", on)
+
+
+## Whether the next new game starts with the walkthrough.
+static func is_walkthrough_on() -> bool:
+	return _setting("game", "walkthrough")
+
+
+static func set_walkthrough_on(on: bool) -> void:
+	_set_setting("game", "walkthrough", on)
+
+
+## Every setting is on until the player turns it off.
+static func _setting(section: String, key: String) -> bool:
 	var config := ConfigFile.new()
-	config.load(SETTINGS)
-	config.set_value("sound", "music", on)
-	config.save(SETTINGS)
+	config.load(settings)
+	return config.get_value(section, key, true)
+
+
+static func _set_setting(section: String, key: String, on: bool) -> void:
+	var config := ConfigFile.new()
+	config.load(settings)
+	config.set_value(section, key, on)
+	config.save(settings)

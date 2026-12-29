@@ -19,3 +19,4 @@
 | 2026-12-28 | The advisor is a hologram that only says what the player is short of | Matt's choice, instead of advice on strategy |
 | 2026-12-29 | The advisor is filmed to picture sheets instead of drawn live (Claude's choice) | A phone only has to show pictures; changing a line means running `art/advisor` again |
 | 2026-12-29 | The game lowers the city's detail by itself when a phone is too slow (Claude's choice) | The full city hasn't been measured on a phone, and slower phones than Matt's need it |
+| 2026-12-29 | The advisor also walks a new player through the first game | Matt missed the election and where to hire mercs. It shows what exists and where to tap, and still gives no advice on strategy |

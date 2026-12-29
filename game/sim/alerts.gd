@@ -37,25 +37,6 @@ static func welcome(state: GameState) -> Dictionary:
 	}
 
 
-static func how_to_squeeze() -> Dictionary:
-	return {
-		"title": "How to squeeze",
-		"text": "Tap a district to choose what it charges.",
-		"facts":
-		[
-			[
-				"protest",
-				str(Rules.PROTEST),
-				"Protest",
-				"At this much anger a district earns 25% less."
-			],
-			["strike", str(Rules.STRIKE), "Strike", "At this much anger a district earns nothing."],
-			["exit", str(Rules.REVOLT), "Revolt", "At this much anger a district throws you out."],
-		],
-		"goto": Rules.PLAYER_START[0],
-	}
-
-
 ## "incomes" holds what each district earned for its owner, in the order of the districts.
 static func report(state: GameState, incomes: Array) -> Dictionary:
 	var mine := {}

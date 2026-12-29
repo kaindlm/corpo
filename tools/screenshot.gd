@@ -35,6 +35,10 @@ var _screens := {
 	"election": _open_election,
 	"close": _open_close_up,
 	"advisor": _open_advisor,
+	"walkthrough_goal": _open_lesson.bind("goal", 1),
+	"walkthrough_map": _open_lesson.bind("for_sale", 1),
+	"walkthrough_price": _open_lesson.bind("price", 1),
+	"walkthrough_mercs": _open_lesson.bind("mercs", 4),
 	"rival": func(main: Main) -> void: main.open_rival(),
 	"end": _end_game,
 }
@@ -48,6 +52,8 @@ func _capture_all() -> void:
 	await process_frame
 	var arguments := OS.get_cmdline_user_args()
 	var part: PackedStringArray = (arguments[0] if arguments else "1/1").split("/")
+	SaveFile.settings = "user://screenshot_settings.cfg"
+	SaveFile.set_walkthrough_on(true)
 	var names := _screens.keys()
 	_save += part[0]
 	# Skips drawing while a screen is set up and the map slides, which saves most of the time.
@@ -230,3 +236,24 @@ func _end_game(main: Main) -> void:
 
 func _open_saved_start(main: Main) -> void:
 	main._new_screen().show_start(true, main.start_game, func() -> void: pass)
+
+
+func _open_lesson(main: Main, step: String, turn: int) -> void:
+	# Loaded first, because the city moves on by however many frames loading takes.
+	var frames: Texture2D = load(Advisor.SHEET % step)
+	main.play(GameState.start("lagoon", 1))
+	main.state.turn = turn
+	if step != "goal":
+		main.state.alerts.clear()
+	main.state.lessons.assign([step])
+	main.refresh()
+	if step == "price":
+		main.open_district(8)
+	elif step == "goal":
+		main.open_next_alert()
+	else:
+		main.close_sheet()
+	while not main._advisor.visible:
+		await process_frame
+	assert(frames != null)
+	main._advisor._seconds = 3.0

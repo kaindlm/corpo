@@ -8,7 +8,10 @@ var _main: Main
 
 
 func before_each() -> void:
+	SaveFile.settings = "user://test_settings.cfg"
 	SaveFile.delete_game(SAVE)
+	# tests/test_walkthrough.gd turns it on.
+	SaveFile.set_walkthrough_on(false)
 	_main = _open_app()
 
 
@@ -80,6 +83,5 @@ func _touch(at: Vector2) -> void:
 func _start() -> void:
 	_press("Lagoon Network")
 	_press("Start")
-	_press("Next")
 	_press("Done")
 	assert_true(_main.state.alerts.is_empty())
