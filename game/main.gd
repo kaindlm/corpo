@@ -132,11 +132,19 @@ func play(new_state: GameState) -> void:
 ## The main button goes through the alerts first and then ends the turn.
 func press_turn() -> void:
 	if _showing == Showing.ALERT:
+		if _advisor.line in Walkthrough.ON_ALERT:
+			_finish_step(_advisor.line)
+			_teach()
+			return
 		answer_alert(-1)
 	elif _showing == Showing.RECAP:
 		close_sheet()
 	elif not state.alerts.is_empty():
 		open_next_alert()
+	elif Walkthrough.holds_turn(state):
+		# She says again what comes first.
+		_advisor.leave()
+		_teach()
 	elif Time.get_ticks_msec() >= _turn_ready_at:
 		TurnRunner.end_turn(state)
 		refresh()
@@ -326,7 +334,7 @@ func _teach() -> void:
 	if step != said:
 		_advisor.leave()
 		if step:
-			_advisor.teach(step)
+			_advisor.teach(step, step in Walkthrough.READ)
 			_fit.call_deferred()
 	if _showing == Showing.NOTHING:
 		var places := Walkthrough.places(step, state, -1)
@@ -344,7 +352,7 @@ func _finish_step(step: String) -> void:
 func _on_advisor_dismissed(line: String, tapped: bool) -> void:
 	if state == null or state.is_over():
 		return
-	if tapped:
+	if tapped and line in Walkthrough.READ:
 		_finish_step(line)
 	_teach()
 
@@ -361,8 +369,20 @@ func _lit() -> Array[Rect2]:
 	var controls: Array[Control] = []
 	match _advisor.line:
 		"goal":
-			controls = _on_strip(["Board target", "Districts to win"])
-		"price":
+			controls = _on_strip(["Districts to win"])
+		"target":
+			controls = _on_strip(["Board target"])
+		"anger":
+			controls = _on_strip([state.districts[_district].title()])
+		"buy":
+			controls = _on_strip(["Buy the district"])
+			if controls.is_empty():
+				# An empty lot has its price under its name.
+				controls = _on_strip([state.districts[_district].title()])
+		"figures":
+			for figure: String in ["Science", "Materials", "Influence", "Power", "Population"]:
+				controls.append(_hud.find(figure))
+		"price", "pick":
 			var district := state.districts[_district]
 			for tier in Rules.TIER_INCOME.size():
 				controls.append_array(_on_strip([district.tier_name(tier)]))
@@ -449,7 +469,7 @@ func _fill(keep_scroll := false) -> void:
 		Showing.ELECTION:
 			ElectionSheet.fill(_sheet, state, act)
 		Showing.MENU:
-			CorpSheets.menu(_sheet, _toggle_music, _toggle_walkthrough, show_start)
+			CorpSheets.menu(_sheet, _toggle_music, _toggle_voice, _toggle_walkthrough, show_start)
 
 
 ## Centers a district in the part of the map that the strip leaves free.
@@ -491,6 +511,11 @@ func _open_map() -> Rect2:
 func _toggle_music() -> void:
 	SaveFile.set_music_on(not SaveFile.is_music_on())
 	_music.playing = SaveFile.is_music_on()
+	_fill()
+
+
+func _toggle_voice() -> void:
+	SaveFile.set_voice_on(not SaveFile.is_voice_on())
 	_fill()
 
 

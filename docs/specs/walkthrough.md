@@ -6,12 +6,17 @@ Goal: in a first game, the advisor brings up each part of the game when it start
 
 | When | What the advisor says | What lights up |
 | --- | --- | --- |
-| Q1, first alert | Own seven districts and we win. | The board target and the districts to win |
+| Q1, first alert | Own seven districts and we win. | The districts to win |
+| Q1, first alert | Miss three board targets and we’re fired. | The board target |
 | Q1 | This one is ours. Open it. | The first district |
-| Q1, own district open | The more we charge, the angrier they get. | Its four services |
-| Q1 | The dashed ones are for sale. | Every district for sale |
+| Q1, own district open | The flame is their anger. Watch it. | The district's name, income and anger |
+| Q1, own district open | The more we charge, the angrier they get. | Its services |
+| Q1, own district open | Pick a price. We can always change it. | Its services |
+| Q1 | The dashed ones are for sale. Open one. | Every district for sale |
+| Q1, district for sale open | If we can pay for it, it’s ours. | Its price |
+| Q1 | Tap any figure to see what it means. | The figures at the top |
 | Q1 | Give the lab a project. | Research |
-| Q1 | That’s all for this quarter. | The main button |
+| Q1 | That’s all for this quarter. End it. | The main button |
 | From Q2, once one can be paid for | We can afford an upgrade. | The district, then its upgrade |
 | From Q3 | See what the other side is up to. | Rival |
 | From Q4, in peacetime | Hire mercs here, before a war. | Mercs |
@@ -21,18 +26,21 @@ Goal: in a first game, the advisor brings up each part of the game when it start
 
 ## Behavior
 
-- One step shows at a time. The advisor stays until the player does it, or taps the advisor to skip it.
-- Nothing is locked. If the player does something else the step waits, and if it is already done it never comes up.
+- One step shows at a time. A step that explains something has "Next" under it, and a tap on the advisor goes on. Any other step ends when the player does it, and a tap repeats it.
+- The first quarter can't end before its steps are done. The main button then repeats the step that comes first. This is Matt's wish from 2026-12-29, after ending Q1 had cut the walkthrough short. The switch in the menu still turns it off, for someone who knows the game.
+- Later steps wait for the player and hold nothing up. If something is already done, its step never comes up.
 - The map moves so that the advisor doesn't cover what is lit. Full screens are free of the walkthrough.
 - What the player is short of comes first, and the step returns after it. A power shortage lights up the power figure.
 - Progress is saved with the game. A new game starts with the walkthrough until one game has got through every step but the protest and the war. A switch in the menu turns it off at once, or on for the next new game.
 - It replaces the "How to squeeze" alert.
 
-Limits: no rule or number changes, no voice, no strategy.
+- She says every line out loud, and the words appear with her voice. A switch in the menu turns the voice off.
+
+Limits: no rule or number changes, no strategy.
 
 Done when:
 
-- Every step comes up in its quarter for both corps, and can be done or skipped.
+- Every step comes up in its quarter for both corps, and can be done.
 - A done step stays gone after the app is closed and opened again.
 - The advisor never covers what is lit.
 

@@ -40,6 +40,8 @@ var _screens := {
 	"walkthrough_goal": _open_lesson.bind("goal", 1),
 	"walkthrough_map": _open_lesson.bind("for_sale", 1),
 	"walkthrough_price": _open_lesson.bind("price", 1),
+	"walkthrough_buy": _open_lesson.bind("buy", 1),
+	"walkthrough_figures": _open_lesson.bind("figures", 1),
 	"walkthrough_mercs": _open_lesson.bind("mercs", 4),
 	"rival": func(main: Main) -> void: main.open_rival(),
 	"end": _end_game,
@@ -96,8 +98,6 @@ func _open_close_up(main: Main) -> void:
 
 ## Halfway through a line, after tapping an upgrade without the materials for it.
 func _open_advisor(main: Main) -> void:
-	# Loaded first, because the city moves on by however many frames loading takes.
-	var frames: Texture2D = load(Advisor.SHEET % "materials")
 	main.state.player().materials = 0
 	main.state.player().cash = 200
 	main.open_district(8)
@@ -108,7 +108,6 @@ func _open_advisor(main: Main) -> void:
 		row.explain()
 	while not main._advisor.visible:
 		await process_frame
-	assert(frames != null)
 	main._advisor._seconds = 1.7
 	main._advisor._process(0.0)
 	main._advisor.set_process(false)
@@ -262,8 +261,6 @@ func _open_saved_start(main: Main) -> void:
 
 
 func _open_lesson(main: Main, step: String, turn: int) -> void:
-	# Loaded first, because the city moves on by however many frames loading takes.
-	var frames: Texture2D = load(Advisor.SHEET % step)
 	main.play(GameState.start("lagoon", 1))
 	main.state.turn = turn
 	if step != "goal":
@@ -272,11 +269,12 @@ func _open_lesson(main: Main, step: String, turn: int) -> void:
 	main.refresh()
 	if step == "price":
 		main.open_district(8)
+	elif step == "buy":
+		main.open_district(4)
 	elif step == "goal":
 		main.open_next_alert()
 	else:
 		main.close_sheet()
 	while not main._advisor.visible:
 		await process_frame
-	assert(frames != null)
 	main._advisor._seconds = 3.0
