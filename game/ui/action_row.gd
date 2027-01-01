@@ -88,10 +88,9 @@ func refuse(reasons: Array[String]) -> ActionRow:
 func explain() -> void:
 	if "cash" in refusals and _price:
 		_price.add_theme_color_override("font_color", Look.WARNING)
-	if "materials" in refusals:
-		for fact in content.get_children():
-			if fact is Fact and fact.title == "Materials":
-				Look.color_button(fact, Look.WARNING)
+	for fact in content.get_children():
+		if fact is Fact and fact.title.to_lower() in refusals:
+			Look.color_button(fact, Look.WARNING)
 	get_tree().call_group(Advisor.GROUP, "say", refusals[0])
 
 
@@ -109,6 +108,17 @@ func as_cell(first := false) -> ActionRow:
 		button.add_theme_stylebox_override(state, box)
 	for edge: String in ["left", "right", "top", "bottom"]:
 		_padding.add_theme_constant_override("margin_" + edge, CELL_SIDE)
+	return self
+
+
+## Shows that what it offers has been taken.
+func keep_lit() -> ActionRow:
+	var frame := Frame.new(Look.me, Look.selected)
+	button.add_theme_stylebox_override("disabled", frame)
+	Look.color_button(about, Look.me)
+	for label in content.get_children():
+		if label is Label:
+			label.add_theme_color_override("font_color", Look.text)
 	return self
 
 

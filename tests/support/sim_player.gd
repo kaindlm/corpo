@@ -24,7 +24,7 @@ static func play_game(corp: String, habit: String, game_seed: int) -> Dictionary
 		var tier: int = FIXED_TIERS.get(habit, -1)
 		if tier >= 0:
 			for district in state.owned_by(state.player()):
-				Actions.set_tier(state.player(), district, tier)
+				Actions.set_tier(state.player(), district, mini(tier, district.harshest_tier()))
 		TurnRunner.end_turn(state)
 	return {"state": state, "alerts": alerts}
 

@@ -197,7 +197,7 @@ func test_a_move_that_is_not_possible_says_why() -> void:
 	_main.open_details()
 	assert_true(_find("Upgrade").disabled)
 	assert_string_contains(_fact("Upgrade").note, "can't afford")
-	_main.state.player().schemed = true
+	_main.state.player().schemes = 1
 	_main.open_rival()
 	assert_true(_find("Steal research").disabled)
 	assert_string_contains(_fact("Steal research").note, "already schemed")
@@ -276,6 +276,6 @@ func test_the_top_bar_warns_about_a_power_shortage() -> void:
 	_main.state.districts[8].level = 3
 	_main.state.districts[7].level = 3
 	_main.refresh()
-	assert_eq(_fact("Power").text, "6/4")
+	assert_eq(_fact("Power").text, "6/5")
 	assert_eq(_fact("Power").get_theme_color("font_color"), Look.WARNING)
-	assert_string_contains(_fact("Power").note, "33%")
+	assert_string_contains(_fact("Power").note, "17%")

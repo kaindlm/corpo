@@ -22,21 +22,30 @@ func _nearly_over(score: float, aim := "money", target: District = null) -> void
 	_state.war.turns = Rules.WAR_TURNS - 1
 
 
-func test_teams_cost_money_and_materials() -> void:
+func test_teams_cost_money_materials_and_time() -> void:
 	var player := _state.player()
 	player.team_level = 0
-	assert_false(WarActions.train_team(player), "nobody to train")
+	assert_false(WarActions.train_team(_state, player), "nobody to train")
 	assert_false(WarActions.set_plan(player, "raid"))
 	assert_true(WarActions.hire_team(player))
 	assert_false(WarActions.hire_team(player), "one team each")
 	assert_eq(player.cash, 500 - Rules.TEAM_COST)
-	for i in Rules.MAX_TEAM_LEVEL - 1:
-		assert_true(WarActions.train_team(player))
-	assert_false(WarActions.train_team(player))
-	assert_eq(player.materials, 50 - 3 * Rules.TRAIN_MATERIALS)
+	assert_eq(player.materials, 50 - Rules.TEAM_MATERIALS)
+	for i in Rules.HIRE_TIME:
+		Works.advance(_state)
+	assert_eq(player.team_level, 1)
+	assert_not_null(player.captain)
+	assert_true(WarActions.train_team(_state, player))
+	assert_false(WarActions.train_team(_state, player), "one job at a time")
+	for i in Rules.TRAIN_TIME:
+		assert_eq(player.team_level, 1, "the new level counts once it is trained")
+		Works.advance(_state)
+	assert_eq(player.team_level, 2)
+	player.team_level = Rules.MAX_TEAM_LEVEL
+	assert_false(WarActions.train_team(_state, player))
 	player.team_level = 1
 	player.materials = 0
-	assert_false(WarActions.train_team(player))
+	assert_false(WarActions.train_team(_state, player))
 
 
 func test_an_unpaid_team_loses_a_level_and_cash_stays_above_zero() -> void:
@@ -48,7 +57,9 @@ func test_an_unpaid_team_loses_a_level_and_cash_stays_above_zero() -> void:
 	TurnRunner.end_turn(_state)
 	assert_eq(_state.player().team_level, 1)
 	assert_eq(_state.player().cash, 0)
-	assert_true(_state.alerts.any(func(a: Dictionary) -> bool: return "walked out" in a.title))
+	assert_true(
+		_state.recap.recap.any(func(l: Dictionary) -> bool: return l.name == "Unpaid mercs left")
+	)
 
 
 func test_each_plan_beats_one_other() -> void:
@@ -82,9 +93,9 @@ func test_war_needs_a_team_money_and_peace() -> void:
 	)
 	assert_true(WarActions.declare_war(_state, player, "district", _state.districts[0]))
 	assert_eq(player.cash, 500 - Rules.WAR_COST)
-	assert_true(player.schemed)
+	assert_eq(player.schemes, 1)
 	assert_false(WarActions.declare_war(_state, _state.rival(), "money"), "one war at a time")
-	assert_false(Actions.make_truce(_state, _state.rival()), "too late for a truce")
+	assert_false(Schemes.make_truce(_state, _state.rival()), "too late for a truce")
 
 
 func test_war_angers_everyone_and_pressing_angers_more() -> void:
@@ -147,7 +158,7 @@ func test_a_close_war_is_a_draw_and_peace_follows() -> void:
 	var news := War.fight(_state)
 	assert_eq(news.winner, -1)
 	_state.turn += Rules.PEACE_TURNS
-	_state.rival().schemed = false
+	_state.rival().schemes = 0
 	assert_false(WarActions.can_declare_war(_state, _state.rival()))
 	_state.turn += 1
 	assert_true(WarActions.can_declare_war(_state, _state.rival()))
@@ -167,11 +178,11 @@ func test_votes_won_in_a_war_count_once() -> void:
 	Elections.hold(_state)
 	assert_eq(_state.vote_shift, 0)
 	_state.turn = Rules.LAST_TURN
-	_state.player().schemed = false
+	_state.player().schemes = 0
 	assert_false(WarActions.declare_war(_state, _state.player(), "votes"), "no election left")
 
 
-func test_every_quarter_of_a_war_has_one_alert() -> void:
+func test_every_quarter_of_a_war_is_in_the_recap() -> void:
 	WarActions.declare_war(_state, _state.player(), "district", _state.districts[0])
 	# Without cash the rival can't buy enough of the city to end the game early.
 	_state.rival().cash = 0
@@ -182,11 +193,10 @@ func test_every_quarter_of_a_war_has_one_alert() -> void:
 			district.anger = 0
 		TurnRunner.end_turn(_state)
 		quarters += 1
-		var about := _state.alerts.filter(
-			func(a: Dictionary) -> bool: return a.title.contains("war") or "War" in a.title
+		var about: Array = _state.recap.recap.filter(
+			func(l: Dictionary) -> bool: return l.part == Recap.WAR and l.name.begins_with("War")
 		)
 		assert_eq(about.size(), 1)
-		assert_false("%" in about[0].text)
 	assert_between(quarters, 1, Rules.WAR_TURNS)
 
 
@@ -202,8 +212,9 @@ func test_the_rival_runs_a_team_and_starts_wars() -> void:
 	_state.rival().team_level = 0
 	_state.rival().cash = 5000
 	var moves := Rival.play(_state, _state.rival(), 0.0, 1.0)
-	assert_has(moves, "It hired a merc team.")
-	_state.rival().schemed = false
+	assert_true(moves.any(func(l: Dictionary) -> bool: return l.kind == "hire"))
+	Works.advance(_state)
+	_state.rival().schemes = 0
 	Rival.play(_state, _state.rival(), 0.0, 1.0)
 	assert_true(_state.is_at_war())
 	assert_eq(_state.war.attacker, GameState.RIVAL)

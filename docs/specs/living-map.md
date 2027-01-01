@@ -12,6 +12,7 @@ Goal: the map shows what is happening in the game, so that the player can read t
 | Teal drones | Samples going from a corp's clinic to its other districts |
 | Blue drones | The districts a security district protects |
 | Brown smoke | A factory, and the districts next door that it angers |
+| Tower crane | Something is being built here |
 | Steam and a yellow glow | A power plant |
 | Blimp | The district with an ad campaign, or else the corp's best earner |
 | People with signs behind barriers, police at the end of the street | A protest. It closes the avenue on one side of the district, and traffic goes around |
@@ -26,7 +27,7 @@ Matt asked on 2026-12-29 for clearer streets without the wash of puddles, and fo
 
 Matt asked on 2026-12-29 for traffic that makes sense, like an ant farm: nobody drives through anybody, police only where something happens, now and then a chase, drones and blimps that wander smoothly, more varied ads, and protests that can be seen. So every car keeps its distance, waits at the lights, changes lanes when there is room and makes way for sirens. The traffic runs on the processor at 30 steps a second, with at most 190 cars, whatever the size of the city. Each income level has three images of ads and each corp two. A corp hangs its own ads on every other block of its districts.
 
-Limits: cranes, moving vans, war convoys, scenes for events and playing a quarter on the map come in later steps. Trucks and drones show who supplies whom, and no rule depends on when they arrive. The signs and the traffic change nothing in the game.
+Limits: moving vans, war convoys, scenes for events and playing a quarter on the map come in later steps. Trucks and drones show who supplies whom, and no rule depends on when they arrive. The signs and the traffic change nothing in the game.
 
 Done when:
 

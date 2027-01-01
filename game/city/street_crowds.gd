@@ -66,7 +66,7 @@ func _init(flow: TrafficFlow, surfaces: CitySurfaces) -> void:
 static func closed_sides(district: District) -> Array[int]:
 	if district.is_vacant() or district.anger < Rules.PROTEST:
 		return []
-	return SIDES if district.anger >= Rules.STRIKE else SIDES.slice(0, 1)
+	return SIDES if district.is_on_strike() else SIDES.slice(0, 1)
 
 
 static func has_market(district: District) -> bool:

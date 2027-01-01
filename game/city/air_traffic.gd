@@ -58,13 +58,13 @@ func show_state(state: GameState) -> void:
 static func jobs_for(state: GameState) -> Dictionary:
 	var jobs := {}
 	for district in state.districts:
-		if district.owner == District.NOBODY or district.anger >= Rules.STRIKE:
+		if district.owner == District.NOBODY or district.is_on_strike():
 			continue
-		if district.industry == "clinic":
+		if district.runs("clinic"):
 			for other in state.districts:
 				if other.owner == district.owner and other != district:
 					_add_jobs(jobs, district, other.index, SAMPLES, ceili(district.level / 2.0))
-		elif district.industry == "security":
+		elif district.runs("security"):
 			# Patrols watch the district itself and those next door that it protects.
 			for index: int in [district.index] + Rules.neighbors(district.index):
 				if state.districts[index].owner == district.owner:

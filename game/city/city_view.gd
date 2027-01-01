@@ -38,6 +38,7 @@ var _gatherings: StreetCrowds
 var _shown: GameState
 var _air: AirTraffic
 var _smoke := Smoke.new()
+var _cranes := Cranes.new()
 var _mirror_view := SubViewport.new()
 var _mirror_camera := Camera3D.new()
 var _guard := DetailGuard.new()
@@ -121,6 +122,7 @@ func show_state(state: GameState) -> void:
 	_street.show_state(state, is_new)
 	_air.show_state(state)
 	_smoke.show_state(state)
+	_cranes.show_state(state)
 
 
 func select(index: int) -> void:
@@ -252,6 +254,8 @@ func _add_traffic() -> void:
 	add_child(_gatherings)
 	add_child(_air)
 	add_child(_smoke)
+	_surfaces.adopt(_cranes.material)
+	add_child(_cranes)
 
 
 ## The rest of the city, which the smog swallows further out. These blocks belong to nobody.

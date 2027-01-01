@@ -70,9 +70,9 @@ func show_state(state: GameState, is_new: bool) -> void:
 	for district in state.districts:
 		_settled.append(not district.is_vacant())
 		_wanted.append(cars_for(state, district))
-		if district.industry != "factory" or district.owner == District.NOBODY:
+		if not district.runs("factory") or district.owner == District.NOBODY:
 			continue
-		if district.anger >= Rules.STRIKE:
+		if district.is_on_strike():
 			continue
 		for other in state.districts:
 			if other.owner == district.owner and other != district:
@@ -90,7 +90,7 @@ func show_state(state: GameState, is_new: bool) -> void:
 
 
 static func cars_for(state: GameState, district: District) -> int:
-	if district.is_vacant() or district.anger >= Rules.STRIKE:
+	if district.is_vacant() or district.is_on_strike():
 		return FEWEST_CARS
 	var earned := Economy.income(state, district)
 	return clampi(FEWEST_CARS + roundi(earned * CARS_PER_MILLION), FEWEST_CARS, MOST_CARS)

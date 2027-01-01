@@ -2,7 +2,20 @@ class_name Main
 extends Node
 ## Connects the rules, the city and the interface, and saves after every move.
 
-enum Showing { NOTHING, ALERT, DISTRICT, RESEARCH, RIVAL, MERCS, ELECTION, MENU, DETAILS }
+enum Showing {
+	NOTHING,
+	ALERT,
+	DISTRICT,
+	RESEARCH,
+	RIVAL,
+	MERCS,
+	ELECTION,
+	MENU,
+	DETAILS,
+	RECAP,
+	LEADER,
+	CAPTAIN
+}
 
 const NOTICE_TIME := 3.0
 const NOTICE_WIDTH := 560.0
@@ -22,6 +35,7 @@ var _screen: FullScreen
 var _hud: Hud
 var _strip := Strip.new()
 var _sheet := Sheet.new()
+var _recap := RecapPanel.new()
 var _notes: Notes
 var _advisor := Advisor.new()
 var _spotlight := Spotlight.new()
@@ -40,6 +54,8 @@ func _ready() -> void:
 	Look.use_corp("lagoon")
 	_dress()
 	_ui.add_child(_strip)
+	_ui.add_child(_recap)
+	_recap.line_pressed.connect(_follow)
 	_ui.add_child(_sheet)
 	_spotlight.find_targets = _lit
 	_ui.add_child(_spotlight)
@@ -71,8 +87,10 @@ func _notification(what: int) -> void:
 
 ## Closes what is open. The details of a district lie over its strip.
 func _go_back() -> void:
-	if _showing == Showing.DETAILS:
+	if _showing in [Showing.DETAILS, Showing.LEADER]:
 		open_district(_district)
+	elif _showing == Showing.CAPTAIN:
+		open_mercs()
 	else:
 		close_sheet()
 
@@ -114,9 +132,21 @@ func play(new_state: GameState) -> void:
 ## The main button goes through the alerts first and then ends the turn.
 func press_turn() -> void:
 	if _showing == Showing.ALERT:
+		if _advisor.line in Walkthrough.ON_ALERT:
+			_finish_step(_advisor.line)
+			_teach()
+			return
+		if _is_recap():
+			_finish_step("recap")
 		answer_alert(-1)
+	elif _showing == Showing.RECAP:
+		close_sheet()
 	elif not state.alerts.is_empty():
 		open_next_alert()
+	elif Walkthrough.holds_turn(state):
+		# She says again what comes first.
+		_advisor.leave()
+		_teach()
 	elif Time.get_ticks_msec() >= _turn_ready_at:
 		TurnRunner.end_turn(state)
 		refresh()
@@ -148,8 +178,8 @@ func open_next_alert() -> void:
 	var about: Variant = state.alerts[0].get("goto")
 	if about is int:
 		_look_at(about)
-	elif state.alerts[0].has("earned"):
-		_look_over(state.alerts[0].earned.districts.keys())
+	elif state.alerts[0].has("recap"):
+		_look_over(state.recap.earned.districts.keys())
 	else:
 		_select(-1)
 
@@ -167,6 +197,39 @@ func open_district(index: int) -> void:
 
 func open_details() -> void:
 	_open(Showing.DETAILS)
+
+
+func open_leader() -> void:
+	_finish_step("leader")
+	_open(Showing.LEADER)
+
+
+func open_captain() -> void:
+	_finish_step("captain")
+	_open(Showing.CAPTAIN)
+
+
+## Brings last quarter's news up again.
+func open_recap() -> void:
+	_open(Showing.RECAP)
+	_look_over(state.recap.earned.districts.keys())
+
+
+## Goes to what a line of the recap is about. The map is beside it, and everything else closes it.
+func _follow(goto: Variant) -> void:
+	if goto is int:
+		_look_at(goto)
+		return
+	if _showing == Showing.ALERT:
+		TurnRunner.clear_alert(state)
+		refresh()
+	var openers := {
+		"research": open_research,
+		"rival": open_rival,
+		"mercs": open_mercs,
+		"election": open_election,
+	}
+	openers[goto].call()
 
 
 func open_research() -> void:
@@ -198,6 +261,7 @@ func close_sheet() -> void:
 	_showing = Showing.NOTHING
 	_strip.hide()
 	_sheet.hide()
+	_recap.hide()
 	_select(-1)
 	if state == null:
 		city.look_back()
@@ -240,32 +304,24 @@ func answer_alert(option: int) -> void:
 	open_next_alert()
 
 
-func _open_alert_subject() -> void:
-	var about: Variant = state.alerts[0].goto
-	TurnRunner.clear_alert(state)
-	refresh()
-	if about is int:
-		open_district(about)
-	elif about == "mercs":
-		open_mercs()
-	elif about == "election":
-		open_election()
-	else:
-		open_research()
-
-
 func _open(what: Showing, keep_scroll := false) -> void:
 	_showing = what
-	if what not in [Showing.DISTRICT, Showing.DETAILS]:
+	if what not in [Showing.DISTRICT, Showing.DETAILS, Showing.LEADER]:
 		_select(-1)
 	_fill(keep_scroll)
-	var on_map := what in [Showing.ALERT, Showing.DISTRICT]
-	_strip.visible = on_map
+	var news := _is_recap()
+	var on_map := news or what in [Showing.ALERT, Showing.DISTRICT]
+	_recap.visible = news
+	_strip.visible = on_map and not news
 	_sheet.visible = not on_map
 	_hud.visible = on_map
-	_hud.show_turn(state, what == Showing.ALERT)
+	_hud.show_turn(state, what == Showing.ALERT, news)
 	_fit.call_deferred()
 	_teach()
+
+
+func _is_recap() -> bool:
+	return _showing == Showing.RECAP or (_showing == Showing.ALERT and state.alerts[0].has("recap"))
 
 
 ## Brings up the step of the walkthrough that fits what is open, or sends the last one away.
@@ -277,12 +333,12 @@ func _teach() -> void:
 	if said and said not in Walkthrough.STEPS:
 		# What the player is short of comes first.
 		step = said
-	elif _strip.visible or _showing == Showing.NOTHING:
+	elif _strip.visible or _showing in [Showing.ALERT, Showing.NOTHING]:
 		step = Walkthrough.next(state, _showing == Showing.ALERT, _open_district())
 	if step != said:
 		_advisor.leave()
 		if step:
-			_advisor.teach(step)
+			_advisor.teach(step, step in Walkthrough.READ)
 			_fit.call_deferred()
 	if _showing == Showing.NOTHING:
 		var places := Walkthrough.places(step, state, -1)
@@ -300,7 +356,7 @@ func _finish_step(step: String) -> void:
 func _on_advisor_dismissed(line: String, tapped: bool) -> void:
 	if state == null or state.is_over():
 		return
-	if tapped:
+	if tapped and line in Walkthrough.READ:
 		_finish_step(line)
 	_teach()
 
@@ -317,8 +373,20 @@ func _lit() -> Array[Rect2]:
 	var controls: Array[Control] = []
 	match _advisor.line:
 		"goal":
-			controls = _on_strip(["Board target", "Districts to win"])
-		"price":
+			controls = _on_strip(["Districts to win"])
+		"target":
+			controls = _on_strip(["Board target"])
+		"anger":
+			controls = _on_strip([state.districts[_district].title()])
+		"buy":
+			controls = _on_strip(["Buy the district"])
+			if controls.is_empty():
+				# An empty lot has its price under its name.
+				controls = _on_strip([state.districts[_district].title()])
+		"figures":
+			for figure: String in ["Science", "Materials", "Influence", "Power", "Population"]:
+				controls.append(_hud.find(figure))
+		"price", "pick":
 			var district := state.districts[_district]
 			for tier in Rules.TIER_INCOME.size():
 				controls.append_array(_on_strip([district.tier_name(tier)]))
@@ -328,12 +396,14 @@ func _lit() -> Array[Rect2]:
 			controls = [_hud.find("Research")]
 		"rival":
 			controls = [_hud.find("Rival")]
-		"mercs", "war":
+		"mercs", "war", "captain":
 			controls = [_hud.find("Mercs")]
 		"election":
 			controls = [_hud.find("Election")]
 		"power":
 			controls = [_hud.find("Power")]
+		"recap":
+			controls = [_recap]
 		_:
 			return _lit_places()
 	# What lies side by side gets one outline.
@@ -346,7 +416,7 @@ func _lit() -> Array[Rect2]:
 ## A step about a district lights it up on the map, and once it is open, the move on the strip.
 func _lit_places() -> Array[Rect2]:
 	var found: Array[Rect2] = []
-	var moves := {"upgrade": "Upgrade", "protest": "Apologize"}
+	var moves := {"upgrade": "Upgrade", "branch": "Upgrade", "protest": "Apologize"}
 	var free := _hud.free_area()
 	if _strip.visible:
 		free.end.y = _strip.position.y
@@ -379,21 +449,33 @@ func _fill(keep_scroll := false) -> void:
 	_sheet.clear(keep_scroll)
 	match _showing:
 		Showing.ALERT:
-			AlertStrip.fill(_strip, state, answer_alert, _open_alert_subject)
+			if _is_recap():
+				_recap.fill(state, state.recap)
+			else:
+				AlertStrip.fill(_strip, state, answer_alert)
+		Showing.RECAP:
+			_recap.fill(state, state.recap)
+		Showing.LEADER:
+			var place := state.districts[_district]
+			SkillSheet.fill(_sheet, state, place.leader, place, act)
+		Showing.CAPTAIN:
+			SkillSheet.fill(_sheet, state, state.player().captain, null, act)
 		Showing.DISTRICT:
-			DistrictStrip.fill(_strip, state, state.districts[_district], act, open_details)
+			DistrictStrip.fill(
+				_strip, state, state.districts[_district], act, open_details, open_leader
+			)
 		Showing.DETAILS:
-			DistrictSheet.fill(_sheet, state, state.districts[_district], act)
+			DistrictSheet.fill(_sheet, state, state.districts[_district], act, open_leader)
 		Showing.RESEARCH:
 			CorpSheets.research(_sheet, state, act)
 		Showing.RIVAL:
 			CorpSheets.rival(_sheet, state, act)
 		Showing.MERCS:
-			MercSheet.fill(_sheet, state, act)
+			MercSheet.fill(_sheet, state, act, open_captain)
 		Showing.ELECTION:
 			ElectionSheet.fill(_sheet, state, act)
 		Showing.MENU:
-			CorpSheets.menu(_sheet, _toggle_music, _toggle_walkthrough, show_start)
+			CorpSheets.menu(_sheet, _toggle_music, _toggle_voice, _toggle_walkthrough, show_start)
 
 
 ## Centers a district in the part of the map that the strip leaves free.
@@ -423,6 +505,10 @@ func _open_map() -> Rect2:
 	var free := _hud.free_area()
 	if _strip.visible:
 		free.end.y = _strip.position.y
+	if _recap.visible:
+		var edge := _recap.get_rect().end.x + Look.GAP
+		free.size.x = free.end.x - edge
+		free.position.x = edge
 	if _advisor.line in Walkthrough.STEPS:
 		free.end.x = _advisor.position.x - Look.GAP
 	return free
@@ -431,6 +517,11 @@ func _open_map() -> Rect2:
 func _toggle_music() -> void:
 	SaveFile.set_music_on(not SaveFile.is_music_on())
 	_music.playing = SaveFile.is_music_on()
+	_fill()
+
+
+func _toggle_voice() -> void:
+	SaveFile.set_voice_on(not SaveFile.is_voice_on())
 	_fill()
 
 
@@ -520,6 +611,7 @@ func _dress() -> void:
 	_hud.mercs_pressed.connect(open_mercs)
 	_hud.election_pressed.connect(open_election)
 	_hud.turn_pressed.connect(press_turn)
+	_hud.recap_pressed.connect(open_recap)
 	_ui.add_child(_hud)
 	_ui.move_child(_hud, 0)
 	_notes = Notes.new()
@@ -546,6 +638,7 @@ func _fit() -> void:
 	var free := _hud.free_area()
 	var beside_turn := free
 	beside_turn.size.x -= Hud.TURN_SIZE.x + Look.GAP
+	_recap.fit(free, _hud.top_height())
 	_strip.fit(free if _strip.is_wide else beside_turn)
 	_advisor.size = Vector2(Advisor.FACE.x, 0)
 	var floor_of_it := _hud.turn_top()

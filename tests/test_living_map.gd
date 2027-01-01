@@ -237,3 +237,26 @@ func test_medians_leave_room_for_the_trucks() -> void:
 	var truck := Vehicles.truck().get_aabb().size.x / 2
 	var lane: float = RoadNetwork.LANES[0]
 	assert_gt(lane - truck, Medians.WIDE / 2)
+
+
+func test_cranes_stand_where_something_is_being_built() -> void:
+	_start()
+	var state := _empty_state()
+	var city := _main.city
+	city.show_state(state)
+	assert_eq(city._cranes.count(), 0)
+	_give(state, 4, "factory").building = 2
+	_give(state, 5, "housing")
+	city.show_state(state)
+	assert_eq(city._cranes.count(), 1)
+
+
+func test_a_factory_that_is_not_open_yet_sends_no_trucks_and_no_smoke() -> void:
+	_start()
+	var state := _empty_state()
+	_give(state, 4, "factory").opening = true
+	_give(state, 5, "housing")
+	var city := _main.city
+	city.show_state(state)
+	assert_eq(city._street.flow.orders().size(), 0)
+	assert_eq(city._smoke.puffs(), 0)

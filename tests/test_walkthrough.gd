@@ -1,7 +1,7 @@
 extends AppTest
 ## The advisor shows a new player around, one step at a time.
 
-const PLANNED: Array[String] = ["goal", "own", "price", "for_sale", "lab", "end"]
+const PLANNED: Array[String] = Walkthrough.FIRST
 
 
 func before_each() -> void:
@@ -43,47 +43,100 @@ func _seen() -> Array[Rect2]:
 	return _main._lit()
 
 
-func test_the_first_quarter_can_be_done_step_by_step() -> void:
-	_begin()
-	assert_eq(_main.state.alerts.size(), 1)
-	assert_eq(_line(), "goal")
-	_press("Done")
-	assert_eq(_line(), "own")
-	_main.open_district(8)
-	assert_eq(_line(), "price")
-	_press("Mute costs extra")
-	assert_eq(_line(), "for_sale")
-	_main.open_district(4)
-	assert_eq(_line(), "lab")
-	_main.open_research()
-	assert_eq(_line(), "", "full screens are free of her")
-	_main.close_sheet()
-	assert_eq(_line(), "lab", "the lab still has nothing to do")
-	Actions.research(_main.state.player(), "billing")
-	_main.close_sheet()
-	assert_eq(_line(), "end")
-	_main._turn_ready_at = 0
-	_main.press_turn()
-	assert_eq(_main.state.turn, 2)
-	for step in PLANNED:
-		assert_does_not_have(_main.state.lessons, step)
-
-
-func test_every_step_can_be_skipped_with_a_tap() -> void:
+func test_the_first_quarter_is_done_step_by_step() -> void:
 	for corp: String in ["Lagoon Network", "Ninth Bridge"]:
 		SaveFile.delete_game(SAVE)
+		SaveFile.set_walkthrough_on(true)
 		_main = _open_app()
 		_begin(corp)
+		var mine: int = _main.state.owned_by(_main.state.player())[0].index
+		assert_eq(_line(), "goal", corp)
 		_skip()
-		_press("Done")
-		for step: String in ["own", "for_sale", "lab", "end"]:
-			assert_eq(_line(), step, corp)
-			_skip()
-		assert_eq(_line(), "", corp)
-		_main.open_district(8)
-		assert_eq(_line(), "price", "it waited for a district to be open")
+		assert_eq(_line(), "target")
 		_skip()
 		assert_eq(_line(), "")
+		_press("Done")
+		assert_eq(_line(), "own")
+		_main.open_district(mine)
+		for step: String in ["anger", "price"]:
+			assert_eq(_line(), step)
+			_skip()
+		assert_eq(_line(), "pick")
+		var tier := (_main.state.districts[mine].tier + 1) % 2
+		_main.act(
+			Actions.set_tier.bind(_main.state.player(), _main.state.districts[mine], tier), false
+		)
+		assert_eq(_line(), "for_sale")
+		_main.open_district(_for_sale())
+		assert_eq(_line(), "buy")
+		_skip()
+		assert_eq(_line(), "figures")
+		_skip()
+		assert_eq(_line(), "lab")
+		_main.open_research()
+		assert_eq(_line(), "", "full screens are free of her")
+		_main.close_sheet()
+		assert_eq(_line(), "lab", "the lab still has nothing to do")
+		Actions.research(_main.state.player(), "concrete")
+		_main.close_sheet()
+		assert_eq(_line(), "end")
+		_end_turn()
+		assert_eq(_main.state.turn, 2)
+		assert_eq(_line(), "recap")
+		_main.press_turn()
+		assert_does_not_have(_main.state.lessons, "recap")
+		for step in PLANNED:
+			assert_does_not_have(_main.state.lessons, step)
+
+
+func _for_sale() -> int:
+	for district in _main.state.districts:
+		if district.owner == District.NOBODY:
+			return district.index
+	return -1
+
+
+func _end_turn() -> void:
+	_main._turn_ready_at = 0
+	_main.press_turn()
+
+
+func test_the_first_quarter_cannot_end_before_its_steps() -> void:
+	_begin()
+	_press("Done")
+	assert_eq(_line(), "target", "the button reads on before it answers the alert")
+	_press("Done")
+	_press("Done")
+	assert_eq(_line(), "own")
+	for i in 20:
+		_end_turn()
+	assert_eq(_main.state.turn, 1)
+	assert_eq(_line(), "own", "she says again what comes first")
+	_skip()
+	assert_eq(_line(), "own", "a tap doesn't skip what the player has to do")
+	_main._advisor.say("cash")
+	_end_turn()
+	assert_eq(_line(), "own")
+	_main.open_menu()
+	_press("Walkthrough")
+	_main.close_sheet()
+	_end_turn()
+	assert_eq(_main.state.turn, 2, "without the walkthrough nothing waits")
+
+
+func test_she_asks_for_the_district_again_when_it_is_closed() -> void:
+	_begin()
+	_jump(1, ["anger", "buy"] as Array[String])
+	assert_eq(_line(), "own")
+	_main.open_district(8)
+	assert_eq(_line(), "anger")
+	_main.close_sheet()
+	assert_eq(_line(), "own")
+	_main.open_district(8)
+	_skip()
+	assert_eq(_line(), "for_sale")
+	_main.open_district(_for_sale())
+	assert_eq(_line(), "buy")
 
 
 func test_each_later_step_comes_up_in_its_quarter() -> void:
@@ -157,9 +210,33 @@ func test_she_stays_and_never_covers_what_she_lights_up() -> void:
 	window.size = Vector2i(1280, 720)
 	await wait_process_frames(2)
 	_begin()
-	var steps := {"own": 1, "for_sale": 5, "lab": 1, "end": 1}
-	_press("Done")
+	var steps := {
+		"goal": 1,
+		"target": 1,
+		"own": 1,
+		"anger": 1,
+		"price": 1,
+		"pick": 1,
+		"for_sale": 5,
+		"buy": 1,
+		"figures": 1,
+		"lab": 1,
+		"end": 1,
+	}
 	for step: String in steps:
+		_main._advisor.leave()
+		var only: Array[String] = [step]
+		_main.state.lessons = only
+		if step == "own":
+			_press("Done")
+		elif step in ["anger", "price", "pick"]:
+			_main.open_district(8)
+		elif step == "buy":
+			_main.open_district(_for_sale())
+		elif step in ["for_sale", "figures"]:
+			_main.close_sheet()
+		else:
+			_main._teach()
 		assert_eq(_line(), step)
 		var lit: Array[Rect2] = await _seen()
 		assert_eq(lit.size(), steps[step], step)
@@ -168,11 +245,6 @@ func test_she_stays_and_never_covers_what_she_lights_up() -> void:
 		_main._advisor._seconds = 60.0
 		await wait_process_frames(2)
 		assert_true(_main._advisor.visible, step)
-		_skip()
-	_main.open_district(8)
-	var prices: Array[Rect2] = await _seen()
-	assert_eq(prices.size(), 1)
-	assert_false(prices[0].intersects(_main._advisor.get_global_rect()))
 	window.size = before
 
 
@@ -199,14 +271,18 @@ func test_a_power_shortage_lights_up_the_figure() -> void:
 
 func test_done_steps_stay_done_after_reopening() -> void:
 	_begin()
-	_press("Done")
+	for i in 3:
+		_press("Done")
+	_main.open_district(8)
 	_skip()
-	assert_eq(_line(), "for_sale")
+	assert_eq(_line(), "price")
 	var left := _main.state.lessons.duplicate()
 	_main = _open_app()
 	_press("Continue")
 	assert_eq(_main.state.lessons, left)
-	assert_eq(_line(), "for_sale")
+	assert_eq(_line(), "own", "the district has to be open first")
+	_main.open_district(8)
+	assert_eq(_line(), "price")
 
 
 func test_the_menu_turns_it_off_and_on() -> void:
@@ -238,3 +314,52 @@ func test_a_game_saved_without_it_still_loads() -> void:
 	var data := GameState.start("lagoon", 1).to_data()
 	data.erase("lessons")
 	assert_true(GameState.from_data(data).lessons.is_empty())
+
+
+func test_an_upgrade_is_explained_from_start_to_end() -> void:
+	_begin()
+	_jump(2, ["upgrade", "branch", "wait", "level"] as Array[String])
+	var player := _main.state.player()
+	var home := _main.state.districts[8]
+	player.cash = 5000
+	player.materials = 500
+	player.influence = 500
+	player.science = 500
+	_main.close_sheet()
+	assert_eq(_line(), "upgrade")
+	_main.open_district(8)
+	_skip()
+	assert_eq(_line(), "branch")
+	assert_eq(_main._lit().size(), 1)
+	_main.close_sheet()
+	assert_eq(_line(), "", "it waits for a district to be open")
+	home.building = 2
+	_main.close_sheet()
+	assert_eq(_line(), "wait")
+	_skip()
+	assert_eq(_line(), "")
+	home.building = 0
+	home.level = 2
+	_main.close_sheet()
+	assert_eq(_line(), "level")
+	_skip()
+	assert_true(_main.state.lessons.is_empty())
+
+
+func test_a_skill_to_spend_comes_up_until_it_is_looked_at() -> void:
+	_begin()
+	_jump(9, ["leader", "captain"] as Array[String])
+	assert_eq(_line(), "")
+	var home := _main.state.districts[8]
+	home.leader.experience = Leader.needed(2)
+	_main.close_sheet()
+	assert_eq(_line(), "leader")
+	_main.open_district(8)
+	_main.open_leader()
+	var captain := Leader.appoint("captain", 0)
+	captain.experience = Leader.needed(2)
+	_main.state.player().captain = captain
+	_main.close_sheet()
+	assert_eq(_line(), "captain")
+	_main.open_captain()
+	assert_true(_main.state.lessons.is_empty())

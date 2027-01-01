@@ -263,25 +263,86 @@ assets/city/textures/steel_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/
 assets/city/textures/steel_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/clean_asphalt
 assets/city/textures/stone_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/marble_01
 assets/city/textures/stone_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/marble_01
-assets/advisor/cash.jpg,"Matt (picture made with ChatGPT), animated by Claude",Project-owned,art/advisor/film.py; OpenAI terms of 2026-01-01 give Matt the output
-assets/advisor/election.jpg,"Matt (picture made with ChatGPT), animated by Claude",Project-owned,art/advisor/film.py; OpenAI terms of 2026-01-01 give Matt the output
-assets/advisor/end.jpg,"Matt (picture made with ChatGPT), animated by Claude",Project-owned,art/advisor/film.py; OpenAI terms of 2026-01-01 give Matt the output
-assets/advisor/for_sale.jpg,"Matt (picture made with ChatGPT), animated by Claude",Project-owned,art/advisor/film.py; OpenAI terms of 2026-01-01 give Matt the output
-assets/advisor/goal.jpg,"Matt (picture made with ChatGPT), animated by Claude",Project-owned,art/advisor/film.py; OpenAI terms of 2026-01-01 give Matt the output
-assets/advisor/grudge.jpg,"Matt (picture made with ChatGPT), animated by Claude",Project-owned,art/advisor/film.py; OpenAI terms of 2026-01-01 give Matt the output
-assets/advisor/lab.jpg,"Matt (picture made with ChatGPT), animated by Claude",Project-owned,art/advisor/film.py; OpenAI terms of 2026-01-01 give Matt the output
-assets/advisor/lab_busy.jpg,"Matt (picture made with ChatGPT), animated by Claude",Project-owned,art/advisor/film.py; OpenAI terms of 2026-01-01 give Matt the output
-assets/advisor/lab_idle.jpg,"Matt (picture made with ChatGPT), animated by Claude",Project-owned,art/advisor/film.py; OpenAI terms of 2026-01-01 give Matt the output
-assets/advisor/materials.jpg,"Matt (picture made with ChatGPT), animated by Claude",Project-owned,art/advisor/film.py; OpenAI terms of 2026-01-01 give Matt the output
-assets/advisor/mercs.jpg,"Matt (picture made with ChatGPT), animated by Claude",Project-owned,art/advisor/film.py; OpenAI terms of 2026-01-01 give Matt the output
-assets/advisor/no_strike.jpg,"Matt (picture made with ChatGPT), animated by Claude",Project-owned,art/advisor/film.py; OpenAI terms of 2026-01-01 give Matt the output
-assets/advisor/no_team.jpg,"Matt (picture made with ChatGPT), animated by Claude",Project-owned,art/advisor/film.py; OpenAI terms of 2026-01-01 give Matt the output
-assets/advisor/own.jpg,"Matt (picture made with ChatGPT), animated by Claude",Project-owned,art/advisor/film.py; OpenAI terms of 2026-01-01 give Matt the output
-assets/advisor/power.jpg,"Matt (picture made with ChatGPT), animated by Claude",Project-owned,art/advisor/film.py; OpenAI terms of 2026-01-01 give Matt the output
-assets/advisor/price.jpg,"Matt (picture made with ChatGPT), animated by Claude",Project-owned,art/advisor/film.py; OpenAI terms of 2026-01-01 give Matt the output
-assets/advisor/protest.jpg,"Matt (picture made with ChatGPT), animated by Claude",Project-owned,art/advisor/film.py; OpenAI terms of 2026-01-01 give Matt the output
-assets/advisor/rival.jpg,"Matt (picture made with ChatGPT), animated by Claude",Project-owned,art/advisor/film.py; OpenAI terms of 2026-01-01 give Matt the output
-assets/advisor/schemed.jpg,"Matt (picture made with ChatGPT), animated by Claude",Project-owned,art/advisor/film.py; OpenAI terms of 2026-01-01 give Matt the output
-assets/advisor/truce.jpg,"Matt (picture made with ChatGPT), animated by Claude",Project-owned,art/advisor/film.py; OpenAI terms of 2026-01-01 give Matt the output
-assets/advisor/upgrade.jpg,"Matt (picture made with ChatGPT), animated by Claude",Project-owned,art/advisor/film.py; OpenAI terms of 2026-01-01 give Matt the output
-assets/advisor/war.jpg,"Matt (picture made with ChatGPT), animated by Claude",Project-owned,art/advisor/film.py; OpenAI terms of 2026-01-01 give Matt the output
+assets/advisor/face.png,"Matt (picture made with ChatGPT), prepared by Claude",Project-owned,art/advisor/bake.py; OpenAI terms of 2026-01-01 give Matt the output
+assets/advisor/lips.json,Corpo project (made with Claude),Project-owned,art/advisor/speak.py
+assets/advisor/voice/cash.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/materials.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/science.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/influence.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/schemed.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/truce.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/no_team.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/no_strike.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/grudge.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/lab_busy.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/power.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/lab_idle.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/goal.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/target.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/own.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/anger.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/price.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/pick.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/for_sale.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/buy.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/figures.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/lab.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/end.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/war.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/protest.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/upgrade.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/recap.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/wait.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/branch.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/level.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/leader.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/captain.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/rival.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/mercs.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/election.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/icons/ads.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/agents.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/air.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/assault.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/audience.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/barracks.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/blackout.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/build.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/bundles.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/campaigns.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/captain.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/charm.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/combat.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/contracts.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/control.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/foreman.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/gated.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/genes.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/grid.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/happy.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/infantry.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/kits.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/labs.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/leader.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/lock.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/meters.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/news.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/outrage.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/overtime.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/patrols.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/plunder.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/points.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/private.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/profiles.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/recap.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/robots.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/selfbuild.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/shield.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/squeeze.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/stacks.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/staff.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/tenants.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/time.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/total.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/walls.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/xp.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py

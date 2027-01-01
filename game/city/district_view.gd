@@ -54,7 +54,7 @@ func show_district(state: GameState, district: District) -> void:
 			var page := district.index + part / 2 + district.index / 3
 			homes[part].show_look(BlockLooks.level_for(district), look, ads, page)
 	# Strikes turn the lights off.
-	_set_lit(1.0 if district.anger < Rules.STRIKE else STRIKE_LIGHT)
+	_set_lit(STRIKE_LIGHT if district.is_on_strike() else 1.0)
 	_outline.set_shader_parameter("owner", color_of(state, district.owner))
 	_outline.set_shader_parameter("strength", 0.3 if district.owner < 0 else 0.9)
 
