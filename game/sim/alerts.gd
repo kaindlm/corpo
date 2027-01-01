@@ -21,7 +21,7 @@ static func welcome(state: GameState) -> Dictionary:
 				"$%dM by Q%d" % [target, due],
 				"Board target",
 				(
-					"What the board wants you to earn a quarter. Miss %d targets and you are fired."
+					"What the board hopes you will earn a quarter. It allows %d misses in all."
 					% Rules.BOARD_PATIENCE
 				)
 			],

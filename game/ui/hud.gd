@@ -222,7 +222,7 @@ func _show_board(state: GameState) -> void:
 	var income := Economy.corp_income(state, state.player())
 	var color := Look.WARNING if income < target else Look.me
 	var note := (
-		"The board wants %s a quarter by Q%d. You earn %s. Miss %d targets and you are fired."
+		"The board wants %s a quarter by Q%d. You earn %s. It allows %d misses in all."
 		% [Look.money(target), due, Look.money(income), Rules.BOARD_PATIENCE]
 	)
 	if state.player().strikes:

@@ -12,14 +12,15 @@ MODELS is a folder with three files from huggingface.co:
     ae.safetensors  Comfy-Org/Z-Image-Turbo, split_files/vae/ae.safetensors
 """
 
+import os
 import pathlib
 import sys
 
 from stable_diffusion_cpp import StableDiffusion
 
 OUT = pathlib.Path(__file__).parents[2] / "assets" / "portraits"
-SIDE = 320
-STEPS = 7
+SIDE = 288
+STEPS = 6
 LEADER = (
     "Corporate staff portrait photograph of a fictional {who}. Head and shoulders, centered, "
     "looking at the camera. Plain dark slate studio background, soft key light from the left, "
@@ -87,6 +88,7 @@ def main():
         llm_path=str(models / "q.gguf"),
         vae_path=str(models / "ae.safetensors"),
         diffusion_flash_attn=True,
+        n_threads=os.cpu_count(),
     )
     for name in names:
         seed = 100 + list(people).index(name)
