@@ -43,6 +43,12 @@ func _find(words: String) -> Button:
 	return null
 
 
+## A node of the tree that is open. See DistrictTree and ResearchSheet for the ids.
+func _node(id: String) -> Button:
+	var view: TreeView = _main._sheet.find_children("*", "TreeView", true, false)[0]
+	return view.button(id)
+
+
 func _facts() -> Array:
 	return _buttons().filter(func(b: Button) -> bool: return b is Fact)
 

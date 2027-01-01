@@ -24,6 +24,8 @@ const CLOSED_FADE := 0.45
 const BAR := 6.0
 
 var selected := ""
+## Room for at least this many columns and rows, so that trees of different sizes sit alike.
+var least := Vector2i.ONE
 
 var _nodes := {}
 var _buttons := {}
@@ -45,8 +47,8 @@ func show_nodes(nodes: Array, selected_id := "", headers: Array = []) -> void:
 	_nodes.clear()
 	_buttons.clear()
 	_headers.clear()
-	_columns = maxi(1, headers.size())
-	var rows := 1.0
+	_columns = maxi(least.x, headers.size())
+	var rows := float(least.y)
 	for node: Dictionary in nodes:
 		_nodes[node.id] = node
 		_columns = maxi(_columns, node.column + 1)
@@ -75,22 +77,28 @@ func button(id: String) -> Button:
 
 
 func _draw() -> void:
-	for id: String in _nodes:
-		for source: String in _nodes[id].get("from", []):
-			_link(source, id)
+	# Lit links come last, because links from one node share a part of their way.
+	for lit: bool in [false, true]:
+		for id: String in _nodes:
+			for source: String in _nodes[id].get("from", []):
+				if _is_lit(source, id) == lit:
+					_link(source, id, Look.me if lit else Look.track)
 
 
-func _link(source: String, id: String) -> void:
+func _is_lit(source: String, id: String) -> bool:
+	return (
+		_nodes[source].state == State.OWNED and _nodes[id].state not in [State.LOCKED, State.CLOSED]
+	)
+
+
+func _link(source: String, id: String, color: Color) -> void:
 	var start := _area(source)
 	var end := _area(id)
 	var from := Vector2(start.end.x, start.get_center().y)
 	var to := Vector2(end.position.x, end.get_center().y)
 	var middle := (from.x + to.x) / 2
-	var is_lit: bool = (
-		_nodes[source].state == State.OWNED and _nodes[id].state not in [State.LOCKED, State.CLOSED]
-	)
 	var points := [from, Vector2(middle, from.y), Vector2(middle, to.y), to]
-	draw_polyline(PackedVector2Array(points), Look.me if is_lit else Look.track, 3.0)
+	draw_polyline(PackedVector2Array(points), color, 3.0)
 
 
 func _top() -> float:

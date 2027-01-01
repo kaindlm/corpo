@@ -123,9 +123,9 @@ func _busy_city() -> GameState:
 	var state := GameState.start("lagoon", 1)
 	state.turn = 9
 	state.player().cash = 84
-	state.player().techs.append("concrete")
+	state.player().techs.append_array(["concrete", "profiles"])
 	state.rival().cash = 41
-	state.rival().techs.append_array(["billing", "concrete"])
+	state.rival().techs.append_array(["profiles", "billing", "concrete"])
 	var changes := {
 		1: [GameState.RIVAL, "power", 2, 1, 31],
 		2: [GameState.RIVAL, "security", 1, 2, 40],

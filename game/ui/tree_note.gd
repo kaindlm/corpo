@@ -14,7 +14,8 @@ func _init() -> void:
 	add_child(_row)
 
 
-## "moves" are rows that can be tapped. "facts" are icons beside the name that explain themselves.
+## "moves" are rows, and each is one button.
+## "facts" are icons beside the name that explain themselves.
 func show_node(title: String, words: String, moves: Array = [], facts: Array = []) -> void:
 	for child in _row.get_children():
 		_row.remove_child(child)
@@ -35,6 +36,6 @@ func show_node(title: String, words: String, moves: Array = [], facts: Array = [
 		var right := Look.column(8)
 		right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		right.alignment = BoxContainer.ALIGNMENT_CENTER
-		for move: Control in moves:
-			right.add_child(move)
+		for move: ActionRow in moves:
+			right.add_child(move.join())
 		_row.add_child(right)

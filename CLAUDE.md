@@ -12,7 +12,7 @@ Mobile game in Godot 4.8 with GDScript, Android first. A turn-based satire about
 
 ## Layout
 
-- `game/sim/` the rules, with no scenes or drawing; all numbers are in `rules.gd`
+- `game/sim/` the rules, with no scenes or drawing; all numbers are in `rules.gd`, and those of the upgrade and research trees in `trees.gd`
 - `game/city/` the map, `game/ui/` the interface, `game/main.gd` connects them to the rules
 - `tests/` GUT tests. After changing a number in `rules.gd`, run `tools/simulate.gd` to see how it shifts the balance
 - `game/prototypes/` test apps, left out of the game. Each has its own preset in `export_presets.cfg`

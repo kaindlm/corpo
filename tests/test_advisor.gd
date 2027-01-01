@@ -8,6 +8,14 @@ func _open_details() -> void:
 	_main.open_details()
 
 
+func _open_upgrade() -> void:
+	var mine: District = _main.state.owned_by(_main.state.player())[0]
+	_main.open_district(mine.index)
+	_main.open_tree()
+	_node("%s 2" % Trees.BRANCHES[mine.industry].keys()[0]).pressed.emit()
+	await wait_process_frames(1)
+
+
 func _row(title: String) -> ActionRow:
 	for row: ActionRow in _main._sheet.find_children("*", "ActionRow", true, false):
 		if row.title == title:
@@ -44,14 +52,14 @@ func test_an_upgrade_names_the_cash_before_the_materials() -> void:
 	var player := _main.state.player()
 	player.cash = 0
 	player.materials = 0
-	_open_details()
+	await _open_upgrade()
 	assert_eq(_row("Upgrade").refusals, ["cash", "materials"] as Array[String])
 	assert_eq(_say(_row("Upgrade")), "cash")
 	player.cash = 5000
-	_open_details()
+	await _open_upgrade()
 	assert_eq(_say(_row("Upgrade")), "materials")
 	player.materials = 500
-	_open_details()
+	await _open_upgrade()
 	assert_eq(_row("Upgrade").refusals.size(), 0)
 
 

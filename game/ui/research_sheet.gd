@@ -2,6 +2,10 @@ class_name ResearchSheet
 extends RefCounted
 ## Fills a full screen with the research trees, one at a time.
 
+## Room for the biggest tree.
+const COLUMNS := 3
+const ROWS := 3
+
 
 ## "project" is the one to show first. Without it, that is the running one or the first open one.
 static func fill(sheet: Sheet, state: GameState, act: Callable, project := "") -> void:
@@ -16,6 +20,7 @@ static func fill(sheet: Sheet, state: GameState, act: Callable, project := "") -
 	sheet.heading("Research", facts)
 	var tabs := Look.row(Sheet.ROW_GAP)
 	var view := TreeView.new()
+	view.least = Vector2i(COLUMNS, ROWS)
 	var note := TreeNote.new()
 	var choose := func(id: String) -> void:
 		view.select(id)
@@ -40,7 +45,6 @@ static func first_choice(player: Corp) -> String:
 static func nodes(player: Corp, tree: String) -> Array[Dictionary]:
 	var made: Array[Dictionary] = []
 	var steps := Trees.steps(tree)
-	var rows: int = steps.map(func(step: Array) -> int: return step.size()).max()
 	for column in steps.size():
 		for place in steps[column].size():
 			var id: String = steps[column][place]
@@ -51,7 +55,7 @@ static func nodes(player: Corp, tree: String) -> Array[Dictionary]:
 				"icon": rule.icon,
 				"state": _state(player, id),
 				"column": column,
-				"row": place + (rows - steps[column].size()) / 2.0,
+				"row": place + (ROWS - steps[column].size()) / 2.0,
 				"from": rule.needs,
 			}
 			if node.state == TreeView.State.OWNED:

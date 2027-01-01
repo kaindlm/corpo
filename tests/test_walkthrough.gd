@@ -51,7 +51,7 @@ func test_the_first_quarter_can_be_done_step_by_step() -> void:
 	assert_eq(_line(), "own")
 	_main.open_district(8)
 	assert_eq(_line(), "price")
-	_press("Mute costs extra")
+	_press("Ads every minute")
 	assert_eq(_line(), "for_sale")
 	_main.open_district(4)
 	assert_eq(_line(), "lab")
@@ -59,7 +59,7 @@ func test_the_first_quarter_can_be_done_step_by_step() -> void:
 	assert_eq(_line(), "", "full screens are free of her")
 	_main.close_sheet()
 	assert_eq(_line(), "lab", "the lab still has nothing to do")
-	Actions.research(_main.state.player(), "billing")
+	Actions.research(_main.state.player(), "profiles")
 	_main.close_sheet()
 	assert_eq(_line(), "end")
 	_main._turn_ready_at = 0

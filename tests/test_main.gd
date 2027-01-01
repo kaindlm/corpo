@@ -13,8 +13,20 @@ func test_pick_a_corp_and_buy_a_lot() -> void:
 func test_change_a_tier() -> void:
 	_start()
 	_main.city.district_tapped.emit(8)
+	assert_true(_find("Mute costs extra").disabled, "it opens at level 2")
+	_press("Ads every minute")
+	assert_eq(_main.state.districts[8].tier, 1)
+	_upgrade(8, 2)
+	_main.open_district(8)
 	_press("Ads in dreams")
 	assert_eq(_main.state.districts[8].tier, 3)
+
+
+func _upgrade(index: int, levels: int) -> void:
+	var district := _main.state.districts[index]
+	district.next_branch = Trees.BRANCHES[district.industry].keys()[0]
+	for i in levels:
+		district.upgrade()
 
 
 func test_a_quick_second_tap_does_not_end_the_turn() -> void:
@@ -50,7 +62,7 @@ func test_a_whole_game_can_be_played_with_the_buttons() -> void:
 func test_a_closed_game_can_be_continued() -> void:
 	_start()
 	_main.city.district_tapped.emit(8)
-	_press("Mute costs extra")
+	_press("Ads every minute")
 	var before := _main.state.to_data()
 	_main = _open_app()
 	_press("Continue")
@@ -145,6 +157,11 @@ func _open_details_of(index: int) -> void:
 	_main.open_details()
 
 
+func _open_tree_of(index: int) -> void:
+	_main.open_district(index)
+	_main.open_tree()
+
+
 func test_the_details_lie_over_the_strip() -> void:
 	_start()
 	_main.open_district(8)
@@ -180,6 +197,8 @@ func test_every_fact_has_something_to_say() -> void:
 	for i in Rules.DISTRICTS:
 		openers.append(_main.open_district.bind(i))
 		openers.append(_open_details_of.bind(i))
+		if _main.state.districts[i].owner == GameState.PLAYER:
+			openers.append(_open_tree_of.bind(i))
 	for opener in openers:
 		opener.call()
 		for fact: Fact in _facts():
@@ -191,10 +210,12 @@ func test_a_move_that_is_not_possible_says_why() -> void:
 	_start()
 	_main.state.player().cash = 0
 	_main.city.district_tapped.emit(8)
-	_press("Upgrade")
+	_press("Apologize")
 	assert_string_contains(_main._notes._text.text, "can't afford")
 	assert_true(_main._notes._row.button.disabled)
-	_main.open_details()
+	_open_tree_of(8)
+	_node("news 2").pressed.emit()
+	await wait_process_frames(1)
 	assert_true(_find("Upgrade").disabled)
 	assert_string_contains(_fact("Upgrade").note, "can't afford")
 	_main.state.player().schemes = 1
@@ -239,6 +260,8 @@ func test_buttons_are_big_enough_and_text_is_readable() -> void:
 	for i in [0, 4, 6, 8]:
 		openers.append(_main.open_district.bind(i))
 		openers.append(_open_details_of.bind(i))
+		if _main.state.districts[i].owner == GameState.PLAYER:
+			openers.append(_open_tree_of.bind(i))
 	for opener in openers:
 		opener.call()
 		await wait_process_frames(4)

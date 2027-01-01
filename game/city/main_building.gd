@@ -15,7 +15,7 @@ const WITHOUT_ADS: Array[String] = ["power_plant", "factory"]
 ## The models stand on a lot of 21 metres. At this scale the lot fills a whole block.
 const LOT_SCALE := 1.75
 ## The size of the building at each level of the district.
-const SIZES: Array[float] = [0.0, 1.25, 1.5, 1.75]
+const SIZES: Array[float] = [0.0, 1.15, 1.35, 1.55, 1.75]
 const MIDDLE := Vector3(CityLayout.BLOCK / 2, 0, CityLayout.BLOCK / 2)
 const GROW_TIME := 0.8
 

@@ -56,6 +56,13 @@ func test_menus_fill_the_screen_and_need_no_scrolling() -> void:
 				_main.open_district(i)
 				_main.open_details()
 		)
+	for industry: String in Rules.INDUSTRIES:
+		openers.append(
+			func() -> void:
+				_main.state.districts[8].industry = industry
+				_main.open_district(8)
+				_main.open_tree()
+		)
 	for notch: float in [0.0, 60.0]:
 		_main.notch = notch
 		for opener in openers:

@@ -31,42 +31,6 @@ const TEXT_BOLD := preload("res://assets/fonts/ibm_plex_sans_condensed_semibold.
 const DISPLAY := preload("res://assets/fonts/chakra_petch_semibold.ttf")
 const DISPLAY_BOLD := preload("res://assets/fonts/chakra_petch_bold.ttf")
 const ICONS := "res://assets/icons/%s.svg"
-## Icons to use until art/icons/icons.py draws the one with this name.
-const STAND_INS := {
-	"lock": "level",
-	"grid": "bolt",
-	"meters": "bill",
-	"blackout": "power",
-	"robots": "robot",
-	"contracts": "gavel",
-	"kits": "materials",
-	"labs": "science",
-	"private": "value",
-	"air": "clinic",
-	"stacks": "housing",
-	"gated": "wall",
-	"staff": "people",
-	"news": "press",
-	"campaigns": "influence",
-	"ads": "media",
-	"patrols": "guard",
-	"barracks": "mercs",
-	"agents": "thief",
-	"overtime": "calendar",
-	"control": "power",
-	"selfbuild": "up",
-	"profiles": "people",
-	"genes": "clinic",
-	"bundles": "housing",
-	"total": "wallet",
-	"combat": "swords",
-	"walls": "wall",
-	"happy": "trophy",
-	"outrage": "molotov",
-	"audience": "media",
-	"tenants": "robot",
-	"infantry": "mercs",
-}
 
 static var me: Color
 static var them: Color
@@ -127,10 +91,7 @@ static func theme() -> Theme:
 static func icon(icon_name: String) -> Texture2D:
 	# Kept here, because a texture that nothing holds is gone before it is drawn.
 	if not _icons.has(icon_name):
-		var path := ICONS % icon_name
-		if not ResourceLoader.exists(path):
-			path = ICONS % STAND_INS.get(icon_name, icon_name)
-		_icons[icon_name] = load(path)
+		_icons[icon_name] = load(ICONS % icon_name)
 	return _icons[icon_name]
 
 

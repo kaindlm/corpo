@@ -117,26 +117,57 @@ func test_a_move_on_the_strip_asks_first() -> void:
 	_main.state.player().materials = 50
 	_main.open_district(8)
 	await wait_process_frames(40)
-	var level := _main.state.districts[8].level
-	await _tap_on(_find("Upgrade"))
+	var anger := _main.state.districts[8].anger
+	await _tap_on(_find("Apologize"))
 	assert_true(_main._notes.is_open())
-	assert_eq(_main.state.districts[8].level, level)
+	assert_eq(_main.state.districts[8].anger, anger)
 	await _tap(Vector2(_main._ui.size.x - 150, 200))
 	assert_false(_main._notes.is_open(), "a tap beside it changes nothing")
 	assert_eq(_main._showing, Main.Showing.DISTRICT)
-	await _tap_on(_find("Upgrade"))
+	await _tap_on(_find("Apologize"))
 	await _tap_on(_main._notes._row.button)
-	assert_eq(_main.state.districts[8].level, level + 1)
+	assert_lt(_main.state.districts[8].anger, anger)
 	assert_false(_main._notes.is_open())
 	assert_true(_main._strip.visible, "the strip stays open")
+
+
+func test_an_upgrade_picks_a_branch_on_the_tree() -> void:
+	await _start_by_touch()
+	_main.state.player().cash = 500
+	_main.state.player().materials = 50
+	_main.open_district(8)
+	await wait_process_frames(40)
+	await _tap_on(_find("Upgrade"))
+	assert_eq(_main._showing, Main.Showing.TREE)
+	assert_null(_find("Upgrade"), "nothing is picked for the player")
+	await _tap_on(_node("campaigns 2"))
+	assert_eq(_main.state.districts[8].level, 1, "a tap only tells about it")
+	await _tap_on(_find("Upgrade"))
+	assert_eq(_main.state.districts[8].level, 2)
+	assert_eq(_main.state.districts[8].branch, "campaigns")
+	assert_eq(_main._showing, Main.Showing.TREE)
+	await _tap_on(_main._sheet._bar_row.get_child(-1))
+	assert_eq(_main._showing, Main.Showing.DISTRICT)
+
+
+func test_research_starts_from_its_tree() -> void:
+	await _start_by_touch()
+	_main.open_research()
+	await wait_process_frames(4)
+	await _tap_on(_find("Control 0/5"))
+	await _tap_on(_node("walls"))
+	assert_null(_find("Start research"), "it needs another project first")
+	await _tap_on(_node("apologies"))
+	await _tap_on(_find("Start research"))
+	assert_eq(_main.state.player().researching, "apologies")
 
 
 func test_a_service_changes_with_one_tap() -> void:
 	await _start_by_touch()
 	_main.open_district(8)
 	await wait_process_frames(40)
-	await _tap_on(_find("Ads in dreams"))
-	assert_eq(_main.state.districts[8].tier, 3)
+	await _tap_on(_find("Ads every minute"))
+	assert_eq(_main.state.districts[8].tier, 1)
 	assert_eq(_main._showing, Main.Showing.DISTRICT)
 
 
