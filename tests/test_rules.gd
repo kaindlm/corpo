@@ -131,13 +131,13 @@ func test_research_is_paid_at_the_start_and_takes_time() -> void:
 func test_schemes_are_once_a_turn_and_stop_for_a_truce() -> void:
 	var player := _state.player()
 	player.cash = 1000
-	assert_ne(Actions.stir(_state, player, _theirs()), "")
-	assert_eq(Actions.stir(_state, player, _theirs()), "", "already used")
+	assert_ne(Schemes.stir(_state, player, _theirs()), "")
+	assert_eq(Schemes.stir(_state, player, _theirs()), "", "already used")
 	player.schemes = 0
-	assert_true(Actions.make_truce(_state, player))
+	assert_true(Schemes.make_truce(_state, player))
 	player.schemes = 0
-	assert_eq(Actions.stir(_state, player, _theirs()), "", "truce")
-	assert_eq(Actions.stir(_state, _state.rival(), _mine()), "", "truce holds for both")
+	assert_eq(Schemes.stir(_state, player, _theirs()), "", "truce")
+	assert_eq(Schemes.stir(_state, _state.rival(), _mine()), "", "truce holds for both")
 
 
 func test_security_adds_up_and_lowers_the_odds() -> void:
@@ -157,21 +157,21 @@ func test_security_adds_up_and_lowers_the_odds() -> void:
 func test_stealing_only_takes_what_the_rival_has() -> void:
 	var player := _state.player()
 	player.cash = 5000
-	assert_eq(Actions.steal(_state, player), "")
+	assert_eq(Schemes.steal(_state, player), "")
 	_state.rival().techs.append("concrete")
 	var result := "caught"
 	while result == "caught":
 		player.schemes = 0
-		result = Actions.steal(_state, player)
+		result = Schemes.steal(_state, player)
 	assert_eq(result, "concrete")
 	assert_true(player.has_tech("concrete"))
 
 
 func test_a_sale_can_only_be_forced_during_a_strike() -> void:
 	_state.player().cash = 1000
-	assert_false(Actions.force_sale(_state, _state.player(), _theirs()))
+	assert_false(Schemes.force_sale(_state, _state.player(), _theirs()))
 	_theirs().anger = Rules.STRIKE
 	var rival_cash := _state.rival().cash
-	assert_true(Actions.force_sale(_state, _state.player(), _theirs()))
+	assert_true(Schemes.force_sale(_state, _state.player(), _theirs()))
 	assert_eq(_theirs().owner, GameState.PLAYER)
 	assert_gt(_state.rival().cash, rival_cash)

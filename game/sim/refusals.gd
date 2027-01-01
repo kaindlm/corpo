@@ -50,7 +50,7 @@ static func force_sale(state: GameState, corp: Corp, district: District) -> Arra
 
 
 static func steal(state: GameState, corp: Corp) -> Array[String]:
-	if Actions.stealable(state, corp).is_empty():
+	if Schemes.stealable(state, corp).is_empty():
 		return []
 	return _scheme(state, corp, Rules.STEAL_COST)
 

@@ -135,7 +135,7 @@ func test_research_follows_the_tree() -> void:
 
 func test_stealing_skips_the_steps_before() -> void:
 	_state.rival().techs.append("infantry")
-	assert_eq(Actions.stealable(_state, _player()), ["infantry"] as Array[String])
+	assert_eq(Schemes.stealable(_state, _player()), ["infantry"] as Array[String])
 
 
 func test_branches_that_raise_income() -> void:
@@ -361,11 +361,11 @@ func test_agents_and_listening_walls() -> void:
 	_player().techs.append("walls")
 	assert_almost_eq(Economy.steal_odds(_state, _player()), steal + 0.3, 0.001)
 	_player().cash = 1000
-	assert_ne(Actions.stir(_state, _player(), theirs), "")
-	assert_eq(Actions.stir(_state, _player(), theirs), "")
+	assert_ne(Schemes.stir(_state, _player(), theirs), "")
+	assert_eq(Schemes.stir(_state, _player(), theirs), "")
 	station.level = 4
-	assert_ne(Actions.stir(_state, _player(), theirs), "", "a second scheme")
-	assert_eq(Actions.stir(_state, _player(), theirs), "")
+	assert_ne(Schemes.stir(_state, _player(), theirs), "", "a second scheme")
+	assert_eq(Schemes.stir(_state, _player(), theirs), "")
 
 
 func test_projects_that_raise_income() -> void:

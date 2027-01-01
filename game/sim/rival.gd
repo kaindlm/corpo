@@ -219,7 +219,7 @@ static func _scheme(state: GameState, corp: Corp, moves: Array[Dictionary]) -> v
 	var targets := state.owned_by(state.opponent(corp))
 	targets.sort_custom(func(a: District, b: District) -> bool: return a.anger > b.anger)
 	for district in targets:
-		if Actions.force_sale(state, corp, district):
+		if Schemes.force_sale(state, corp, district):
 			_note(
 				moves,
 				"force",
@@ -231,18 +231,18 @@ static func _scheme(state: GameState, corp: Corp, moves: Array[Dictionary]) -> v
 			)
 			return
 	for district in targets:
-		if not Actions.can_stir(state, corp, district) or district.anger < SAFE_ANGER / 2.0:
+		if not Schemes.can_stir(state, corp, district) or district.anger < SAFE_ANGER / 2.0:
 			continue
 		if Economy.stir_odds(state, corp, district) < WORST_ODDS:
 			continue
-		if Actions.stir(state, corp, district) == "worked":
+		if Schemes.stir(state, corp, district) == "worked":
 			var what := "Agents added %d anger" % Economy.stir_anger(corp)
 			_note(moves, "agents", "molotov", district.title(), what, district.index, "bad")
 		else:
 			var what := "Their agents were caught"
 			_note(moves, "agents", "siren", district.title(), what, district.index, "good")
 		return
-	var tech := Actions.steal(state, corp)
+	var tech := Schemes.steal(state, corp)
 	if tech == "caught":
 		_note(moves, "steal", "siren", "Your labs", "Their spies were caught", "research", "good")
 	elif tech:

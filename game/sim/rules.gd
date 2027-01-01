@@ -23,7 +23,7 @@ const TIER_INCOME: Array[float] = [1.0, 1.35, 1.75, 2.3]
 const TIER_ANGER: Array[int] = [-7, 1, 7, 14]
 ## The level a district needs for each tier.
 const TIER_LEVEL: Array[int] = [1, 1, 2, 3]
-const UPGRADE_COST: Array[int] = [0, 50, 90, 160]
+const UPGRADE_COST: Array[int] = [0, 50, 100, 200]
 ## The next three start at level 1 too. Upgrades need one resource, by industry, besides cash.
 const UPGRADE_MATERIALS: Array[int] = [0, 8, 16, 26]
 const UPGRADE_UNITS: Array[int] = [0, 4, 8, 12]
@@ -125,13 +125,13 @@ const MEDIA_INFLUENCE := 1
 const START_MATERIALS := 6
 const START_SCIENCE := 10
 const BASE_SCIENCE := 2
-const BASE_MATERIALS := 2
+const BASE_MATERIALS := 3
 const CLINIC_SCIENCE := 2
 const FACTORY_MATERIALS := 2
 const BUILD_MATERIALS := 4
 
 ## Every level of a district that isn't a power district uses 1 power.
-const BASE_POWER := 4
+const BASE_POWER := 5
 const PLANT_POWER := 5
 
 const BASE_SECURITY := 20
@@ -219,19 +219,19 @@ const CORPS := {
 		"home": "Lagos",
 		"start": ["media", "housing"],
 		"strength": "Apology campaigns cost 20% less.",
-		"weakness": "Upgrades cost 20% more.",
+		"weakness": "Upgrades cost 10% more.",
 		"campaign_price": 0.8,
-		"upgrade_price": 1.2,
+		"upgrade_price": 1.1,
 	},
 	"bridge":
 	{
 		"name": "Ninth Bridge Robotics",
 		"home": "Seoul",
 		"start": ["factory", "power"],
-		"strength": "Upgrades cost 20% less.",
+		"strength": "Upgrades cost 10% less.",
 		"weakness": "Apology campaigns cost 20% more.",
 		"campaign_price": 1.2,
-		"upgrade_price": 0.8,
+		"upgrade_price": 0.9,
 	},
 }
 

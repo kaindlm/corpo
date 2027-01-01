@@ -52,7 +52,7 @@ static func can_declare_war(state: GameState, corp: Corp) -> bool:
 		corp.team_level > 0
 		and not state.is_at_war()
 		and state.turn >= state.peace_until
-		and Actions.can_scheme(state, corp, Rules.WAR_COST)
+		and Schemes.can_scheme(state, corp, Rules.WAR_COST)
 	)
 
 

@@ -376,13 +376,13 @@ static func stir_row(state: GameState, district: District, act: Callable) -> Act
 		ActionRow
 		. listed(
 			Fact.new("molotov", "", "Stir up trouble", stir),
-			act.bind(Actions.stir.bind(state, player, district), false),
+			act.bind(Schemes.stir.bind(state, player, district), false),
 			[
 				Fact.new("dice", chance, "Chance", odds),
 				Fact.new("anger", gain, "Anger", "Added here if it works.")
 			],
 			Look.money(Rules.STIR_COST),
-			not Actions.can_stir(state, player, district)
+			not Schemes.can_stir(state, player, district)
 		)
 		. refuse(Refusals.stir(state, player))
 	)
@@ -404,10 +404,10 @@ static func force_sale_row(state: GameState, district: District, act: Callable) 
 		ActionRow
 		. listed(
 			Fact.new("gavel", "", "Force a sale", sale),
-			act.bind(Actions.force_sale.bind(state, player, district), true),
+			act.bind(Schemes.force_sale.bind(state, player, district), true),
 			[Fact.new("strike", str(Rules.STRIKE), "Strike", needed)],
 			Look.money(price),
-			not Actions.can_force_sale(state, player, district)
+			not Schemes.can_force_sale(state, player, district)
 		)
 		. refuse(Refusals.force_sale(state, player, district))
 	)

@@ -95,7 +95,7 @@ func test_war_needs_a_team_money_and_peace() -> void:
 	assert_eq(player.cash, 500 - Rules.WAR_COST)
 	assert_eq(player.schemes, 1)
 	assert_false(WarActions.declare_war(_state, _state.rival(), "money"), "one war at a time")
-	assert_false(Actions.make_truce(_state, _state.rival()), "too late for a truce")
+	assert_false(Schemes.make_truce(_state, _state.rival()), "too late for a truce")
 
 
 func test_war_angers_everyone_and_pressing_angers_more() -> void:
