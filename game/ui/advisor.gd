@@ -39,7 +39,7 @@ const LINES := {
 	"recap": "Here’s what happened last quarter.",
 	"wait": "It takes a few quarters to finish.",
 	"branch": "The first upgrade sets its path for good.",
-	"level": "Each new level opens another service.",
+	"level": "Level two opens another service.",
 	"leader": "This leader is ready for a new skill.",
 	"captain": "Our captain is ready for a new skill.",
 	"rival": "See what the other side is up to.",

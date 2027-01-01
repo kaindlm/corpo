@@ -21,7 +21,7 @@ Goal: in a first game, the advisor brings up each part of the game when it start
 | From Q2, once one can be paid for | We can afford an upgrade. | The district, then its upgrade |
 | That district open, at level 1 | The first upgrade sets its path for good. | Its upgrade |
 | Once one is being built | It takes a few quarters to finish. | The district, with the quarters left |
-| First district at level 2 | Each new level opens another service. | The district |
+| First district at level 2 | Level two opens another service. | The district |
 | A leader has a point to spend | This leader is ready for a new skill. | The district |
 | The captain has a point to spend | Our captain is ready for a new skill. | Mercs |
 | From Q3 | See what the other side is up to. | Rival |

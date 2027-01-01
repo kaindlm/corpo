@@ -237,6 +237,8 @@ func _follow(goto: Variant) -> void:
 
 ## The upgrades of the district that is open.
 func open_tree() -> void:
+	# Whoever has seen that an upgrade can be paid for still hears about the branches.
+	_finish_step("upgrade" if "upgrade" in state.lessons else "branch")
 	_open(Showing.TREE)
 
 

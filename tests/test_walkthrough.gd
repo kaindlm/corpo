@@ -363,3 +363,19 @@ func test_a_skill_to_spend_comes_up_until_it_is_looked_at() -> void:
 	assert_eq(_line(), "captain")
 	_main.open_captain()
 	assert_true(_main.state.lessons.is_empty())
+
+
+func test_looking_at_the_upgrade_tree_moves_the_steps_on() -> void:
+	_begin()
+	_jump(2, ["upgrade", "branch"] as Array[String])
+	var player := _main.state.player()
+	for resource: String in ["cash", "materials", "influence", "science"]:
+		player.set(resource, 5000)
+	_main.open_district(8)
+	assert_eq(_line(), "upgrade")
+	_main.open_tree()
+	assert_eq(_line(), "", "full screens are free of her")
+	_main._go_back()
+	assert_eq(_line(), "branch")
+	_main.open_tree()
+	assert_true(_main.state.lessons.is_empty())
