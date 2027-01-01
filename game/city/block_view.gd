@@ -14,6 +14,7 @@ var _surfaces: CitySurfaces
 var _is_mirrored: bool
 var _look := ""
 var _corp := ""
+var _page := 0
 var _buildings := Node3D.new()
 var _halos := Node3D.new()
 var _near: MeshInstance3D
@@ -31,13 +32,14 @@ func _init(surfaces: CitySurfaces, is_mirrored := true) -> void:
 	_buildings.add_child(_halos)
 
 
-## An empty look is a lot without buildings.
-func show_look(level: String, look: String, corp := "") -> void:
-	if look == _look and corp == _corp and _paving:
+## An empty look is a lot without buildings. page picks which ads hang there.
+func show_look(level: String, look: String, corp := "", page := 0) -> void:
+	if look == _look and corp == _corp and page == _page and _paving:
 		return
 	var is_change := _paving != null and look != _look
 	_look = look
 	_corp = corp
+	_page = page
 	for old: Node in [_near, _far, _paving]:
 		if old:
 			old.free()
@@ -99,7 +101,7 @@ func _shown(which: String, part: String, level: String) -> MeshInstance3D:
 	var shown := MeshInstance3D.new()
 	shown.mesh = mesh
 	shown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var materials := _surfaces.dress(mesh, level, _corp)
+	var materials := _surfaces.dress(mesh, level, _corp, _page)
 	for i in materials.size():
 		shown.set_surface_override_material(i, materials[i])
 	return shown

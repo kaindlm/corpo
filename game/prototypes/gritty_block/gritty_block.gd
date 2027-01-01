@@ -249,7 +249,7 @@ static func path_to(which: String) -> String:
 ## The game itself uses the ads of the income levels and of the corps you can play.
 static func ads_path(which: String) -> String:
 	if which in LEVELS or which in CitySurfaces.CORP_ADS.values():
-		return CitySurfaces.ADS % which
+		return CitySurfaces.ads_path(which, 0)
 	return path_to(which) + "_ads.jpg"
 
 

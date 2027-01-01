@@ -1,7 +1,7 @@
 class_name DistrictView
 extends Node3D
-## Shows one district: a main building for its industry, homes for its income level, the owner's
-## ads and color, and the police when people protest. Its middle is at the origin.
+## Shows one district: a main building for its industry, homes for its income level, the
+## owner's ads and color. Its middle is at the origin.
 
 const NOBODY_COLOR := Color(0.62, 0.6, 0.72)
 const CORP_COLORS := {"lagoon": Color(1.0, 0.25, 0.75), "bridge": Color(0.1, 0.8, 1.0)}
@@ -17,7 +17,6 @@ var main_building: MainBuilding
 
 var _surfaces: CitySurfaces
 var _outline := ShaderMaterial.new()
-var _police: StreetLife
 var _lit := 1.0
 
 
@@ -50,10 +49,12 @@ func show_district(state: GameState, district: District) -> void:
 		homes[part].visible = not is_taken
 		if not is_taken:
 			var look := "" if district.is_vacant() else BlockLooks.look_for(district, part)
-			homes[part].show_look(BlockLooks.level_for(district), look, corp)
+			# The owner only takes every other block, so that the other companies still show.
+			var ads := corp if part % 2 == 1 else ""
+			var page := district.index + part / 2 + district.index / 3
+			homes[part].show_look(BlockLooks.level_for(district), look, ads, page)
 	# Strikes turn the lights off.
-	_set_lit(1.0 if district.anger < Rules.STRIKE else STRIKE_LIGHT)
-	_show_police(district.anger >= Rules.PROTEST and not district.is_vacant())
+	_set_lit(STRIKE_LIGHT if district.is_on_strike() else 1.0)
 	_outline.set_shader_parameter("owner", color_of(state, district.owner))
 	_outline.set_shader_parameter("strength", 0.3 if district.owner < 0 else 0.9)
 
@@ -73,10 +74,6 @@ func show_far(on: bool) -> void:
 	main_building.show_far(on)
 
 
-func has_police() -> bool:
-	return _police != null and _police.visible
-
-
 static func color_of(state: GameState, owner_index: int) -> Color:
 	return NOBODY_COLOR if owner_index < 0 else CORP_COLORS[state.corps[owner_index].id]
 
@@ -86,15 +83,3 @@ func _set_lit(share: float) -> void:
 	for block in homes:
 		block.set_lit(share)
 	main_building.set_lit(share)
-
-
-func _show_police(on: bool) -> void:
-	if on and _police == null:
-		_police = StreetLife.new()
-		_police.add_event("police", _surfaces.dress.bind("middle"))
-		for material in _police.materials:
-			_surfaces.adopt(material)
-		_police.position = CityLayout.block_corner(FRONT)
-		add_child(_police)
-	if _police:
-		_police.visible = on

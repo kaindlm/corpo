@@ -34,19 +34,3 @@ static func district_at(ground: Vector3) -> int:
 	if not Rect2i(0, 0, Rules.COLUMNS, Rules.COLUMNS).has_point(cell):
 		return -1
 	return cell.y * Rules.COLUMNS + cell.x
-
-
-## The way along the avenues from in front of one district to beside another. It keeps to the
-## sides that face the camera.
-static func route(from: int, to: int, aside: float) -> PackedVector3Array:
-	var start := middle(from)
-	var end := middle(to)
-	var row := start.z + aside
-	var column := end.x + aside
-	return PackedVector3Array(
-		[
-			Vector3(start.x + BLOCK / 2, 0, row),
-			Vector3(column, 0, row),
-			Vector3(column, 0, end.z + (aside if end.z > start.z else BLOCK / 2)),
-		]
-	)

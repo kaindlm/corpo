@@ -10,11 +10,15 @@ const HEIGHT := 88.0
 const SIZE := 1.3
 ## Beside the middle of the district, so that it doesn't hide the main building.
 const ASIDE := Vector3(24.0, 0.0, -48.0)
-## How far it drifts along its way and to the sides, and how quickly.
-const DRIFT := Vector3(18.0, 3.0, 6.0)
-const DRIFT_SPEED := 0.12
-## How quickly it moves on to another district, as a share of the way each second.
-const MOVE_SPEED := 0.25
+## How far it wanders from there along its way and to the sides.
+const WANDER := Vector3(22.0, 0.0, 10.0)
+## Metres a second while it wanders and while it moves to another district.
+const DRIFT_SPEED := 1.6
+const MOVE_SPEED := 9.0
+## How gently it speeds up and slows down.
+const PUSH := 0.6
+## The second blimp flies higher, so that they can pass each other.
+const APART := 16.0
 const SCREEN := Vector2(25.0, 6.25)
 ## The screens lean back, because the map is seen from above.
 const LEAN := 0.7
@@ -25,14 +29,17 @@ var _owner: int
 var _surfaces: CitySurfaces
 var _hull := Shaders.make(Vehicles.SHADER)
 var _screens := MeshInstance3D.new()
-var _around := Vector3.ZERO
-var _turn := 0.0
+var _dice := RandomNumberGenerator.new()
+var _at := Vector3.ZERO
+var _speed := Vector3.ZERO
+## Where it drifts to next, from its place beside the middle of the district.
+var _spot := Vector3.ZERO
 
 
 func _init(surfaces: CitySurfaces, owner_index: int) -> void:
 	_surfaces = surfaces
 	_owner = owner_index
-	_turn = PI * owner_index
+	_dice.seed = owner_index + 3
 	_surfaces.adopt(_hull)
 	var hull := MeshInstance3D.new()
 	hull.material_override = _hull
@@ -49,8 +56,15 @@ func _init(surfaces: CitySurfaces, owner_index: int) -> void:
 func _process(delta: float) -> void:
 	if target < 0:
 		return
-	_turn = fposmod(_turn + DRIFT_SPEED * delta, TAU)
-	_around = _around.lerp(CityLayout.middle(target), clampf(MOVE_SPEED * delta, 0.0, 1.0))
+	var goal := CityLayout.middle(target) + ASIDE + _spot
+	var way := goal - _at
+	if way.length() < 4.0:
+		_spot = Vector3(_dice.randf_range(-1, 1), 0, _dice.randf_range(-1, 1)) * WANDER
+		_spot = _spot.rotated(Vector3.UP, PI / 4)
+	var top := MOVE_SPEED if way.length() > 60.0 else DRIFT_SPEED
+	var wanted := way.limit_length(1.0) * minf(top, 0.3 + way.length() * 0.12)
+	_speed = _speed.move_toward(wanted, PUSH * delta)
+	_at += _speed * delta
 	_place()
 
 
@@ -61,7 +75,7 @@ func show_state(state: GameState) -> void:
 		target = -1
 		return
 	if target < 0:
-		_around = CityLayout.middle(best)
+		_at = CityLayout.middle(best) + ASIDE
 	target = best
 	var corp := state.corps[_owner].id
 	var hull: MeshInstance3D = get_node("Hull")
@@ -83,11 +97,11 @@ static func target_for(state: GameState, corp: Corp) -> int:
 	return best
 
 
-## It stays side on to the player, so that the ads can be read.
+## It stays side on to the player, so that the ads can be read, and turns a little as it goes.
 func _place() -> void:
-	var spot := Vector3(sin(_turn), sin(_turn * 3.0), cos(_turn * 2.0)) * DRIFT
-	position = _around + ASIDE + spot.rotated(Vector3.UP, PI / 4) + Vector3.UP * HEIGHT
-	rotation = Vector3(0, PI * 0.75 + 0.14 * cos(_turn), 0)
+	position = _at + Vector3.UP * (HEIGHT + _owner * APART)
+	var along := _speed.dot(Vector3(1, 0, -1).normalized())
+	rotation = Vector3(0, PI * 0.75 + 0.05 * clampf(along, -3.0, 3.0), 0)
 
 
 ## The hull points along Z. A line of light in the corp's color runs along each side.

@@ -70,7 +70,9 @@ func _init() -> void:
 		var path := GrittyBlock.path_to(level) + "_" + part + ".res"
 		ResourceSaver.save(meshes[part], path, ResourceSaver.FLAG_COMPRESS)
 	if home == level and level not in MainBuilding.WITHOUT_ADS:
-		_save_ads(level)
+		# The ads of the levels and the corps come from art/street/ads.py.
+		if level not in GrittyBlock.LEVELS and level not in CitySurfaces.CORP_ADS.values():
+			_save_ads(level)
 	print("Packed the block")
 	quit()
 

@@ -30,9 +30,13 @@ func test_an_upgrade_and_the_next_district_look_different() -> void:
 
 func test_every_corp_and_level_has_ads() -> void:
 	for corp: String in Rules.CORPS:
-		assert_true(ResourceLoader.exists(CitySurfaces.ADS % CitySurfaces.CORP_ADS[corp]))
+		for page in CitySurfaces.CORP_AD_PAGES:
+			var path := CitySurfaces.ads_path(CitySurfaces.CORP_ADS[corp], page)
+			assert_true(ResourceLoader.exists(path), path)
 	for level: String in BlockLooks.LEVELS:
-		assert_true(ResourceLoader.exists(CitySurfaces.ADS % level))
+		for page in CitySurfaces.AD_PAGES:
+			var path := CitySurfaces.ads_path(level, page)
+			assert_true(ResourceLoader.exists(path), path)
 
 
 func test_districts_show_vacant_lots_protests_and_blackouts() -> void:
@@ -50,14 +54,8 @@ func test_districts_show_vacant_lots_protests_and_blackouts() -> void:
 	for home in views[0].homes:
 		assert_true(home.visible)
 		assert_eq(home.look(), "")
-	assert_false(views[0].has_police())
-	assert_true(views[1].has_police())
 	assert_eq(views[1].lit(), 1.0)
 	assert_eq(views[2].lit(), DistrictView.STRIKE_LIGHT)
-	assert_false(views[3].has_police())
-	state.districts[1].anger = 0
-	_main.refresh()
-	assert_false(views[1].has_police())
 
 
 func test_a_smooth_phone_keeps_all_detail() -> void:

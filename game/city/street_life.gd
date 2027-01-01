@@ -188,15 +188,15 @@ static func _person() -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for side: float in [-1.0, 1.0]:
-		_tube(tool, 3.0 if side < 0 else 4.0, side * 0.1, [[0.07, 0.0], [0.1, 0.85]], 4)
-	_tube(tool, 1.0, 0.0, [[0.25, 0.6], [0.2, 0.95], [0.25, 1.35], [0.08, 1.5]], 6)
-	_tube(tool, 0.0, 0.0, [[0.06, 1.46], [0.12, 1.62], [0.0, 1.78]], 6)
-	_tube(tool, 2.0, 0.0, [[0.75, 1.98], [0.42, 2.17], [0.0, 2.25]], 8)
+		add_tube(tool, 3.0 if side < 0 else 4.0, side * 0.1, [[0.07, 0.0], [0.1, 0.85]], 4)
+	add_tube(tool, 1.0, 0.0, [[0.25, 0.6], [0.2, 0.95], [0.25, 1.35], [0.08, 1.5]], 6)
+	add_tube(tool, 0.0, 0.0, [[0.06, 1.46], [0.12, 1.62], [0.0, 1.78]], 6)
+	add_tube(tool, 2.0, 0.0, [[0.75, 1.98], [0.42, 2.17], [0.0, 2.25]], 8)
 	tool.index()
 	return tool.commit()
 
 
-static func _tube(tool: SurfaceTool, part: float, x: float, rings: Array, sides: int) -> void:
+static func add_tube(tool: SurfaceTool, part: float, x: float, rings: Array, sides: int) -> void:
 	for r in rings.size() - 1:
 		for i in sides:
 			var corners: Array[Vector3] = []

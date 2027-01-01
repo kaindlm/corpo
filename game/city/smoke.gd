@@ -34,12 +34,12 @@ func _init() -> void:
 func show_state(state: GameState) -> void:
 	_used = 0
 	for district in state.districts:
-		if district.is_vacant() or district.anger >= Rules.STRIKE:
+		if district.is_vacant() or district.is_on_strike():
 			continue
-		if district.industry == "power":
+		if district.runs("power"):
 			for tower in TOWERS:
 				_rise(district, tower, STEAM, 0.55)
-		elif district.industry == "factory":
+		elif district.runs("factory"):
 			for chimney in CHIMNEYS:
 				_rise(district, chimney, SMOG, 0.95)
 			for next in Rules.neighbors(district.index):
