@@ -10,6 +10,7 @@ static func fill(sheet: Sheet, state: GameState, district: District, act: Callab
 	var mood := Fact.new(Icons.anger(district.anger), str(district.anger), "Anger", next)
 	Look.color_button(mood, Icons.anger_tint(district.anger))
 	var facts: Array[Fact] = [
+		Fact.new(district.industry, district.title(), "District", "Where the program runs."),
 		mood,
 		Fact.new("cash", Look.money(player.cash), "Cash", stock),
 		Fact.new("influence", str(player.influence), "Influence", stock),

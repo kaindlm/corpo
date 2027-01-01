@@ -60,6 +60,7 @@ static func _name_cell(state: GameState, district: District, open_details: Calla
 	if district.owner != District.NOBODY:
 		color = Look.owner_color(district.owner)
 	var title := Look.paragraph(district.title(), Look.BODY, Look.text, Look.DISPLAY_BOLD)
+	_keep_words(title, Look.DISPLAY_BOLD, Look.BODY)
 	title.add_theme_constant_override("line_spacing", -4)
 	top.add_child(title)
 	var more := Look.picture("more", Look.quiet, 26)
@@ -214,11 +215,15 @@ static func _icon(texture: Texture2D, ink: Color) -> TextureRect:
 static func _cell_name(words: String, ink: Color) -> Label:
 	var made := Look.paragraph(words, Look.SMALL, ink, Look.DISPLAY)
 	made.add_theme_constant_override("line_spacing", -2)
-	# Breaks between words but never inside one.
-	for word in words.split(" "):
-		var width := Look.DISPLAY.get_string_size(word, 0, -1, Look.SMALL).x + 2
-		made.custom_minimum_size.x = maxf(made.custom_minimum_size.x, width)
+	_keep_words(made, Look.DISPLAY, Look.SMALL)
 	return made
+
+
+## Lets a label break between words but never inside one.
+static func _keep_words(made: Label, font: Font, size: int) -> void:
+	for word in made.text.split(" "):
+		var width := font.get_string_size(word, 0, -1, size).x + 2
+		made.custom_minimum_size.x = maxf(made.custom_minimum_size.x, width)
 
 
 static func _filler() -> Control:
