@@ -4,28 +4,39 @@ extends RefCounted
 ## An empty list means the move is allowed, or that nothing the player lacks would change it.
 
 
-static func buy(state: GameState, corp: Corp, district: District) -> Array[String]:
+static func buy(state: GameState, corp: Corp, district: District, industry := "") -> Array[String]:
 	if district.refuses(corp.index, state.turn):
 		return ["grudge"]
 	var materials := Rules.BUILD_MATERIALS if district.is_vacant() else 0
-	return _short(corp, Economy.price(state, corp, district), materials)
+	var missing := _short(corp, Economy.price(state, corp, district), {"materials": materials})
+	if industry not in ["", "power"]:
+		missing.append_array(_power(state, corp))
+	return missing
 
 
-static func upgrade(corp: Corp, district: District) -> Array[String]:
-	var materials: int = Rules.UPGRADE_MATERIALS[district.level]
-	return _short(corp, Economy.upgrade_cost(corp, district), materials)
+static func upgrade(state: GameState, corp: Corp, district: District) -> Array[String]:
+	if district.building > 0:
+		return []
+	var needs := {Costs.upgrade_resource(district): Costs.upgrade_units(corp, district)}
+	var missing := _short(corp, Economy.upgrade_cost(corp, district), needs)
+	if district.industry != "power":
+		missing.append_array(_power(state, corp))
+	return missing
 
 
 static func campaign(corp: Corp, district: District) -> Array[String]:
 	if district.campaigned or district.anger == 0:
 		return []
-	return _short(corp, Economy.campaign_cost(corp, district))
+	var needs := {"influence": Costs.campaign_influence(district)}
+	return _short(corp, Economy.campaign_cost(corp, district), needs)
 
 
 static func research(corp: Corp, tech: String) -> Array[String]:
-	if corp.has_tech(tech) or corp.researching in ["", tech]:
+	if corp.has_tech(tech) or corp.researching == tech:
 		return []
-	return ["lab_busy"]
+	if corp.researching:
+		return ["lab_busy"]
+	return _short(corp, Costs.research_cost(corp, tech))
 
 
 static func stir(state: GameState, corp: Corp) -> Array[String]:
@@ -49,11 +60,11 @@ static func truce(state: GameState, corp: Corp) -> Array[String]:
 
 
 static func hire_team(corp: Corp) -> Array[String]:
-	return _short(corp, Rules.TEAM_COST)
+	return _short(corp, Rules.TEAM_COST, {"materials": Rules.TEAM_MATERIALS})
 
 
 static func train_team(corp: Corp) -> Array[String]:
-	return _short(corp, Rules.TRAIN_COST, Rules.TRAIN_MATERIALS)
+	return _short(corp, Rules.TRAIN_COST, {"materials": Rules.TRAIN_MATERIALS})
 
 
 static func war(state: GameState, corp: Corp) -> Array[String]:
@@ -84,10 +95,18 @@ static func _scheme(state: GameState, corp: Corp, cost: int) -> Array[String]:
 	return _short(corp, cost)
 
 
-static func _short(corp: Corp, cost: int, materials := 0) -> Array[String]:
+static func _power(state: GameState, corp: Corp) -> Array[String]:
+	var missing: Array[String] = []
+	if Economy.spare_power(state, corp) < 1:
+		missing.append("power")
+	return missing
+
+
+static func _short(corp: Corp, cost: int, units := {}) -> Array[String]:
 	var missing: Array[String] = []
 	if corp.cash < cost:
 		missing.append("cash")
-	if corp.materials < materials:
-		missing.append("materials")
+	for resource: String in units:
+		if corp.get(resource) < units[resource]:
+			missing.append(resource)
 	return missing

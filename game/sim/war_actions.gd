@@ -4,14 +4,20 @@ extends RefCounted
 
 
 static func can_hire_team(corp: Corp) -> bool:
-	return corp.team_level == 0 and corp.cash >= Rules.TEAM_COST
+	return (
+		corp.team_level == 0
+		and corp.training_left == 0
+		and corp.cash >= Rules.TEAM_COST
+		and corp.materials >= Rules.TEAM_MATERIALS
+	)
 
 
 static func hire_team(corp: Corp) -> bool:
 	if not can_hire_team(corp):
 		return false
 	corp.cash -= Rules.TEAM_COST
-	corp.team_level = 1
+	corp.materials -= Rules.TEAM_MATERIALS
+	corp.training_left = Rules.HIRE_TIME
 	return true
 
 
@@ -19,6 +25,7 @@ static func can_train_team(corp: Corp) -> bool:
 	return (
 		corp.team_level > 0
 		and corp.team_level < Rules.MAX_TEAM_LEVEL
+		and corp.training_left == 0
 		and corp.cash >= Rules.TRAIN_COST
 		and corp.materials >= Rules.TRAIN_MATERIALS
 	)
@@ -29,7 +36,7 @@ static func train_team(corp: Corp) -> bool:
 		return false
 	corp.cash -= Rules.TRAIN_COST
 	corp.materials -= Rules.TRAIN_MATERIALS
-	corp.team_level += 1
+	corp.training_left = Rules.TRAIN_TIME
 	return true
 
 

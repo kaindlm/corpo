@@ -3,7 +3,8 @@ extends RefCounted
 ## Fights one quarter of an ongoing war and settles it. WarActions.declare_war starts one.
 
 
-## Returns what happened: "plans" by corp index, and once the war is over "winner" (a corp index, or
+## Returns what happened: "gained", how the score moved for the player, "raided", the cash each
+## corp took, by index, and once the war is over "winner" (a corp index, or
 ## -1 for a draw), "paid", "district" (an index, or -1) and "votes". Empty in peacetime.
 static func fight(state: GameState) -> Dictionary:
 	if not state.is_at_war():
@@ -13,11 +14,13 @@ static func fight(state: GameState) -> Dictionary:
 	var defender := state.opponent(attacker)
 	war.turns += 1
 	var luck := state.rng.randf_range(-Rules.WAR_LUCK, Rules.WAR_LUCK)
+	var before := player_score(state)
 	war.score += edge(attacker, defender) * Rules.WAR_SWING + luck
-	var news := {"plans": [state.player().plan, state.rival().plan]}
+	war.score += attacker.skill("war_score") - defender.skill("war_score")
+	var news := {"gained": player_score(state) - before, "raided": [0, 0]}
 	for corp in state.corps:
 		if corp.team_level > 0 and corp.plan == "raid":
-			_pay(state.opponent(corp), corp, Rules.RAID_CASH)
+			news.raided[corp.index] = _pay(state.opponent(corp), corp, raid_cash(corp))
 	if absf(war.score) >= Rules.WAR_GOAL or war.turns >= Rules.WAR_TURNS:
 		news.merge(_settle(state, attacker, defender))
 	return news
@@ -25,7 +28,16 @@ static func fight(state: GameState) -> Dictionary:
 
 ## What the corp's mercs cost each quarter.
 static func upkeep(corp: Corp) -> int:
-	return corp.team_level * Rules.TEAM_UPKEEP
+	return maxi(corp.team_level * Rules.TEAM_UPKEEP - int(corp.skill("upkeep")), 0)
+
+
+static func raid_cash(corp: Corp) -> int:
+	return Rules.RAID_CASH + int(corp.skill("raid"))
+
+
+## The most a corp pays for losing, or that the winner gets.
+static func reparations(loser: Corp) -> int:
+	return roundi(Rules.REPARATIONS * (1.0 - loser.skill("loss_cut")))
 
 
 ## How many team levels ahead a corp fights, counting a better plan as one level.
@@ -65,10 +77,13 @@ static func _settle(state: GameState, attacker: Corp, defender: Corp) -> Diction
 			state.vote_shift = Rules.WAR_VOTES * toward_player
 			news.votes = Rules.WAR_VOTES
 		else:
-			news.paid = _pay(defender, attacker, Rules.REPARATIONS)
+			news.paid = _pay(defender, attacker, reparations(defender))
 	elif war.score < -Rules.WAR_DRAW:
 		news.winner = defender.index
-		news.paid = _pay(attacker, defender, Rules.REPARATIONS)
+		news.paid = _pay(attacker, defender, reparations(attacker))
+	if news.winner >= 0:
+		var winner := state.corps[news.winner]
+		winner.cash += int(winner.skill("spoils"))
 	return news
 
 

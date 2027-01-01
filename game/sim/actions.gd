@@ -21,34 +21,53 @@ static func can_buy(state: GameState, corp: Corp, district: District) -> bool:
 	)
 
 
+## A new building needs spare power, unless it makes power.
+static func can_build(state: GameState, corp: Corp, district: District, industry: String) -> bool:
+	return (
+		can_buy(state, corp, district)
+		and (industry == "power" or Economy.spare_power(state, corp) >= 1)
+	)
+
+
 static func buy(state: GameState, corp: Corp, district: District, industry := "") -> bool:
 	if not can_buy(state, corp, district):
 		return false
 	if district.is_vacant() != Rules.INDUSTRIES.has(industry):
 		return false
+	if district.is_vacant() and not can_build(state, corp, district, industry):
+		return false
 	corp.cash -= Economy.price(state, corp, district)
 	if district.is_vacant():
 		corp.materials -= Rules.BUILD_MATERIALS
+		transfer(district, corp)
 		district.industry = industry
-	transfer(district, corp)
+		district.opening = true
+		district.building = Rules.BUILD_TIME
+	else:
+		transfer(district, corp)
 	return true
 
 
-static func can_upgrade(corp: Corp, district: District) -> bool:
+static func can_upgrade(state: GameState, corp: Corp, district: District) -> bool:
 	return (
 		district.owner == corp.index
 		and district.level < Rules.MAX_LEVEL
+		and district.building == 0
 		and corp.cash >= Economy.upgrade_cost(corp, district)
-		and corp.materials >= Rules.UPGRADE_MATERIALS[district.level]
+		and (corp.get(Costs.upgrade_resource(district)) >= Costs.upgrade_units(corp, district))
+		and (district.industry == "power" or Economy.spare_power(state, corp) >= 1)
 	)
 
 
-static func upgrade(corp: Corp, district: District) -> bool:
-	if not can_upgrade(corp, district):
+## Starts an upgrade. Works finishes it.
+static func upgrade(state: GameState, corp: Corp, district: District, branch := "") -> bool:
+	if not can_upgrade(state, corp, district):
 		return false
 	corp.cash -= Economy.upgrade_cost(corp, district)
-	corp.materials -= Rules.UPGRADE_MATERIALS[district.level]
-	district.upgrade()
+	var resource := Costs.upgrade_resource(district)
+	corp.set(resource, corp.get(resource) - Costs.upgrade_units(corp, district))
+	district.building = Costs.upgrade_time(district)
+	district.next_branch = branch
 	return true
 
 
@@ -58,6 +77,7 @@ static func can_campaign(corp: Corp, district: District) -> bool:
 		and not district.campaigned
 		and district.anger > 0
 		and corp.cash >= Economy.campaign_cost(corp, district)
+		and corp.influence >= Costs.campaign_influence(district)
 	)
 
 
@@ -65,20 +85,29 @@ static func campaign(corp: Corp, district: District) -> bool:
 	if not can_campaign(corp, district):
 		return false
 	corp.cash -= Economy.campaign_cost(corp, district)
+	corp.influence -= Costs.campaign_influence(district)
 	district.campaigned = true
-	district.add_anger(-Economy.campaign_calm(corp))
+	district.add_anger(-Economy.campaign_calm(corp, district))
 	return true
 
 
-## The project finishes at the end of a turn, once the corp has enough science.
+## A project is paid in science when it starts, and cash buys what is missing. Works finishes it.
 static func can_research(corp: Corp, tech: String) -> bool:
-	return Rules.TECHS.has(tech) and corp.researching.is_empty() and not corp.has_tech(tech)
+	return (
+		Rules.TECHS.has(tech)
+		and corp.researching.is_empty()
+		and not corp.has_tech(tech)
+		and corp.cash >= Costs.research_cost(corp, tech)
+	)
 
 
 static func research(corp: Corp, tech: String) -> bool:
 	if not can_research(corp, tech):
 		return false
+	corp.cash -= Costs.research_cost(corp, tech)
+	corp.science = maxi(corp.science - Rules.TECHS[tech].science, 0)
 	corp.researching = tech
+	corp.research_left = Costs.research_time(tech)
 	return true
 
 
@@ -167,7 +196,9 @@ static func _get_caught(state: GameState, corp: Corp) -> String:
 
 ## Hands a district over. Its prices start again at the gentlest tier.
 static func transfer(district: District, corp: Corp) -> void:
+	Works.drop(district)
 	district.owner = corp.index
 	district.tier = 0
 	district.campaigned = false
 	district.grudge_against = District.NOBODY
+	district.appoint_leader()

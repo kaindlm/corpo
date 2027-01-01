@@ -32,6 +32,23 @@ const DISPLAY := preload("res://assets/fonts/chakra_petch_semibold.ttf")
 const DISPLAY_BOLD := preload("res://assets/fonts/chakra_petch_bold.ttf")
 const ICONS := "res://assets/icons/%s.svg"
 
+## Until the icons thread has drawn these.
+const STAND_INS := {
+	"build": "wall",
+	"time": "calendar",
+	"leader": "people",
+	"captain": "mercs",
+	"points": "level",
+	"xp": "trophy",
+	"lock": "security",
+	"squeeze": "coin",
+	"charm": "flowers",
+	"foreman": "wall",
+	"assault": "swords",
+	"plunder": "raid",
+	"shield": "guard"
+}
+
 static var me: Color
 static var them: Color
 static var text: Color
@@ -91,7 +108,7 @@ static func theme() -> Theme:
 static func icon(icon_name: String) -> Texture2D:
 	# Kept here, because a texture that nothing holds is gone before it is drawn.
 	if not _icons.has(icon_name):
-		_icons[icon_name] = load(ICONS % icon_name)
+		_icons[icon_name] = load(ICONS % STAND_INS.get(icon_name, icon_name))
 	return _icons[icon_name]
 
 

@@ -4,7 +4,7 @@ extends RefCounted
 
 const PLAYER := 0
 const RIVAL := 1
-const SAVE_VERSION := 4
+const SAVE_VERSION := 5
 const FIELDS: Array[String] = [
 	"turn",
 	"truce_until",
@@ -14,6 +14,7 @@ const FIELDS: Array[String] = [
 	"landslides",
 	"vote_shift",
 	"used_events",
+	"recap",
 	"result"
 ]
 
@@ -36,6 +37,8 @@ var landslides: Array = [0, 0]
 ## Percent of the vote a won war moves to the player in the next election, or away from them.
 var vote_shift := 0
 var used_events: Array = []
+## What happened last quarter, or empty in the first one. See Recap.
+var recap := {}
 ## Empty while the game is on, then {"won": bool, "reason": String}.
 var result := {}
 ## Steps of the walkthrough that are left. See Walkthrough.
@@ -140,3 +143,4 @@ func _settle(corp: int, places: Array[int]) -> void:
 		district.owner = corp
 		district.industry = Rules.CORPS[corps[corp].id].start[i]
 		district.population = Rules.START_POPULATION
+		district.appoint_leader()

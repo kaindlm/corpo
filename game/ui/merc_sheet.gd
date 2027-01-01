@@ -5,7 +5,8 @@ extends RefCounted
 const PLAN_ICONS := {"press": "press", "raid": "raid", "guard": "guard"}
 
 
-static func fill(sheet: Sheet, state: GameState, act: Callable) -> void:
+## "open_captain" shows the captain's skills.
+static func fill(sheet: Sheet, state: GameState, act: Callable, open_captain: Callable) -> void:
 	var player := state.player()
 	if player.team_level == 0:
 		sheet.heading("Mercs")
@@ -14,7 +15,7 @@ static func fill(sheet: Sheet, state: GameState, act: Callable) -> void:
 		if state.is_at_war():
 			_score(sheet, state)
 		sheet.next_column()
-		sheet.add(_hire(player, act))
+		sheet.add(_work(player) if player.training_left else _hire(player, act))
 		return
 	var note := "What the team costs each quarter. If you can't pay, it loses a level."
 	var upkeep := Look.money(War.upkeep(player))
@@ -23,13 +24,18 @@ static func fill(sheet: Sheet, state: GameState, act: Callable) -> void:
 	sheet.add(_levels(state))
 	if state.is_at_war():
 		_score(sheet, state)
-	if player.team_level < Rules.MAX_TEAM_LEVEL:
+	if player.training_left:
+		sheet.add(_work(player))
+	elif player.team_level < Rules.MAX_TEAM_LEVEL:
 		sheet.add(_train(player, act))
 	if not state.is_at_war():
 		sheet.add(war_row(state, "money", null, act))
 		if Elections.next_turn(state.turn):
 			sheet.add(war_row(state, "votes", null, act))
 	sheet.next_column()
+	if player.captain:
+		var about := "Leads the team, and learns from each quarter and each war."
+		sheet.add(SkillSheet.row(player.captain, about, open_captain))
 	var plans := Look.column(8)
 	for plan in Rules.PLANS:
 		plans.add_child(_plan(player, plan, act))
@@ -135,6 +141,13 @@ static func _score(sheet: Sheet, state: GameState) -> void:
 	)
 
 
+## Stands in for hiring and training while one of them is going on.
+static func _work(player: Corp) -> ActionRow:
+	var left := Works.left_words(player.training_left)
+	var about := "The team reaches level %d in %s." % [player.team_level + 1, left]
+	return ActionRow.listed(Fact.new("train", "", "Training", about), Callable(), [], left, true)
+
+
 static func _hire(player: Corp, act: Callable) -> ActionRow:
 	var about := "One team. It guards your districts, and you need it to start a war."
 	var can := WarActions.can_hire_team(player)
@@ -146,7 +159,11 @@ static func _hire(player: Corp, act: Callable) -> ActionRow:
 		. listed(
 			Fact.new("mercs", "", "Hire a team", about),
 			act.bind(WarActions.hire_team.bind(player), false),
-			[Fact.new("coin", Look.money(Rules.TEAM_UPKEEP), "Upkeep", note)],
+			[
+				Fact.new("coin", Look.money(Rules.TEAM_UPKEEP), "Upkeep", note),
+				_time(Rules.HIRE_TIME),
+				Fact.new("materials", str(Rules.TEAM_MATERIALS), "Materials", "Their gear.")
+			],
 			Look.money(Rules.TEAM_COST),
 			not can
 		)
@@ -167,12 +184,19 @@ static func _train(player: Corp, act: Callable) -> ActionRow:
 		. listed(
 			Fact.new("train", "", "Train", about),
 			act.bind(WarActions.train_team.bind(player), false),
-			[Fact.new("materials", str(Rules.TRAIN_MATERIALS), "Materials", stock)],
+			[
+				_time(Rules.TRAIN_TIME),
+				Fact.new("materials", str(Rules.TRAIN_MATERIALS), "Materials", stock)
+			],
 			Look.money(Rules.TRAIN_COST),
 			not can
 		)
 		. refuse(Refusals.train_team(player))
 	)
+
+
+static func _time(quarters: int) -> Fact:
+	return Fact.new("time", str(quarters), "Quarters", "How long it takes.")
 
 
 static func _plan(player: Corp, plan: String, act: Callable) -> ActionRow:
@@ -192,7 +216,7 @@ static func _plan(player: Corp, plan: String, act: Callable) -> ActionRow:
 		"raid":
 		[
 			"cash",
-			Look.money_change(Rules.RAID_CASH),
+			Look.money_change(War.raid_cash(player)),
 			"Cash",
 			"The most it takes from the rival each quarter of a war."
 		],

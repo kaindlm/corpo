@@ -59,7 +59,7 @@ func test_the_first_quarter_can_be_done_step_by_step() -> void:
 	assert_eq(_line(), "", "full screens are free of her")
 	_main.close_sheet()
 	assert_eq(_line(), "lab", "the lab still has nothing to do")
-	Actions.research(_main.state.player(), "billing")
+	Actions.research(_main.state.player(), "concrete")
 	_main.close_sheet()
 	assert_eq(_line(), "end")
 	_main._turn_ready_at = 0

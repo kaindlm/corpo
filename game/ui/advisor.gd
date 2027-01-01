@@ -12,6 +12,8 @@ const SHEET := "res://assets/advisor/%s.jpg"
 const LINES := {
 	"cash": "We can’t afford that.",
 	"materials": "We need more materials.",
+	"science": "We need more science.",
+	"influence": "We need more influence.",
 	"schemed": "One scheme a quarter. Legal insists.",
 	"truce": "We signed a truce.",
 	"no_team": "We have no mercs.",
@@ -33,7 +35,9 @@ const LINES := {
 	"mercs": "Hire mercs here, before a war.",
 	"election": "An election is next. Buy some votes.",
 }
-const SHORTAGES: Array[String] = ["cash", "materials", "power"]
+const SHORTAGES: Array[String] = ["cash", "materials", "science", "influence", "power"]
+## Lines that borrow the film of another one, which has nearly the same words.
+const BORROWED := {"science": "materials", "influence": "materials"}
 const TINTS := {"lagoon": Color(1.0, 0.2, 0.5), "bridge": Color(0.1, 0.65, 1.0)}
 const FACE := Vector2(278, 226)
 const WORDS_HEIGHT := 86.0
@@ -106,7 +110,7 @@ func say(which: String) -> void:
 	frame.cut = 14
 	add_theme_stylebox_override("panel", frame)
 	# Loading takes a moment on a phone, so it must not hold up the game.
-	_is_loading = ResourceLoader.load_threaded_request(SHEET % which) == OK
+	_is_loading = ResourceLoader.load_threaded_request(_film()) == OK
 	hide()
 
 
@@ -152,12 +156,16 @@ func _process(delta: float) -> void:
 	_words.visible_characters = maxi(0, int((_seconds - FIRST_WORD) * FRAMES_A_SECOND))
 
 
+func _film() -> String:
+	return SHEET % BORROWED.get(line, line)
+
+
 func _finish_loading() -> void:
-	var status := ResourceLoader.load_threaded_get_status(SHEET % line)
+	var status := ResourceLoader.load_threaded_get_status(_film())
 	if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		return
 	_is_loading = false
 	if status == ResourceLoader.THREAD_LOAD_LOADED:
-		_material.set_shader_parameter("sheet", ResourceLoader.load_threaded_get(SHEET % line))
+		_material.set_shader_parameter("sheet", ResourceLoader.load_threaded_get(_film()))
 		_material.set_shader_parameter("frame", Vector2.ZERO)
 		show()

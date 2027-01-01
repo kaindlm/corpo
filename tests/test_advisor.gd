@@ -33,8 +33,10 @@ func test_the_lips_follow_the_words_on_screen() -> void:
 	var filmed: Dictionary = JSON.parse_string(
 		FileAccess.get_file_as_string("res://art/advisor/lines.json")
 	)
-	assert_eq(filmed.size(), Advisor.LINES.size())
+	assert_eq(filmed.size(), Advisor.LINES.size() - Advisor.BORROWED.size())
 	for line: String in Advisor.LINES:
+		if line in Advisor.BORROWED:
+			continue
 		assert_eq(filmed[line].words, Advisor.LINES[line])
 		assert_true(ResourceLoader.exists(Advisor.SHEET % line), line)
 
