@@ -3,11 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://dxf73o66w0rth"
-valid=false
+path="res://.godot/imported/wait.ogg-68f8f97ebb8fe1438560b6a0c857f560.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/advisor/voice/wait.ogg"
+dest_files=["res://.godot/imported/wait.ogg-68f8f97ebb8fe1438560b6a0c857f560.oggvorbisstr"]
 
 [params]
 

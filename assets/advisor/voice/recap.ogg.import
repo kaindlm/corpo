@@ -3,11 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://deoixvba40rp6"
-valid=false
+path="res://.godot/imported/recap.ogg-268199525eb31c73876cb2cd5c9ab907.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/advisor/voice/recap.ogg"
+dest_files=["res://.godot/imported/recap.ogg-268199525eb31c73876cb2cd5c9ab907.oggvorbisstr"]
 
 [params]
 
