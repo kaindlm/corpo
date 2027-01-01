@@ -115,21 +115,33 @@ func test_the_map_opens_a_district_and_closes_a_panel() -> void:
 func test_a_move_on_the_strip_asks_first() -> void:
 	await _start_by_touch()
 	_main.state.player().cash = 500
+	_main.open_district(4)
+	await wait_process_frames(40)
+	await _tap_on(_find("Buy the district"))
+	assert_true(_main._notes.is_open())
+	assert_eq(_main.state.districts[4].owner, District.NOBODY)
+	await _tap(Vector2(_main._ui.size.x - 150, 200))
+	assert_false(_main._notes.is_open(), "a tap beside it changes nothing")
+	assert_eq(_main._showing, Main.Showing.DISTRICT)
+	await _tap_on(_find("Buy the district"))
+	await _tap_on(_main._notes._row.button)
+	assert_eq(_main.state.districts[4].owner, GameState.PLAYER)
+	assert_false(_main._notes.is_open())
+	assert_true(_main._strip.visible, "the strip stays open")
+
+
+func test_a_program_calms_a_district() -> void:
+	await _start_by_touch()
+	_main.state.player().cash = 500
 	_main.state.player().influence = 50
 	_main.open_district(8)
 	await wait_process_frames(40)
 	var anger := _main.state.districts[8].anger
-	await _tap_on(_find("Apologize"))
-	assert_true(_main._notes.is_open())
-	assert_eq(_main.state.districts[8].anger, anger)
-	await _tap(Vector2(_main._ui.size.x - 150, 200))
-	assert_false(_main._notes.is_open(), "a tap beside it changes nothing")
-	assert_eq(_main._showing, Main.Showing.DISTRICT)
-	await _tap_on(_find("Apologize"))
-	await _tap_on(_main._notes._row.button)
-	assert_lt(_main.state.districts[8].anger, anger)
-	assert_false(_main._notes.is_open())
-	assert_true(_main._strip.visible, "the strip stays open")
+	await _tap_on(_find("Community"))
+	assert_eq(_main._showing, Main.Showing.COMMUNITY)
+	await _tap_on(_find("Charitable donation"))
+	assert_eq(_main.state.districts[8].anger, maxi(anger - Rules.PROGRAMS.donation.calm, 0))
+	assert_true(_find("Apology pop-ups").disabled, "one program a quarter")
 
 
 func test_an_upgrade_picks_a_branch_on_the_tree() -> void:
@@ -167,7 +179,7 @@ func test_a_service_changes_with_one_tap() -> void:
 	await _start_by_touch()
 	_main.open_district(8)
 	await wait_process_frames(40)
-	await _tap_on(_find("Ads every minute"))
+	await _tap_on(_find("Enriched feed"))
 	assert_eq(_main.state.districts[8].tier, 1)
 	assert_eq(_main._showing, Main.Showing.DISTRICT)
 

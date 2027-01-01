@@ -180,7 +180,7 @@ func test_a_protest_and_a_war_bring_up_their_steps() -> void:
 	_main.close_sheet()
 	assert_eq(_line(), "protest")
 	_main.open_district(8)
-	_main.act(Actions.campaign.bind(state.player(), state.districts[8]), false)
+	_main.act(Relations.run.bind(state, state.player(), state.districts[8]), false)
 	assert_eq(state.lessons, ["war"] as Array[String])
 	state.war = {"attacker": 1, "aim": "district", "target": 8, "score": 0.0, "turns": 1}
 	_main.close_sheet()

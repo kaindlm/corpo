@@ -19,19 +19,21 @@ Skills lie on three paths of three. Each one needs the skill before it on its pa
 
 | Leader | First | Second | Third |
 |---|---|---|---|
-| Charge more | 6% more income | 8% more income | 12% more income |
-| Keep calm | 1 less anger a quarter | apologies take off 10 more anger | 2 less anger a quarter |
-| Build better | upgrades cost 20% less cash | upgrades take one quarter less | 2 power |
+| Product strategy | 6% more income | 8% more income | 12% more income |
+| Community care | 1 less anger a quarter | apology pop-ups take off 10 more anger | 2 less anger a quarter |
+| Development | upgrades cost 20% less cash | upgrades take one quarter less | 2 power |
 
 | Captain | First | Second | Third |
 |---|---|---|---|
-| Attack | 3 war score a quarter | 4 war score a quarter | 5 war score a quarter |
-| Loot | $4M less upkeep | raids take $6M more | wars won pay $30M more |
-| Defend | 8 security in every district | wars add 1 less anger | wars lost cost half as much |
+| Field operations | 3 war score a quarter | 4 war score a quarter | 5 war score a quarter |
+| Asset recovery | $4M less upkeep | raids take $6M more | wars won pay $30M more |
+| Client protection | 8 security in every district | wars add 1 less anger | wars lost cost half as much |
 
 ## Screens
 
 The district strip has a Leader cell, and the merc screen has a row for the captain. Both open a screen with the three paths. The recap says when somebody reached a new rank, and its line opens that district or the merc screen.
+
+Everyone has a portrait and one line from their staff file, in `game/sim/people.gd`. The strip, the rows and their own screen show the portrait. None of them is a real person. `art/portraits/portraits.py` makes the pictures with Z-Image-Turbo, which is free and runs without a graphics card.
 
 ## Changing it
 

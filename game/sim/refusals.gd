@@ -24,11 +24,13 @@ static func upgrade(state: GameState, corp: Corp, district: District) -> Array[S
 	return missing
 
 
-static func campaign(corp: Corp, district: District) -> Array[String]:
+static func calm(corp: Corp, district: District, program: String) -> Array[String]:
 	if district.campaigned or district.anger == 0:
 		return []
-	var needs := {"influence": Costs.campaign_influence(district)}
-	return _short(corp, Economy.campaign_cost(corp, district), needs)
+	if program == "wellness" and district.wellness > 0:
+		return []
+	var needs := {Rules.PROGRAMS[program].resource: Relations.units(district, program)}
+	return _short(corp, Relations.cost(corp, district, program), needs)
 
 
 static func research(corp: Corp, tech: String) -> Array[String]:

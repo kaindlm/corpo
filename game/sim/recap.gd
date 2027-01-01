@@ -162,6 +162,10 @@ static func moved_out(left: int) -> Dictionary:
 	return line(CITY, "people", "Moved out", "%dk people" % thousands, null, "bad")
 
 
+static func donation_back(cash: int) -> Dictionary:
+	return line(DONE, "bundles", "Our foundation", "+$%dM" % cash, null, "good")
+
+
 ## A new rank, which brings a skill to choose.
 static func rank_up(leader: Leader, goto: Variant) -> Dictionary:
 	return line(DONE, "leader", leader.name, "Rank %d" % leader.rank(), goto, "good")

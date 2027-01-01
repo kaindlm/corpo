@@ -4,27 +4,6 @@ extends RefCounted
 ## gives a point for a skill. Nothing here depends on how long a game is.
 
 const FIELDS: Array[String] = ["kind", "name", "experience", "skills"]
-const LEADER_NAMES: Array[String] = [
-	"Ines Okafor",
-	"Park Dae-ho",
-	"Lola Vance",
-	"Chidi Brandt",
-	"Mara Quist",
-	"Yusuf Adler",
-	"Seo-yeon Lim",
-	"Tunde Marsh",
-	"Greta Solis",
-	"Ikenna Roe",
-	"Hye-jin Castell",
-	"Bram Adeyemi",
-	"Nadia Fell",
-	"Min-jun Ortega",
-	"Folake Stern",
-	"Otto Balogun",
-	"Salma Reyes",
-	"Kwame Lindt"
-]
-const CAPTAIN_NAMES: Array[String] = ["Captain Ruiz", "Captain Osei", "Captain Han", "Captain Voss"]
 
 ## "leader" or "captain". See Skills.
 var kind := "leader"
@@ -36,7 +15,7 @@ var skills: Array[String] = []
 static func appoint(new_kind: String, pick: int) -> Leader:
 	var made := Leader.new()
 	made.kind = new_kind
-	var names := LEADER_NAMES if new_kind == "leader" else CAPTAIN_NAMES
+	var names := (People.LEADERS if new_kind == "leader" else People.CAPTAINS).keys()
 	made.name = names[pick % names.size()]
 	return made
 

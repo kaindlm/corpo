@@ -1,3 +1,4 @@
+# gdlint: disable=max-public-methods
 class_name Main
 extends Node
 ## Connects the rules, the city and the interface, and saves after every move.
@@ -15,8 +16,14 @@ enum Showing {
 	RECAP,
 	LEADER,
 	CAPTAIN,
+	COMMUNITY,
 	TREE
 }
+
+## The full screens about the district that is open. They lie over its strip.
+const ON_DISTRICT: Array[Showing] = [
+	Showing.DETAILS, Showing.LEADER, Showing.TREE, Showing.COMMUNITY
+]
 
 const NOTICE_TIME := 3.0
 const NOTICE_WIDTH := 560.0
@@ -90,7 +97,7 @@ func _notification(what: int) -> void:
 
 ## Closes what is open. The screens of a district lie over its strip.
 func _go_back() -> void:
-	if _showing in [Showing.DETAILS, Showing.LEADER, Showing.TREE]:
+	if _showing in ON_DISTRICT:
 		open_district(_district)
 	elif _showing == Showing.CAPTAIN:
 		open_mercs()
@@ -242,6 +249,11 @@ func open_tree() -> void:
 	_open(Showing.TREE)
 
 
+## The ways to calm the district that is open.
+func open_community() -> void:
+	_open(Showing.COMMUNITY)
+
+
 ## "project" is the one to show first, if it matters.
 func open_research(project := "") -> void:
 	_project = project
@@ -318,7 +330,7 @@ func answer_alert(option: int) -> void:
 
 func _open(what: Showing, keep_scroll := false) -> void:
 	_showing = what
-	if what not in [Showing.DISTRICT, Showing.DETAILS, Showing.LEADER, Showing.TREE]:
+	if what not in [Showing.DISTRICT] + ON_DISTRICT:
 		_select(-1)
 	_fill(keep_scroll)
 	var news := _is_recap()
@@ -428,7 +440,7 @@ func _lit() -> Array[Rect2]:
 ## A step about a district lights it up on the map, and once it is open, the move on the strip.
 func _lit_places() -> Array[Rect2]:
 	var found: Array[Rect2] = []
-	var moves := {"upgrade": "Upgrade", "branch": "Upgrade", "protest": "Apologize"}
+	var moves := {"upgrade": "Upgrade", "branch": "Upgrade", "protest": "Community"}
 	var free := _hud.free_area()
 	if _strip.visible:
 		free.end.y = _strip.position.y
@@ -474,13 +486,22 @@ func _fill(keep_scroll := false) -> void:
 			SkillSheet.fill(_sheet, state, state.player().captain, null, act)
 		Showing.DISTRICT:
 			DistrictStrip.fill(
-				_strip, state, state.districts[_district], act, open_details, open_leader, open_tree
+				_strip,
+				state,
+				state.districts[_district],
+				act,
+				open_details,
+				open_leader,
+				open_tree,
+				open_community
 			)
 		Showing.DETAILS:
 			var mine := state.districts[_district]
-			DistrictSheet.fill(_sheet, state, mine, act, open_leader, open_tree)
+			DistrictSheet.fill(_sheet, state, mine, act, open_leader, open_tree, open_community)
 		Showing.TREE:
 			DistrictTree.fill(_sheet, state, state.districts[_district], act, open_research)
+		Showing.COMMUNITY:
+			CommunitySheet.fill(_sheet, state, state.districts[_district], act)
 		Showing.RESEARCH:
 			ResearchSheet.fill(_sheet, state, act, _project)
 		Showing.RIVAL:
@@ -577,16 +598,21 @@ func _remove_screen() -> void:
 
 
 func _report_scheme(result: String) -> void:
-	if result == "caught":
+	if result == "backfired":
+		var said := "Added here, and %d in your other districts." % Rules.BACKFIRE_ELSEWHERE
+		var more := Look.change(Rules.BACKFIRE_ANGER)
+		var fact := Fact.new("anger", more, "Anger", said, Look.WARNING)
+		_show_notice("A resident filmed the van.", fact)
+	elif result == "caught":
 		var note := "Added in every district you own."
 		var anger := Fact.new("anger", Look.change(Rules.CAUGHT_ANGER), "Anger", note, Look.WARNING)
-		_show_notice("Your agents were caught.", anger)
+		_show_notice("Our involvement became public.", anger)
 	elif result == "worked":
 		var anger := Fact.new("anger", Look.change(Rules.STIR_ANGER), "Anger", "Added there.")
 		_show_notice("It worked.", anger)
 	elif Rules.TECHS.has(result):
 		var stolen: String = Rules.TECHS[result].name.to_lower()
-		_show_notice("You stole %s." % stolen, CorpSheets.tech_fact(result))
+		_show_notice("We borrowed %s." % stolen, CorpSheets.tech_fact(result))
 
 
 func _show_notice(words: String, fact: Fact) -> void:

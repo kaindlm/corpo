@@ -23,7 +23,7 @@ static func rival(sheet: Sheet, state: GameState, act: Callable) -> void:
 	sheet.add(Look.gap(0)).custom_minimum_size.y = 24
 	sheet.split()
 	var blocked := DistrictSheet.scheme_block(state)
-	var steal := "Take a finished project you lack. You can run one scheme a quarter."
+	var steal := "Brings home a finished project that you lack. You can run one initiative a quarter."
 	if blocked:
 		steal = blocked
 	elif Schemes.stealable(state, player).is_empty():
@@ -35,7 +35,7 @@ static func rival(sheet: Sheet, state: GameState, act: Callable) -> void:
 		(
 			ActionRow
 			. listed(
-				Fact.new("thief", "", "Steal research", steal),
+				Fact.new("thief", "", "Borrow research", steal),
 				act.bind(Schemes.steal.bind(state, player), false),
 				[
 					Fact.new(
@@ -55,7 +55,7 @@ static func rival(sheet: Sheet, state: GameState, act: Callable) -> void:
 		)
 	)
 	sheet.next_column()
-	var truce := "They get the money, and nobody schemes. It counts as your scheme this quarter."
+	var truce := "Neither side runs initiatives. It counts as yours this quarter."
 	if blocked:
 		truce = blocked
 	elif state.is_at_war():

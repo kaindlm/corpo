@@ -30,7 +30,3 @@ static func research_time(tech: String) -> int:
 ## The cash for the science that is still missing when a project starts.
 static func research_cost(corp: Corp, tech: String) -> int:
 	return maxi(Rules.TECHS[tech].science - corp.science, 0) * Rules.SCIENCE_PRICE
-
-
-static func campaign_influence(district: District) -> int:
-	return district.level * Rules.CAMPAIGN_INFLUENCE

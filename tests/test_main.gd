@@ -13,12 +13,12 @@ func test_pick_a_corp_and_buy_a_lot() -> void:
 func test_change_a_tier() -> void:
 	_start()
 	_main.city.district_tapped.emit(8)
-	assert_true(_find("Mute costs extra").disabled, "it opens at level 2")
-	_press("Ads every minute")
+	assert_true(_find("Premium mute").disabled, "it opens at level 2")
+	_press("Enriched feed")
 	assert_eq(_main.state.districts[8].tier, 1)
 	_upgrade(8, 2)
 	_main.open_district(8)
-	_press("Ads in dreams")
+	_press("Sponsored dreams")
 	assert_eq(_main.state.districts[8].tier, 3)
 
 
@@ -62,7 +62,7 @@ func test_a_whole_game_can_be_played_with_the_buttons() -> void:
 func test_a_closed_game_can_be_continued() -> void:
 	_start()
 	_main.city.district_tapped.emit(8)
-	_press("Ads every minute")
+	_press("Enriched feed")
 	var before := _main.state.to_data()
 	_main = _open_app()
 	_press("Continue")
@@ -147,8 +147,8 @@ func test_a_fact_explains_itself_without_doing_anything() -> void:
 		_touch(Vector2(360, 5))
 		await wait_process_frames(2)
 		assert_false(_main._notes.is_open(), title)
-	_fact("Apologize").pressed.emit()
-	assert_eq(_main._notes._title.text, "Apologize")
+	_fact("Community").pressed.emit()
+	assert_eq(_main._notes._title.text, "Community")
 	assert_eq(_main.state.to_data(), before)
 
 
@@ -210,7 +210,12 @@ func test_a_move_that_is_not_possible_says_why() -> void:
 	_start()
 	_main.state.player().cash = 0
 	_main.city.district_tapped.emit(8)
-	_press("Apologize")
+	_press("Community")
+	assert_true(_find("Apology pop-ups").disabled)
+	_main.close_sheet()
+	_main.state.player().cash = 0
+	_main.city.district_tapped.emit(4)
+	_press("Buy the district")
 	assert_string_contains(_main._notes._text.text, "can't afford")
 	assert_true(_main._notes._row.button.disabled)
 	_open_tree_of(8)
@@ -220,8 +225,8 @@ func test_a_move_that_is_not_possible_says_why() -> void:
 	assert_string_contains(_fact("Upgrade").note, "can't afford")
 	_main.state.player().schemes = 1
 	_main.open_rival()
-	assert_true(_find("Steal research").disabled)
-	assert_string_contains(_fact("Steal research").note, "already schemed")
+	assert_true(_find("Borrow research").disabled)
+	assert_string_contains(_fact("Borrow research").note, "already run an initiative")
 
 
 func test_the_anger_shown_for_next_quarter_is_what_happens() -> void:

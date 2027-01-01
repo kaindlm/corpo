@@ -49,8 +49,6 @@ const VALUE_PER_INCOME := 6
 const EXPANSION_PREMIUM := 0.25
 
 const CAMPAIGN_COST: Array[int] = [0, 10, 18, 28, 38]
-## For each level of the district.
-const CAMPAIGN_INFLUENCE := 1
 const CAMPAIGN_CALM := 15
 
 const STIR_COST := 20
@@ -163,14 +161,14 @@ const INDUSTRIES := {
 		"name": "Power",
 		"income": 10,
 		"effect": "Powers 5 district levels for each of its own.",
-		"tiers": ["Flat rate", "Peak pricing", "Lights by subscription", "Pay per lumen"],
+		"tiers": ["Flat rate", "Smart peak pricing", "Light subscriptions", "Pay per lumen"],
 	},
 	"factory":
 	{
 		"name": "Factory",
 		"income": 14,
 		"effect": "Makes 2 materials a level each quarter. Smog adds 2 anger next door.",
-		"tiers": ["Paid breaks", "Unpaid breaks", "Break subscriptions", "Indentured contracts"],
+		"tiers": ["Paid breaks", "Flexible breaks", "Break subscriptions", "Lifetime careers"],
 	},
 	"clinic":
 	{
@@ -178,14 +176,15 @@ const INDUSTRIES := {
 		"income": 10,
 		"effect":
 		"Makes 2 science a level each quarter. Earns 30% more for each factory next door.",
-		"tiers": ["Care for everyone", "Members first", "Ads during surgery", "Care by auction"],
+		"tiers":
+		["Care for everyone", "Members-first care", "Sponsored surgery", "Care by auction"],
 	},
 	"housing":
 	{
 		"name": "Housing",
 		"income": 9,
 		"effect": "Has the most homes. Earns 8% more for each working district next door.",
-		"tiers": ["Yearly leases", "Weekly leases", "Rent by the hour", "Doors charge per use"],
+		"tiers": ["Yearly leases", "Flexible leases", "Homes by the hour", "Pay-per-use doors"],
 	},
 	"media":
 	{
@@ -193,15 +192,14 @@ const INDUSTRIES := {
 		"income": 9,
 		"effect":
 		"Makes 1 influence a level each quarter. Calms your districts next door by 1 anger a quarter.",
-		"tiers": ["Free feed", "Ads every minute", "Mute costs extra", "Ads in dreams"],
+		"tiers": ["Free feed", "Enriched feed", "Premium mute", "Sponsored dreams"],
 	},
 	"security":
 	{
 		"name": "Security",
 		"income": 8,
 		"effect": "Adds 40 security here and 25 in your districts next door.",
-		"tiers":
-		["Answers every call", "Answers paid calls", "Protection plans", "Crime sold separately"],
+		"tiers": ["Answers every call", "Priority callers", "Protection plans", "Crime forecasts"],
 	},
 }
 
@@ -212,15 +210,71 @@ const CONCRETE_DISCOUNT := 0.75
 const APOLOGY_EXTRA := 10
 const SCABS_INCOME := 0.5
 
+## Ways to calm a district. "price" counts in campaign costs, and "units" is for each level.
+const PROGRAMS := {
+	"apology":
+	{
+		"name": "Apology pop-ups",
+		"icon": "ads",
+		"about": "An apology on every screen. Residents can close it after 30 seconds.",
+		"price": 1.0,
+		"resource": "influence",
+		"units": 1,
+		"calm": 15,
+	},
+	"donation":
+	{
+		"name": "Charitable donation",
+		"icon": "bundles",
+		"about": "Gives to the Better Neighborhoods Foundation, which we founded and own.",
+		"price": 2.5,
+		"resource": "influence",
+		"units": 1,
+		"calm": 25,
+		"back": 0.3,
+	},
+	"wellness":
+	{
+		"name": "Wellness program",
+		"icon": "air",
+		"about": "Adds something calming to the air supply. Residents report feeling fine.",
+		"price": 3.0,
+		"resource": "science",
+		"units": 3,
+		"calm": 10,
+		"quarters": 3,
+	},
+	"relocation":
+	{
+		"name": "Relocation program",
+		"icon": "patrols",
+		"about": "Finds our most vocal critics a quieter home. The van comes at 4 AM.",
+		"price": 4.0,
+		"resource": "influence",
+		"units": 2,
+		"calm": 50,
+	},
+}
+## The wellness program takes this much off each quarter that it runs.
+const WELLNESS_CALM := 6
+const BACKFIRE := 0.35
+## Every point of security above the base lowers the risk by this much.
+const SECURITY_HELP := 0.005
+const LEAST_BACKFIRE := 0.1
+const BACKFIRE_ANGER := 20
+const BACKFIRE_ELSEWHERE := 8
+## The share of residents who leave.
+const RELOCATED := 0.03
+
 const CORPS := {
 	"lagoon":
 	{
 		"name": "Lagoon Network",
 		"home": "Lagos",
 		"start": ["media", "housing"],
-		"strength": "Apology campaigns cost 20% less.",
+		"strength": "Community programs cost 10% less.",
 		"weakness": "Upgrades cost 10% more.",
-		"campaign_price": 0.8,
+		"campaign_price": 0.9,
 		"upgrade_price": 1.1,
 	},
 	"bridge":
@@ -228,10 +282,10 @@ const CORPS := {
 		"name": "Ninth Bridge Robotics",
 		"home": "Seoul",
 		"start": ["factory", "power"],
-		"strength": "Upgrades cost 10% less.",
-		"weakness": "Apology campaigns cost 20% more.",
-		"campaign_price": 1.2,
-		"upgrade_price": 0.9,
+		"strength": "Upgrades cost 15% less.",
+		"weakness": "Community programs cost 10% more.",
+		"campaign_price": 1.1,
+		"upgrade_price": 0.85,
 	},
 }
 

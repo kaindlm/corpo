@@ -34,6 +34,9 @@ static func end_turn(state: GameState) -> bool:
 	_produce(state)
 	lines.append_array(Works.advance(state))
 	_shift_moods(state)
+	var back := Relations.end_turn(state)
+	if back:
+		lines.append(Recap.donation_back(back))
 	_gain_experience(state, was_at_war, war_news)
 	lines.append_array(_revolts(state))
 	var moves := Neighborhoods.end_turn(state)

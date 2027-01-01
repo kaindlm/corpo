@@ -17,7 +17,7 @@ const BRANCHES := {
 			"buildings":
 			[
 				{"name": "Spare turbines", "effect": "Makes 2 more power."},
-				{"name": "Overbuilt grid", "effect": "Makes 4 more power."},
+				{"name": "Resilient grid", "effect": "Makes 4 more power."},
 				{
 					"name": "Surplus desk",
 					"effect": "Sells each unused power for $2M a quarter, up to $20M."
@@ -65,7 +65,7 @@ const BRANCHES := {
 				{"name": "Robot shifts", "effect": "Makes 1 more material and half the smog."},
 				{"name": "Dark floors", "effect": "Makes 2 more materials and no smog."},
 				{
-					"name": "Nobody to strike",
+					"name": "Steady output",
 					"effect": "Never goes on strike. From 75 anger it still earns 75%."
 				},
 			],
@@ -80,7 +80,7 @@ const BRANCHES := {
 				{"name": "Company town", "effect": "Earns 20% more."},
 				{
 					"name": "Lifetime contracts",
-					"effect": "Its harshest service adds 6 less anger a quarter."
+					"effect": "Its most advanced service adds 6 less anger a quarter."
 				},
 			],
 		},
@@ -235,7 +235,10 @@ const BRANCHES := {
 			[
 				{"name": "Opinion desk", "effect": "Makes 1 more influence."},
 				{"name": "Focus groups", "effect": "Makes 2 more influence."},
-				{"name": "Attack ads", "effect": "Adds 2 anger a quarter in every rival district."},
+				{
+					"name": "Consumer warnings",
+					"effect": "Adds 2 anger a quarter in every rival district."
+				},
 			],
 		},
 		"ads":
@@ -267,7 +270,7 @@ const BRANCHES := {
 				},
 				{"name": "Checkpoints", "effect": "Adds 45 security in your districts next door."},
 				{
-					"name": "Riot division",
+					"name": "Crowd comfort unit",
 					"effect": "Protests cost you no income here or in your districts next door."
 				},
 			],
@@ -291,7 +294,7 @@ const BRANCHES := {
 			[
 				{"name": "Informants", "effect": "Your agents succeed 10% more often."},
 				{"name": "Safe houses", "effect": "Your agents succeed 20% more often."},
-				{"name": "Black site", "effect": "You can run one more scheme a quarter."},
+				{"name": "Offsite campus", "effect": "You can run one more initiative a quarter."},
 			],
 		},
 	},
@@ -316,12 +319,12 @@ const PROJECTS := {
 		"icon": "wall",
 		"science": 10,
 		"needs": [],
-		"effect": "Upgrades cost 25% less. The safety margin was mostly margin.",
+		"effect": "Upgrades cost 25% less. Our engineers found savings in the safety margin.",
 	},
 	"scabs":
 	{
 		"tree": "operations",
-		"name": "Android strikebreakers",
+		"name": "Continuity androids",
 		"icon": "robot",
 		"science": 18,
 		"needs": ["concrete"],
@@ -397,7 +400,7 @@ const PROJECTS := {
 		"icon": "total",
 		"science": 30,
 		"needs": ["billing", "genes", "bundles"],
-		"effect": "The harshest service adds 4 less anger a quarter in all your districts.",
+		"effect": "The most advanced service adds 4 less anger a quarter in all your districts.",
 	},
 	"apologies":
 	{
@@ -406,7 +409,7 @@ const PROJECTS := {
 		"icon": "flowers",
 		"science": 10,
 		"needs": [],
-		"effect": "Apology campaigns calm 10 more anger. Nobody has to mean it.",
+		"effect": "Apology pop-ups calm 10 more anger. Our sincerity is now fully automated.",
 	},
 	"sedatives":
 	{
@@ -447,11 +450,11 @@ const PROJECTS := {
 	"outrage":
 	{
 		"tree": "lagoon",
-		"name": "Outrage templates",
+		"name": "Awareness templates",
 		"icon": "outrage",
 		"science": 14,
 		"needs": [],
-		"effect": "Stirring up trouble adds 10 more anger.",
+		"effect": "Funding activists adds 10 more anger.",
 	},
 	"audience":
 	{

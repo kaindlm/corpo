@@ -85,7 +85,7 @@ func test_nobody_can_run_a_district_they_do_not_own() -> void:
 	_state.player().cash = 500
 	assert_false(Actions.set_tier(_state.player(), _theirs(), 3))
 	assert_false(Actions.upgrade(_state, _state.player(), _theirs(), "robots"))
-	assert_false(Actions.campaign(_state.player(), _theirs()))
+	assert_eq(Relations.run(_state, _state.player(), _theirs()), "")
 	assert_false(Actions.buy(_state, _state.player(), _theirs()))
 	assert_eq(_state.player().cash, 500)
 
@@ -107,9 +107,9 @@ func test_upgrades_stop_at_the_top_level() -> void:
 
 func test_one_campaign_a_turn_in_each_district() -> void:
 	_mine().anger = 40
-	assert_true(Actions.campaign(_state.player(), _mine()))
+	assert_eq(Relations.run(_state, _state.player(), _mine()), "calmed")
 	assert_eq(_mine().anger, 40 - Rules.CAMPAIGN_CALM)
-	assert_false(Actions.campaign(_state.player(), _mine()))
+	assert_eq(Relations.run(_state, _state.player(), _mine(), "donation"), "")
 
 
 func test_research_is_paid_at_the_start_and_takes_time() -> void:

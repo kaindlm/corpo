@@ -24,7 +24,7 @@ const PATHS := {
 			},
 			{
 				"id": "fine_print",
-				"name": "Smaller print",
+				"name": "Simplified terms",
 				"effect": "This district earns 12% more.",
 				"shows": ["coin", "+12%", "Income"],
 				"gives": {"income": 0.12},
@@ -42,7 +42,7 @@ const PATHS := {
 			{
 				"id": "sincerity",
 				"name": "Sincerity training",
-				"effect": "An apology here takes off 10 more anger.",
+				"effect": "Apology pop-ups here take off 10 more anger.",
 				"shows": ["flowers", "−10", "Apology"],
 				"gives": {"apology": 10},
 			},
@@ -58,7 +58,7 @@ const PATHS := {
 		[
 			{
 				"id": "corners",
-				"name": "Cut corners",
+				"name": "Lean building",
 				"effect": "Upgrades here cost 20% less cash.",
 				"shows": ["cash", "−20%", "Upgrade cost"],
 				"gives": {"discount": 0.2},
@@ -99,7 +99,7 @@ const PATHS := {
 			},
 			{
 				"id": "shock_troops",
-				"name": "Shock troops",
+				"name": "Rapid outreach",
 				"effect": "Adds 5 to your war score each quarter of a war.",
 				"shows": ["swords", "+5", "War score"],
 				"gives": {"war_score": 5},
@@ -116,14 +116,14 @@ const PATHS := {
 			},
 			{
 				"id": "deep_pockets",
-				"name": "Deep pockets",
+				"name": "Evidence collection",
 				"effect": "A raid takes $6M more each quarter of a war.",
 				"shows": ["cash", "+$6M", "Raids"],
 				"gives": {"raid": 6},
 			},
 			{
 				"id": "war_profits",
-				"name": "War profits",
+				"name": "Recovery fees",
 				"effect": "A war you win pays $30M more, whatever it was about.",
 				"shows": ["cash", "+$30M", "Won wars"],
 				"gives": {"spoils": 30},

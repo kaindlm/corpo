@@ -13,6 +13,7 @@ const FIELDS: Array[String] = [
 	"tier",
 	"anger",
 	"campaigned",
+	"wellness",
 	"building",
 	"opening",
 	"income_level",
@@ -34,6 +35,8 @@ var next_branch := ""
 var tier := 0
 var anger := Rules.START_ANGER
 var campaigned := false
+## Quarters that a wellness program still runs. See Relations.
+var wellness := 0
 ## Quarters until an upgrade or a new building is done, or 0. See Works.
 var building := 0
 ## Whether that is a new building, which earns and makes nothing yet.
@@ -131,6 +134,7 @@ func to_data() -> Dictionary:
 static func from_data(data: Dictionary) -> District:
 	var district := District.new()
 	for field in FIELDS:
-		district.set(field, data[field])
+		# Games saved before the wellness program go on without one.
+		district.set(field, data.get(field, district.get(field)))
 	district.leader = Leader.from_data(data.leader)
 	return district

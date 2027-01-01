@@ -6,6 +6,7 @@ const NAME_WIDTH := 140.0
 ## How much wider the first cell gets than the ones after it.
 const NAME_SHARE := 1.2
 const OFFER_WIDTH := 78.0
+const PORTRAIT := 60.0
 
 
 ## "act" takes a Callable that makes a move. "open_details" opens the district on a full screen,
@@ -17,7 +18,8 @@ static func fill(
 	act: Callable,
 	open_details: Callable,
 	open_leader: Callable,
-	open_tree: Callable
+	open_tree: Callable,
+	open_community: Callable
 ) -> void:
 	strip.add(_name_cell(state, district, open_details))
 	if district.is_vacant():
@@ -29,7 +31,7 @@ static func fill(
 		for tier in Rules.TIER_INCOME.size():
 			strip.add(_service(state, district, tier, act))
 		strip.add(_upgrade(state, district, open_tree))
-		strip.add(_offer(DistrictSheet.campaign_row.bind(state, district, act)))
+		strip.add(_community(state.player(), district, open_community))
 		strip.add(_leader_cell(district.leader, open_leader))
 	elif district.owner == GameState.RIVAL:
 		strip.add(_offer(DistrictSheet.stir_row.bind(state, district, act), true))
@@ -94,9 +96,7 @@ static func _leader_cell(leader: Leader, open: Callable) -> ActionRow:
 	cell.content.alignment = BoxContainer.ALIGNMENT_CENTER
 	cell.content.add_theme_constant_override("separation", 6)
 	var ink := Look.me if leader.points() > 0 else Look.text
-	var icon := Look.picture("leader", ink, 40)
-	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	cell.content.add_child(icon)
+	cell.content.add_child(SkillSheet.portrait(leader, PORTRAIT))
 	var title := Look.label(cell.title, Look.SMALL, Look.text, Look.DISPLAY)
 	title.name = Strip.WIDE_ONLY
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -146,6 +146,16 @@ static func _upgrade(state: GameState, district: District, open_tree: Callable) 
 	var figure := row.price_words if row.price_words else "%d/%d" % [district.level, district.level]
 	_narrow(cell, row.about.icon, figure, can)
 	row.free()
+	return cell
+
+
+## Opens the ways to calm people. Bright while one of them can start.
+static func _community(player: Corp, district: District, open: Callable) -> ActionRow:
+	var cell := ActionRow.new("Community", open, false, false, true).as_cell()
+	var can := Rules.PROGRAMS.keys().any(
+		func(program: String) -> bool: return Relations.can_run(player, district, program)
+	)
+	_narrow(cell, Look.icon("flowers"), "", can)
 	return cell
 
 

@@ -127,6 +127,7 @@ static func anger_change(state: GameState, district: District, tier := district.
 		if other.runs("media") and other.owner == district.owner:
 			change -= Rules.MEDIA_CALM + Trees.NEWS_CALM * other.steps("news")
 	change += _broadcasts(state, district) - int(district.skill("calm"))
+	change -= Rules.WELLNESS_CALM if district.wellness > 0 else 0
 	if tier == Rules.TIER_ANGER.size() - 1:
 		change -= Trees.LIFETIME_CALM if district.has_top("contracts") else 0
 		change -= Trees.TOTAL_CALM if corp.has_tech("total") else 0

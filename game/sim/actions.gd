@@ -78,26 +78,6 @@ static func upgrade(state: GameState, corp: Corp, district: District, branch := 
 	return true
 
 
-static func can_campaign(corp: Corp, district: District) -> bool:
-	return (
-		district.owner == corp.index
-		and not district.campaigned
-		and district.anger > 0
-		and corp.cash >= Economy.campaign_cost(corp, district)
-		and corp.influence >= Costs.campaign_influence(district)
-	)
-
-
-static func campaign(corp: Corp, district: District) -> bool:
-	if not can_campaign(corp, district):
-		return false
-	corp.cash -= Economy.campaign_cost(corp, district)
-	corp.influence -= Costs.campaign_influence(district)
-	district.campaigned = true
-	district.add_anger(-Economy.campaign_calm(corp, district))
-	return true
-
-
 ## A project is paid in science when it starts, and cash buys what is missing. Works finishes it.
 static func can_research(corp: Corp, tech: String) -> bool:
 	return (
@@ -125,5 +105,6 @@ static func transfer(district: District, corp: Corp) -> void:
 	district.owner = corp.index
 	district.tier = 0
 	district.campaigned = false
+	district.wellness = 0
 	district.grudge_against = District.NOBODY
 	district.appoint_leader()

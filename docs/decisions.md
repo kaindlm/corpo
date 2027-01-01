@@ -26,3 +26,5 @@
 | 2027-01-01 | Building, upgrades, research and merc training take whole quarters and are paid at the start | Matt's request for a sense of progress. Times are short counts of quarters, tied neither to one city nor to 24 quarters, because the game will grow past both |
 | 2027-01-01 | One leader per district and one captain per merc team share one skill system (Claude's choice) | Matt asked for both. One system is less to learn, and leaders can go without touching the mercs |
 | 2027-01-01 | Saved games from before build times can't be continued (Claude's choice) | Nearly every rule changed, and no version has been released |
+| 2027-01-01 | The corp and its advisor are always serious; the humor is in what they do | Matt's rule for all text. Details are in `docs/specs/community-relations.md` |
+| 2027-01-01 | Leader portraits come from Z-Image-Turbo (Apache 2.0), made ahead by `art/portraits/portraits.py` (Claude's choice) | Matt asked for portraits. It is free, runs without a graphics card, and stays out of the app |

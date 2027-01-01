@@ -26,6 +26,7 @@ var _screens := {
 	"upgrades_choice": _open_upgrades.bind(5, "staff 2", 1),
 	"upgrades_work": _open_work,
 	"offer": _open_offer,
+	"community": _open_community,
 	"lot": func(main: Main) -> void: main.open_district(6),
 	"rival_district": func(main: Main) -> void: main.open_district(0),
 	"research": func(main: Main) -> void: main.open_research(),
@@ -205,14 +206,21 @@ func _open_details(main: Main) -> void:
 	main.open_details()
 
 
-## An apology, after tapping it on the strip.
+## An offer, after tapping it on the strip.
 func _open_offer(main: Main) -> void:
 	main.state.player().cash = 184
 	main.refresh()
-	main.open_district(8)
+	main.open_district(4)
 	for i in 4:
 		await process_frame
-	_cell(main, "Apologize").button.pressed.emit()
+	_cell(main, "Buy the district").button.pressed.emit()
+
+
+func _open_community(main: Main) -> void:
+	main.state.player().cash = 184
+	main.state.districts[8].anger = 64
+	main.open_district(8)
+	main.open_community()
 
 
 func _cell(main: Main, title: String) -> ActionRow:

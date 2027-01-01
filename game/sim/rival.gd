@@ -4,6 +4,8 @@ extends RefCounted
 
 const RESERVE := 12
 ## Cash it keeps when it buys the science that is missing for a project.
+const CALM_RESERVE := 60
+const CALM_RISK := 0.3
 const RUSH_RESERVE := 60
 const SAFE_ANGER := 48
 ## How often it schemes. Raising this is the simplest way to make a harder rival.
@@ -47,7 +49,7 @@ static func play(
 	return moves
 
 
-## Squeezes each district as hard as it can take without protests.
+## Gives each district the most advanced service it takes without protests.
 static func set_tiers(state: GameState, corp: Corp) -> void:
 	for district in state.owned_by(corp):
 		var best := 0
@@ -60,7 +62,22 @@ static func set_tiers(state: GameState, corp: Corp) -> void:
 static func _calm(corp: Corp, state: GameState) -> void:
 	for district in state.owned_by(corp):
 		if district.anger >= Rules.PROTEST:
-			Actions.campaign(corp, district)
+			Relations.run(state, corp, district, _program(state, corp, district))
+
+
+## An apology, unless that leaves people protesting and it has the cash for something stronger. It
+## only risks relocations when the district is about to stop earning.
+static func _program(state: GameState, corp: Corp, district: District) -> String:
+	if district.anger - Economy.campaign_calm(corp, district) < Rules.PROTEST:
+		return "apology"
+	var wanted: Array[String] = ["donation", "wellness"]
+	if district.anger >= Rules.STRIKE and Relations.risk(state, district) < CALM_RISK:
+		wanted.push_front("relocation")
+	for program in wanted:
+		var left := corp.cash - Relations.cost(corp, district, program)
+		if Relations.can_run(corp, district, program) and left >= CALM_RESERVE:
+			return program
+	return "apology"
 
 
 static func _invest(state: GameState, corp: Corp, moves: Array[Dictionary]) -> void:

@@ -15,6 +15,7 @@ const FIELDS: Array[String] = [
 	"research_left",
 	"training_left",
 	"schemes",
+	"refund",
 	"strikes",
 	"team_level",
 	"plan"
@@ -36,6 +37,8 @@ var research_left := 0
 var training_left := 0
 ## How many schemes it has run this turn. See Economy.scheme_limit.
 var schemes := 0
+## What donations bring back at the end of this quarter.
+var refund := 0
 ## Board targets missed so far.
 var strikes := 0
 ## The merc team, or 0 without one.
@@ -72,7 +75,7 @@ static func from_data(data: Dictionary) -> Corp:
 	var corp := Corp.new()
 	for field in FIELDS:
 		if field != "techs":
-			corp.set(field, data[field])
+			corp.set(field, data.get(field, corp.get(field)))
 	corp.techs.assign(data.techs)
 	corp.captain = Leader.from_data(data.captain)
 	return corp

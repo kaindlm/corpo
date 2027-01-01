@@ -2,13 +2,15 @@ class_name SkillSheet
 extends RefCounted
 ## Fills a full screen with what a district's leader or the merc captain knows and can learn.
 
+const PORTRAIT := 250.0
+const ROW_PORTRAIT := 56.0
 const PATH_NAMES := {
-	"squeeze": "Charge more",
-	"charm": "Keep calm",
-	"foreman": "Build better",
-	"assault": "Attack",
-	"plunder": "Loot",
-	"shield": "Defend",
+	"squeeze": "Product strategy",
+	"charm": "Community care",
+	"foreman": "Development",
+	"assault": "Field operations",
+	"plunder": "Asset recovery",
+	"shield": "Client protection",
 }
 
 
@@ -35,17 +37,51 @@ static func fill(
 		)
 	)
 	sheet.heading(leader.name, facts)
+	var all := Look.row(28)
+	all.add_child(_person(leader))
 	var columns := Look.row(24)
+	columns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	all.add_child(columns)
 	for path: String in Skills.PATHS[leader.kind]:
 		columns.add_child(_path(state, leader, path, act))
-	sheet.add(columns)
+	sheet.add(all)
+
+
+## Their picture, with a line from their staff file below it.
+static func _person(leader: Leader) -> Control:
+	var column := Look.column(10)
+	column.custom_minimum_size.x = PORTRAIT
+	column.add_child(portrait(leader, PORTRAIT))
+	column.add_child(Look.paragraph(People.about(leader.name), Look.SMALL))
+	return column
+
+
+static func portrait(leader: Leader, side: float) -> TextureRect:
+	var made := TextureRect.new()
+	made.texture = People.portrait(leader.name)
+	made.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	made.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	made.custom_minimum_size = Vector2(side, side)
+	made.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	made.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	made.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return made
 
 
 ## A row that opens the skills of a leader or captain.
 static func row(leader: Leader, about: String, open: Callable) -> ActionRow:
 	var rank := Fact.new("rank", str(leader.rank()), "Rank", "Each new rank gives a point.")
 	var face := Fact.new(leader.kind, "", leader.name, about)
-	return ActionRow.listed(face, open, [rank, points_fact(leader)], "")
+	var made := ActionRow.listed(face, open, [rank, points_fact(leader)], "")
+	# Their picture takes the place of the icon, and the whole row opens their screen.
+	face.hide()
+	var place := CenterContainer.new()
+	place.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	place.custom_minimum_size.x = Look.TOUCH
+	place.add_child(portrait(leader, ROW_PORTRAIT))
+	made.content.add_child(place)
+	made.content.move_child(place, 0)
+	return made
 
 
 static func points_fact(leader: Leader) -> Fact:
