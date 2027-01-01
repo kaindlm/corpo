@@ -29,14 +29,49 @@ func _tap(row: ActionRow, drift := 0.0) -> void:
 		row.button.gui_input.emit(event)
 
 
-func test_the_lips_follow_the_words_on_screen() -> void:
-	var filmed: Dictionary = JSON.parse_string(
+func test_she_speaks_the_words_on_screen() -> void:
+	var spoken: Dictionary = JSON.parse_string(
 		FileAccess.get_file_as_string("res://art/advisor/lines.json")
 	)
-	assert_eq(filmed.size(), Advisor.LINES.size())
+	assert_eq(spoken.size(), Advisor.LINES.size())
 	for line: String in Advisor.LINES:
-		assert_eq(filmed[line].words, Advisor.LINES[line])
-		assert_true(ResourceLoader.exists(Advisor.SHEET % line), line)
+		assert_eq(spoken[line].words, Advisor.LINES[line])
+		var voice: AudioStream = load(Advisor.VOICE % line)
+		# The voice rings on for a moment after the lips have closed.
+		assert_between(voice.get_length() - Hologram.seconds_of(line), 0.0, 0.4, line)
+
+
+func test_her_mouth_opens_with_the_voice_and_closes_after_it() -> void:
+	var face := Hologram.new()
+	autofree(face)
+	face.start("price", "calm")
+	var widest := 0.0
+	for i in 60:
+		face.show_at(i / 30.0, 1 / 30.0)
+		widest = maxf(widest, face._mouth.x)
+	assert_gt(widest, 5.0)
+	for i in 15:
+		face.show_at(60.0, 1 / 30.0)
+	assert_almost_eq(face._mouth.x, 0.0, 0.05)
+
+
+func test_the_menu_turns_her_voice_off() -> void:
+	_start()
+	_main.open_menu()
+	_press("Voice")
+	assert_false(SaveFile.is_voice_on())
+	_main.close_sheet()
+	_main._advisor.say("power")
+	await wait_seconds(0.6)
+	assert_true(_main._advisor.visible)
+	assert_false(_main._advisor._voice.playing)
+	_main.open_menu()
+	_press("Voice")
+	_main._advisor.say("power")
+	await wait_seconds(0.6)
+	assert_true(_main._advisor._voice.playing)
+	_main._advisor.leave()
+	assert_false(_main._advisor._voice.playing)
 
 
 func test_an_upgrade_names_the_cash_before_the_materials() -> void:
