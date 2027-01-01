@@ -2,7 +2,7 @@ class_name Main
 extends Node
 ## Connects the rules, the city and the interface, and saves after every move.
 
-enum Showing { NOTHING, ALERT, DISTRICT, RESEARCH, RIVAL, MERCS, ELECTION, MENU, DETAILS }
+enum Showing { NOTHING, ALERT, DISTRICT, RESEARCH, RIVAL, MERCS, ELECTION, MENU, DETAILS, TREE }
 
 const NOTICE_TIME := 3.0
 const NOTICE_WIDTH := 560.0
@@ -17,6 +17,8 @@ var notch := 0.0
 
 var _showing := Showing.NOTHING
 var _district := -1
+## The research project to show, or empty for the one that fits best.
+var _project := ""
 var _turn_ready_at := 0
 var _screen: FullScreen
 var _hud: Hud
@@ -69,9 +71,9 @@ func _notification(what: int) -> void:
 			_go_back()
 
 
-## Closes what is open. The details of a district lie over its strip.
+## Closes what is open. The screens of a district lie over its strip.
 func _go_back() -> void:
-	if _showing == Showing.DETAILS:
+	if _showing in [Showing.DETAILS, Showing.TREE]:
 		open_district(_district)
 	else:
 		close_sheet()
@@ -169,7 +171,14 @@ func open_details() -> void:
 	_open(Showing.DETAILS)
 
 
-func open_research() -> void:
+## The upgrades of the district that is open.
+func open_tree() -> void:
+	_open(Showing.TREE)
+
+
+## "project" is the one to show first, if it matters.
+func open_research(project := "") -> void:
+	_project = project
 	_open(Showing.RESEARCH)
 
 
@@ -256,7 +265,7 @@ func _open_alert_subject() -> void:
 
 func _open(what: Showing, keep_scroll := false) -> void:
 	_showing = what
-	if what not in [Showing.DISTRICT, Showing.DETAILS]:
+	if what not in [Showing.DISTRICT, Showing.DETAILS, Showing.TREE]:
 		_select(-1)
 	_fill(keep_scroll)
 	var on_map := what in [Showing.ALERT, Showing.DISTRICT]
@@ -381,11 +390,15 @@ func _fill(keep_scroll := false) -> void:
 		Showing.ALERT:
 			AlertStrip.fill(_strip, state, answer_alert, _open_alert_subject)
 		Showing.DISTRICT:
-			DistrictStrip.fill(_strip, state, state.districts[_district], act, open_details)
+			DistrictStrip.fill(
+				_strip, state, state.districts[_district], act, open_details, open_tree
+			)
 		Showing.DETAILS:
-			DistrictSheet.fill(_sheet, state, state.districts[_district], act)
+			DistrictSheet.fill(_sheet, state, state.districts[_district], act, open_tree)
+		Showing.TREE:
+			DistrictTree.fill(_sheet, state, state.districts[_district], act, open_research)
 		Showing.RESEARCH:
-			CorpSheets.research(_sheet, state, act)
+			ResearchSheet.fill(_sheet, state, act, _project)
 		Showing.RIVAL:
 			CorpSheets.rival(_sheet, state, act)
 		Showing.MERCS:

@@ -8,9 +8,15 @@ const NAME_SHARE := 1.5
 const OFFER_WIDTH := 90.0
 
 
-## "act" takes a Callable that makes a move. "open_details" opens the district on a full screen.
+## "act" takes a Callable that makes a move. "open_details" opens the district on a full screen, and
+## "open_tree" its upgrades.
 static func fill(
-	strip: Strip, state: GameState, district: District, act: Callable, open_details: Callable
+	strip: Strip,
+	state: GameState,
+	district: District,
+	act: Callable,
+	open_details: Callable,
+	open_tree: Callable
 ) -> void:
 	strip.add(_name_cell(state, district, open_details))
 	if district.is_vacant():
@@ -21,8 +27,7 @@ static func fill(
 	elif district.owner == GameState.PLAYER:
 		for tier in Rules.TIER_INCOME.size():
 			strip.add(_service(state, district, tier, act))
-		if district.level < Rules.MAX_LEVEL:
-			strip.add(_offer(DistrictSheet.upgrade_row.bind(state, district, act)))
+		strip.add(_upgrade(state, district, open_tree))
 		strip.add(_offer(DistrictSheet.campaign_row.bind(state, district, act)))
 	elif district.owner == GameState.RIVAL:
 		strip.add(_offer(DistrictSheet.stir_row.bind(state, district, act), true))
@@ -81,16 +86,22 @@ static func _name_cell(state: GameState, district: District, open_details: Calla
 
 static func _service(state: GameState, district: District, tier: int, act: Callable) -> ActionRow:
 	var chosen := tier == district.tier
+	var locked := tier > district.harshest_tier()
 	var move := Actions.set_tier.bind(state.player(), district, tier)
 	var cell := (
 		ActionRow
-		. new(district.tier_name(tier), act.bind(move, false), false, chosen, true)
+		. new(district.tier_name(tier), act.bind(move, false), locked, chosen, true)
 		. as_cell()
 	)
-	var ink := Look.ON_ACCENT if chosen else Look.text
+	var ink := Look.ON_ACCENT if chosen else (Look.quiet if locked else Look.text)
 	cell.content.add_child(_cell_name(cell.title, ink))
 	cell.content.add_child(_filler())
 	var figures := Look.row(4)
+	if locked:
+		for part in DistrictSheet.lock(tier, Look.SMALL):
+			figures.add_child(part)
+		cell.content.add_child(figures)
+		return cell
 	var income := Look.money(Economy.income(state, district, tier))
 	figures.add_child(Look.label(income, Look.SMALL, ink, Look.TEXT_BOLD))
 	figures.add_child(Look.space())
@@ -101,45 +112,67 @@ static func _service(state: GameState, district: District, tier: int, act: Calla
 	return cell
 
 
+## Opens the upgrade tree. Bright once the next level can be built.
+static func _upgrade(state: GameState, district: District, open_tree: Callable) -> ActionRow:
+	var row := DistrictSheet.tree_row(state, district, open_tree)
+	var can := Actions.can_upgrade(state, state.player(), district)
+	var cell := ActionRow.new(row.title, open_tree, false, false, true).as_cell()
+	var figure := row.price_words if row.price_words else "%d/%d" % [district.level, district.level]
+	_narrow(cell, row.about.icon, figure, can)
+	row.free()
+	return cell
+
+
 ## A move that costs something. Tapping it brings up what it does, with a button to go ahead.
 ## "make_row" makes that button. "figure" replaces the price on the strip.
 static func _offer(make_row: Callable, named := false, figure := "") -> ActionRow:
 	var row: ActionRow = make_row.call()
 	var cell := ActionRow.new(row.title, Callable(), false, false, true).as_cell()
 	var can := not row.button.disabled
-	var ink := Look.me if can else Look.quiet
-	var icon := TextureRect.new()
-	icon.texture = row.about.icon
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.custom_minimum_size = Vector2(40, 40)
-	icon.modulate = Icons.tint(icon.texture, ink)
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var price := Look.label(figure if figure else row.price_words, Look.SMALL, ink, Look.TEXT_BOLD)
-	row.free()
+	var price := figure if figure else row.price_words
 	if named:
+		var ink := Look.me if can else Look.quiet
+		var icon := _icon(row.about.icon, ink)
 		icon.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		cell.content.add_child(icon)
 		cell.content.add_child(_cell_name(cell.title, Look.text if can else Look.quiet))
 		cell.content.add_child(_filler())
+		cell.content.add_child(Look.label(price, Look.SMALL, ink, Look.TEXT_BOLD))
 	else:
-		cell.custom_minimum_size.x = OFFER_WIDTH
-		cell.size_flags_horizontal = Control.SIZE_FILL
-		cell.content.alignment = BoxContainer.ALIGNMENT_CENTER
-		cell.content.add_theme_constant_override("separation", 6)
-		price.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		cell.content.add_child(icon)
-		var name_label := Look.label(
-			cell.title, Look.SMALL, Look.text if can else Look.quiet, Look.DISPLAY
-		)
-		name_label.name = Strip.WIDE_ONLY
-		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		cell.content.add_child(name_label)
-	cell.content.add_child(price)
+		_narrow(cell, row.about.icon, price, can)
+	row.free()
 	cell.button.pressed.connect(
 		func() -> void: cell.get_tree().call_group(Fact.NOTES, "offer", cell, make_row.call())
 	)
 	return cell
+
+
+## Fills a small cell at the end of the strip.
+static func _narrow(cell: ActionRow, texture: Texture2D, figure: String, can: bool) -> void:
+	var ink := Look.me if can else Look.quiet
+	cell.custom_minimum_size.x = OFFER_WIDTH
+	cell.size_flags_horizontal = Control.SIZE_FILL
+	cell.content.alignment = BoxContainer.ALIGNMENT_CENTER
+	cell.content.add_theme_constant_override("separation", 6)
+	cell.content.add_child(_icon(texture, ink))
+	var title := Look.label(cell.title, Look.SMALL, Look.text if can else Look.quiet, Look.DISPLAY)
+	title.name = Strip.WIDE_ONLY
+	cell.content.add_child(title)
+	var price := Look.label(figure, Look.SMALL, ink, Look.TEXT_BOLD)
+	for words: Label in [title, price]:
+		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cell.content.add_child(price)
+
+
+static func _icon(texture: Texture2D, ink: Color) -> TextureRect:
+	var made := TextureRect.new()
+	made.texture = texture
+	made.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	made.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	made.custom_minimum_size = Vector2(40, 40)
+	made.modulate = Icons.tint(texture, ink)
+	made.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return made
 
 
 static func _cell_name(words: String, ink: Color) -> Label:

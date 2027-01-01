@@ -1,6 +1,6 @@
 extends SceneTree
 ## Renders the screens in _screens to build/screens/<name>.png. After --, a part such as 1/3 renders
-## every third screen, starting at the first.
+## every third screen, starting at the first. Names after it limit it to those screens.
 
 const OUTPUT := "res://build/screens/"
 const SAVE := "user://screenshot.save"
@@ -21,10 +21,14 @@ var _screens := {
 	"results": _open_results,
 	"district": func(main: Main) -> void: main.open_district(8),
 	"details": _open_details,
+	"upgrades": _open_upgrades,
+	"upgrades_branch": _open_upgrades.bind(7, "stacks 4"),
+	"upgrades_choice": _open_upgrades.bind(5, "staff 2", 1),
 	"offer": _open_offer,
 	"lot": func(main: Main) -> void: main.open_district(6),
 	"rival_district": func(main: Main) -> void: main.open_district(0),
 	"research": func(main: Main) -> void: main.open_research(),
+	"research_bridge": _open_bridge_research,
 	"for_sale": func(main: Main) -> void: main.open_district(4),
 	"menu": func(main: Main) -> void: main.open_menu(),
 	"note": _open_note,
@@ -55,6 +59,8 @@ func _capture_all() -> void:
 	SaveFile.settings = "user://screenshot_settings.cfg"
 	SaveFile.set_walkthrough_on(true)
 	var names := _screens.keys()
+	if arguments.size() > 1:
+		names = Array(arguments.slice(1))
 	_save += part[0]
 	# Skips drawing while a screen is set up and the map slides, which saves most of the time.
 	# Needs --fixed-fps, and must go if the game gets GPU particles.
@@ -135,6 +141,8 @@ func _busy_city() -> GameState:
 		district.level = changes[index][2]
 		district.tier = changes[index][3]
 		district.anger = changes[index][4]
+		if district.level >= Trees.FORK_LEVEL:
+			district.branch = Trees.BRANCHES[district.industry].keys()[0]
 		district.population = Economy.homes(district) * 4 / 5
 	state.player().science = 7
 	state.player().researching = "billing"
@@ -152,6 +160,26 @@ func _open_news(main: Main) -> void:
 func _open_results(main: Main) -> void:
 	main.state.alerts = main.state.alerts.slice(0, 1)
 	main.open_next_alert()
+
+
+## The upgrade tree of a district, with one building selected.
+func _open_upgrades(main: Main, index := 8, node := "", level := 0) -> void:
+	var district := main.state.districts[index]
+	if level:
+		district.level = level
+		district.branch = ""
+		main.state.player().cash = 120
+		main.state.player().materials = 20
+	main.open_district(index)
+	main.open_tree()
+	if node:
+		var view: TreeView = main._sheet.find_children("*", "TreeView", true, false)[0]
+		view.chosen.emit(node)
+
+
+func _open_bridge_research(main: Main) -> void:
+	_open_bridge(main)
+	main.open_research("infantry")
 
 
 func _open_details(main: Main) -> void:

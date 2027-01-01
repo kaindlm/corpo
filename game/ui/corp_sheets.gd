@@ -1,72 +1,12 @@
 class_name CorpSheets
 extends RefCounted
-## Fills a full screen with research, the rival or the menu.
-
-const TECH_ICONS := {
-	"billing": "bill",
-	"sedatives": "pill",
-	"concrete": "wall",
-	"apologies": "flowers",
-	"scabs": "robot",
-}
+## Fills a full screen with the rival or the menu, and makes the icon of a project.
 
 
-static func research(sheet: Sheet, state: GameState, act: Callable) -> void:
-	var player := state.player()
-	var made: int = Economy.production(state, player).science
-	var stock := "You make %d a quarter. A project is done once you have enough." % made
-	sheet.heading("Research", [Fact.new("science", str(player.science), "Science", stock)])
-	sheet.split()
-	for tech: String in Rules.TECHS:
-		if tech == Rules.TECHS.keys()[ceili(Rules.TECHS.size() / 2.0)]:
-			sheet.next_column()
-		var rule: Dictionary = Rules.TECHS[tech]
-		var owned := player.has_tech(tech)
-		var running := player.researching == tech
-		var can := Actions.can_research(player, tech)
-		var about: String = rule.effect
-		if owned:
-			about += " You own this."
-		elif running:
-			about += " You are working on it."
-		elif not can:
-			about += " Another project is running."
-		var row := (
-			ActionRow
-			. listed(
-				Fact.new(TECH_ICONS[tech], "", rule.name, about),
-				act.bind(Actions.research.bind(player, tech), false),
-				[tech_fact(tech, Look.text if can or running else Look.quiet)],
-				"",
-				not can
-			)
-			. refuse(Refusals.research(player, tech))
-		)
-		var color := Look.me if can or running else Look.quiet
-		var end := Look.row(8)
-		end.custom_minimum_size.x = 92
-		end.alignment = BoxContainer.ALIGNMENT_END
-		end.add_child(Look.picture("check" if owned else "science", color, 32))
-		if not owned:
-			var need := str(rule.science)
-			if running:
-				need = "%d/%d" % [mini(player.science, rule.science), rule.science]
-			end.add_child(Look.label(need, Look.BODY, color, Look.DISPLAY))
-		row.content.add_child(end)
-		sheet.add(row)
-
-
-## What a project does, as an icon and a figure.
+## A research project as an icon that explains it.
 static func tech_fact(tech: String, color := Look.text) -> Fact:
-	var parts := {
-		"billing": ["coin", Look.percent(Rules.BILLING_BONUS), "Income"],
-		"sedatives": ["anger", Look.change(-Rules.SEDATIVES_CALM), "Anger"],
-		"concrete": ["up", Look.percent(Rules.CONCRETE_DISCOUNT - 1), "Upgrade cost"],
-		"apologies": ["anger", Look.change(-Rules.APOLOGY_EXTRA), "Apology campaigns"],
-		"scabs": ["strike", "%d%%" % roundi(Rules.SCABS_INCOME * 100), "Income on strike"],
-	}
-	var part: Array = parts[tech]
-	return Fact.new(part[0], part[1], part[2], Rules.TECHS[tech].effect, color)
+	var rule: Dictionary = Trees.PROJECTS[tech]
+	return Fact.new(rule.icon, "", rule.name, rule.effect, color)
 
 
 static func rival(sheet: Sheet, state: GameState, act: Callable) -> void:

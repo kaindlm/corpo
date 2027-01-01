@@ -7,7 +7,9 @@ const BIG_ICON := 46
 const COLUMN := 86
 
 
-static func fill(sheet: Sheet, state: GameState, district: District, act: Callable) -> void:
+static func fill(
+	sheet: Sheet, state: GameState, district: District, act: Callable, open_tree: Callable
+) -> void:
 	var color := Look.me if district.owner == District.NOBODY else Look.owner_color(district.owner)
 	var speaker := "%s, resident" % Residents.resident(district)
 	var facts: Array[Fact] = [Fact.new("talk", "", speaker, Residents.thought(district))]
@@ -30,7 +32,7 @@ static func fill(sheet: Sheet, state: GameState, district: District, act: Callab
 	sheet.facts(traits(state, district))
 	_figures(sheet, state, district, color)
 	if district.owner == GameState.PLAYER:
-		_mine(sheet, state, district, act)
+		_mine(sheet, state, district, act, open_tree)
 	elif district.owner == GameState.RIVAL:
 		_theirs(sheet, state, district, act)
 	else:
@@ -151,7 +153,9 @@ static func _thresholds(worst: int) -> Control:
 	return marks
 
 
-static func _mine(sheet: Sheet, state: GameState, district: District, act: Callable) -> void:
+static func _mine(
+	sheet: Sheet, state: GameState, district: District, act: Callable, open_tree: Callable
+) -> void:
 	var services := Look.column(8)
 	var headings := Look.row(0)
 	headings.add_child(Look.space())
@@ -168,8 +172,7 @@ static func _mine(sheet: Sheet, state: GameState, district: District, act: Calla
 	services.add_child(headings)
 	for tier in Rules.TIER_INCOME.size():
 		services.add_child(_service(state, district, tier, act))
-	if district.level < Rules.MAX_LEVEL:
-		sheet.add(upgrade_row(state, district, act))
+	sheet.add(tree_row(state, district, open_tree))
 	sheet.add(campaign_row(state, district, act))
 	sheet.next_column()
 	sheet.add(services)
@@ -202,13 +205,19 @@ static func campaign_row(state: GameState, district: District, act: Callable) ->
 static func _service(state: GameState, district: District, tier: int, act: Callable) -> ActionRow:
 	var chosen := tier == district.tier
 	var move := Actions.set_tier.bind(state.player(), district, tier)
-	var row := ActionRow.new(district.tier_name(tier), act.bind(move, false), false, chosen)
+	var locked := tier > district.harshest_tier()
+	var row := ActionRow.new(district.tier_name(tier), act.bind(move, false), locked, chosen)
 	row.custom_minimum_size.y = Look.TOUCH
-	var ink := Look.ON_ACCENT if chosen else Look.text
+	var ink := Look.ON_ACCENT if chosen else (Look.quiet if locked else Look.text)
 	var edge := Control.new()
 	edge.custom_minimum_size.x = 20
 	row.content.add_child(edge)
 	row.content.add_child(Look.name_label(row.title, ink))
+	if locked:
+		for part in lock(tier, Look.BODY):
+			row.content.add_child(part)
+		row.content.add_child(Look.gap(ActionRow.SIDE))
+		return row
 	for words: String in [
 		Look.money(Economy.income(state, district, tier)),
 		Look.change(Economy.anger_change(state, district, tier))
@@ -220,7 +229,25 @@ static func _service(state: GameState, district: District, tier: int, act: Calla
 	return row
 
 
-static func upgrade_row(state: GameState, district: District, act: Callable) -> ActionRow:
+## Says which level opens a service.
+static func lock(tier: int, size: int) -> Array[Control]:
+	var level := "Level %d" % Rules.TIER_LEVEL[tier]
+	return [Look.picture("lock", Look.quiet, size), Look.label(level, size, Look.quiet)]
+
+
+## Opens the upgrade tree. It shows what the next level costs.
+static func tree_row(state: GameState, district: District, open_tree: Callable) -> ActionRow:
+	var figure := ""
+	if district.level < Rules.MAX_LEVEL:
+		figure = Look.money(Economy.upgrade_cost(state, state.player(), district))
+	var about := "Opens what this district can become."
+	return ActionRow.listed(Fact.new("up", "", "Upgrade", about), open_tree, [], figure)
+
+
+## Raises the district by a level. "branch" only matters while it has none.
+static func upgrade_row(
+	state: GameState, district: District, branch: String, act: Callable
+) -> ActionRow:
 	var player := state.player()
 	var can := Actions.can_upgrade(state, player, district)
 	var materials := Economy.upgrade_materials(player, district)
@@ -232,18 +259,13 @@ static func upgrade_row(state: GameState, district: District, act: Callable) -> 
 		about += " You don't have enough materials."
 	elif not can:
 		about += " You can't afford it yet."
-	var gain := Look.money_change(_upgrade_gain(state, district))
+	var gain := Look.money_change(_upgrade_gain(state, district, branch))
 	var stock := "Materials the upgrade uses up."
 	return (
 		ActionRow
 		. listed(
 			Fact.new("up", "", "Upgrade", about),
-			act.bind(
-				Actions.upgrade.bind(
-					state, player, district, Trees.BRANCHES[district.industry].keys()[0]
-				),
-				true
-			),
+			act.bind(Actions.upgrade.bind(state, player, district, branch), true),
 			[
 				Fact.new(
 					"coin",
@@ -404,9 +426,10 @@ static func _big(
 	)
 
 
-static func _upgrade_gain(state: GameState, district: District) -> int:
+static func _upgrade_gain(state: GameState, district: District, branch: String) -> int:
 	var before := district.to_data()
 	var now := Economy.corp_income(state, state.player())
+	district.next_branch = branch
 	district.upgrade()
 	var then := Economy.corp_income(state, state.player())
 	for field: String in before:
