@@ -4,32 +4,39 @@ extends RefCounted
 
 
 static func can_hire_team(corp: Corp) -> bool:
-	return corp.team_level == 0 and corp.cash >= Rules.TEAM_COST
+	return (
+		corp.team_level == 0
+		and corp.training_left == 0
+		and corp.cash >= Rules.TEAM_COST
+		and corp.materials >= Rules.TEAM_MATERIALS
+	)
 
 
 static func hire_team(corp: Corp) -> bool:
 	if not can_hire_team(corp):
 		return false
 	corp.cash -= Rules.TEAM_COST
-	corp.team_level = 1
+	corp.materials -= Rules.TEAM_MATERIALS
+	corp.training_left = Rules.HIRE_TIME
 	return true
 
 
-static func can_train_team(corp: Corp) -> bool:
+static func can_train_team(state: GameState, corp: Corp) -> bool:
 	return (
 		corp.team_level > 0
-		and corp.team_level < Rules.MAX_TEAM_LEVEL
-		and corp.cash >= Rules.TRAIN_COST
+		and corp.training_left == 0
+		and corp.team_level < Economy.top_team_level(state, corp)
+		and corp.cash >= Economy.train_cost(state, corp)
 		and corp.materials >= Rules.TRAIN_MATERIALS
 	)
 
 
-static func train_team(corp: Corp) -> bool:
-	if not can_train_team(corp):
+static func train_team(state: GameState, corp: Corp) -> bool:
+	if not can_train_team(state, corp):
 		return false
-	corp.cash -= Rules.TRAIN_COST
+	corp.cash -= Economy.train_cost(state, corp)
 	corp.materials -= Rules.TRAIN_MATERIALS
-	corp.team_level += 1
+	corp.training_left = Rules.TRAIN_TIME
 	return true
 
 
@@ -60,7 +67,7 @@ static func declare_war(state: GameState, corp: Corp, aim: String, target: Distr
 	if aim == "votes" and Elections.next_turn(state.turn) == 0:
 		return false
 	corp.cash -= Rules.WAR_COST
-	corp.schemed = true
+	corp.schemes += 1
 	state.war = {
 		"attacker": corp.index,
 		"aim": aim,

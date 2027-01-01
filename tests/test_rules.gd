@@ -84,7 +84,7 @@ func test_a_vacant_lot_needs_an_industry() -> void:
 func test_nobody_can_run_a_district_they_do_not_own() -> void:
 	_state.player().cash = 500
 	assert_false(Actions.set_tier(_state.player(), _theirs(), 3))
-	assert_false(Actions.upgrade(_state.player(), _theirs()))
+	assert_false(Actions.upgrade(_state, _state.player(), _theirs(), "robots"))
 	assert_false(Actions.campaign(_state.player(), _theirs()))
 	assert_false(Actions.buy(_state, _state.player(), _theirs()))
 	assert_eq(_state.player().cash, 500)
@@ -92,11 +92,17 @@ func test_nobody_can_run_a_district_they_do_not_own() -> void:
 
 func test_upgrades_stop_at_the_top_level() -> void:
 	_state.player().cash = 1000
-	_state.player().materials = 50
-	assert_true(Actions.upgrade(_state.player(), _mine()))
-	assert_true(Actions.upgrade(_state.player(), _mine()))
-	assert_false(Actions.upgrade(_state.player(), _mine()))
-	assert_eq(_mine().level, Rules.MAX_LEVEL)
+	_state.player().influence = 50
+	_state.player().techs.append(Trees.BRANCHES.media.ads.needs)
+	# One more district's worth of power than it starts with.
+	_state.districts[6].owner = GameState.PLAYER
+	_state.districts[6].industry = "power"
+	for level in range(2, Rules.MAX_LEVEL + 1):
+		assert_true(Actions.upgrade(_state, _state.player(), _mine(), "ads"))
+		while _mine().building:
+			Works.advance(_state)
+		assert_eq(_mine().level, level)
+	assert_false(Actions.upgrade(_state, _state.player(), _mine(), "ads"))
 
 
 func test_one_campaign_a_turn_in_each_district() -> void:
@@ -106,17 +112,20 @@ func test_one_campaign_a_turn_in_each_district() -> void:
 	assert_false(Actions.campaign(_state.player(), _mine()))
 
 
-func test_research_finishes_when_there_is_enough_science() -> void:
+func test_research_is_paid_at_the_start_and_takes_time() -> void:
 	var player := _state.player()
-	player.science = Rules.TECHS.billing.science - 2
-	assert_true(Actions.research(_state.player(), "billing"))
-	assert_false(Actions.research(_state.player(), "concrete"), "one project at a time")
-	TurnRunner.end_turn(_state)
-	assert_false(player.has_tech("billing"))
-	_state.alerts.clear()
-	TurnRunner.end_turn(_state)
-	assert_true(player.has_tech("billing"))
+	player.techs.append("profiles")
+	var costs: int = Rules.TECHS.billing.science
+	player.science = costs - 2
+	var cash := player.cash
+	assert_true(Actions.research(player, "billing"))
+	assert_eq(player.cash, cash - 2 * Rules.SCIENCE_PRICE, "cash buys what is missing")
 	assert_eq(player.science, 0)
+	assert_false(Actions.research(player, "concrete"), "one project at a time")
+	for i in Costs.research_time("billing"):
+		assert_false(player.has_tech("billing"))
+		Works.advance(_state)
+	assert_true(player.has_tech("billing"))
 
 
 func test_schemes_are_once_a_turn_and_stop_for_a_truce() -> void:
@@ -124,9 +133,9 @@ func test_schemes_are_once_a_turn_and_stop_for_a_truce() -> void:
 	player.cash = 1000
 	assert_ne(Actions.stir(_state, player, _theirs()), "")
 	assert_eq(Actions.stir(_state, player, _theirs()), "", "already used")
-	player.schemed = false
+	player.schemes = 0
 	assert_true(Actions.make_truce(_state, player))
-	player.schemed = false
+	player.schemes = 0
 	assert_eq(Actions.stir(_state, player, _theirs()), "", "truce")
 	assert_eq(Actions.stir(_state, _state.rival(), _mine()), "", "truce holds for both")
 
@@ -152,7 +161,7 @@ func test_stealing_only_takes_what_the_rival_has() -> void:
 	_state.rival().techs.append("concrete")
 	var result := "caught"
 	while result == "caught":
-		player.schemed = false
+		player.schemes = 0
 		result = Actions.steal(_state, player)
 	assert_eq(result, "concrete")
 	assert_true(player.has_tech("concrete"))

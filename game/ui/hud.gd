@@ -9,16 +9,18 @@ signal rival_pressed
 signal mercs_pressed
 signal election_pressed
 signal turn_pressed
+signal recap_pressed
 
 const SPACE := 10.0
 const TURN_SIZE := Vector2(224, 92)
 ## How far the dark fade behind the figures reaches.
 const FADE := 130.0
-const TAB_WIDTH := 96.0
-const TAB_ICON := 50
+const TAB_WIDTH := 106.0
+const TAB_ICON := 42
 
 var _figures := Look.row(0)
 var _tabs := Look.column(0)
+var _tabs_plate := Panel.new()
 var _turn: Button
 var _safe := Rect2()
 var _labels: Array[MapLabel] = []
@@ -33,6 +35,10 @@ func _init() -> void:
 		add_child(label)
 	add_child(_fade())
 	add_child(_figures)
+	var frame := Frame.new(Look.line, Color(Look.panel, 0.85))
+	_tabs_plate.add_theme_stylebox_override("panel", frame)
+	_tabs_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_tabs_plate)
 	add_child(_tabs)
 	_build_tabs()
 
@@ -51,6 +57,8 @@ func show_state(state: GameState) -> void:
 	var clock := Fact.new(
 		"calendar", quarter, "Quarter %d of %d" % [state.turn, Rules.LAST_TURN], ending
 	)
+	if state.recap:
+		clock.pressed.connect(func() -> void: recap_pressed.emit())
 	_figures.add_child(clock)
 	var menu := Button.new()
 	menu.icon = Look.icon("menu")
@@ -71,18 +79,22 @@ func show_state(state: GameState) -> void:
 
 ## The main button works through the alerts and then ends the turn. It is away while a decision
 ## is open.
-func show_turn(state: GameState, reading_alert: bool) -> void:
+func show_turn(state: GameState, reading_alert: bool, reading_recap := false) -> void:
 	if _turn:
 		_turn.queue_free()
-	_turn = Look.button(turn_words(state, reading_alert), _press_turn, true)
+	_turn = Look.button(
+		"Done" if reading_recap and not reading_alert else turn_words(state, reading_alert),
+		_press_turn,
+		true
+	)
 	# These buttons lie on the map, and a tap that also reached it would close the panel again.
 	_turn.mouse_filter = Control.MOUSE_FILTER_STOP
 	_turn.visible = not (reading_alert and state.alerts[0].has("options"))
 	add_child(_turn)
 	_place_turn()
 	var results: Dictionary = {}
-	if reading_alert and state.alerts[0].has("earned"):
-		results = state.alerts[0].earned.districts
+	if reading_recap:
+		results = state.recap.earned.districts
 	for i in _labels.size():
 		var district := state.districts[i]
 		if results.has(i):
@@ -116,7 +128,9 @@ func fit_screen(safe: Rect2) -> void:
 	_safe = safe
 	_figures.position = Vector2(safe.position.x + Look.EDGE - 6, safe.position.y)
 	_figures.size = Vector2(safe.size.x - Look.EDGE * 2 + 6, Look.TOUCH)
-	_tabs.position = Vector2(safe.position.x + Look.EDGE - 2, top_height())
+	_tabs.position = Vector2(safe.position.x + Look.EDGE, top_height())
+	_tabs_plate.position = _tabs.position
+	_tabs_plate.size = Vector2(TAB_WIDTH, Look.TOUCH * _tabs.get_child_count())
 	_place_turn()
 
 

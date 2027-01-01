@@ -28,7 +28,9 @@ var _screens := {
 	"for_sale": func(main: Main) -> void: main.open_district(4),
 	"menu": func(main: Main) -> void: main.open_menu(),
 	"note": _open_note,
-	"warning": _open_warning,
+	"leader": _open_leader,
+	"captain": _open_captain,
+	"building": _open_building,
 	"bridge": _open_bridge,
 	"mercs": _open_mercs,
 	"war": _open_war,
@@ -138,9 +140,21 @@ func _busy_city() -> GameState:
 	state.player().science = 7
 	state.player().researching = "billing"
 	state.districts[8].drift = -3
-	state.alerts = [Alerts.report(state, [0, 21, 14, 0, 0, 12, 0, 16, 12])]
-	state.alerts[0].facts = Alerts.report_facts(state, 7000)
-	state.alerts.append_array(Alerts.warnings(state))
+	state.player().research_left = 2
+	state.districts[7].building = 1
+	state.districts[8].leader.experience = 11
+	state.districts[8].leader.learn("corners")
+	var lines: Array[Dictionary] = [
+		Recap.done(GameState.PLAYER, "level", state.districts[8].title(), "Level 2", 8),
+		Recap.rank_up(state.districts[8].leader, 8),
+		Recap.done(GameState.RIVAL, "level", state.districts[0].title(), "Level 2", 0),
+		Recap.board(state, true, 102, 85),
+		Recap.income_level(state.districts[8], 1),
+	]
+	lines.append_array(Recap.warnings(state))
+	state.recap = Recap.write(state, lines, [0, 21, 14, 0, 0, 12, 0, 16, 12])
+	state.recap.facts = Recap.totals(state)
+	state.alerts = [state.recap]
 	return state
 
 
@@ -185,11 +199,18 @@ func _open_note(main: Main) -> void:
 	facts[0].pressed.emit()
 
 
-func _open_warning(main: Main) -> void:
-	main.state.alerts = Alerts.warnings(main.state).slice(0, 1)
-	main.state.alerts.append(Alerts.board(main.state, true, 102, 85))
-	main.state.alerts.reverse()
-	main.open_next_alert()
+func _open_leader(main: Main) -> void:
+	main.open_district(8)
+	main.open_leader()
+
+
+func _open_captain(main: Main) -> void:
+	_open_mercs(main)
+	main.open_captain()
+
+
+func _open_building(main: Main) -> void:
+	main.open_district(7)
 
 
 func _open_bridge(main: Main) -> void:
@@ -200,6 +221,8 @@ func _open_bridge(main: Main) -> void:
 func _open_mercs(main: Main) -> void:
 	main.state.player().team_level = 2
 	main.state.rival().team_level = 1
+	main.state.player().captain = Leader.appoint("captain", 0)
+	main.state.player().captain.experience = 5
 	main.open_mercs()
 
 

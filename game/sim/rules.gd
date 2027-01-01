@@ -17,17 +17,40 @@ const GRUDGE_TURNS := 5
 
 const START_CASH := 60
 const START_ANGER := 20
-const MAX_LEVEL := 3
-const LEVEL_INCOME: Array[float] = [0.0, 1.0, 1.7, 2.5]
+const MAX_LEVEL := 4
+const LEVEL_INCOME: Array[float] = [0.0, 1.0, 1.7, 2.5, 3.2]
 const TIER_INCOME: Array[float] = [1.0, 1.35, 1.75, 2.3]
 const TIER_ANGER: Array[int] = [-7, 1, 7, 14]
-const UPGRADE_COST: Array[int] = [0, 50, 90]
+## The level a district needs for each tier.
+const TIER_LEVEL: Array[int] = [1, 1, 2, 3]
+const UPGRADE_COST: Array[int] = [0, 50, 90, 160]
+## The next three start at level 1 too. Upgrades need one resource, by industry, besides cash.
+const UPGRADE_MATERIALS: Array[int] = [0, 8, 16, 26]
+const UPGRADE_UNITS: Array[int] = [0, 4, 8, 12]
+const UPGRADE_TIME: Array[int] = [0, 2, 2, 3]
+const UPGRADE_RESOURCE := {
+	"power": "materials",
+	"factory": "materials",
+	"clinic": "science",
+	"housing": "materials",
+	"media": "influence",
+	"security": "materials",
+}
+const BUILD_TIME := 2
+## By the step of a project in its tree.
+const RESEARCH_TIME: Array[int] = [2, 2, 3]
+## What each missing point of science costs when a project starts.
+const SCIENCE_PRICE := 8
+const TRAIN_TIME := 2
+const HIRE_TIME := 1
 const LOT_COST := 40
 const VALUE_PER_INCOME := 6
 ## Each district a corp already owns makes the next one this much dearer.
 const EXPANSION_PREMIUM := 0.25
 
-const CAMPAIGN_COST: Array[int] = [0, 15, 26, 40]
+const CAMPAIGN_COST: Array[int] = [0, 10, 18, 28, 38]
+## For each level of the district.
+const CAMPAIGN_INFLUENCE := 1
 const CAMPAIGN_CALM := 15
 
 const STIR_COST := 20
@@ -36,13 +59,15 @@ const STIR_ANGER := 25
 const STIR_CHANCE := 0.9
 const STEAL_COST := 25
 const STEAL_CHANCE := 0.5
+const BEST_ODDS := 0.95
+const SCHEMES := 1
 const CAUGHT_ANGER := 6
 const TRUCE_COST := 30
 const TRUCE_TURNS := 4
 const FORCED_SALE_PRICE := 1.8
 
 ## Quarter: income per quarter the board expects by then.
-const BOARD_TARGETS := {4: 35, 8: 55, 12: 80, 16: 110, 20: 140}
+const BOARD_TARGETS := {4: 30, 8: 45, 12: 65, 16: 90, 20: 115}
 const BOARD_BONUS := 30
 const BOARD_PATIENCE := 3
 
@@ -52,6 +77,7 @@ const SMOG_ANGER := 2
 const MEDIA_CALM := 1
 
 const TEAM_COST := 25
+const TEAM_MATERIALS := 3
 const TEAM_UPKEEP := 4
 const TRAIN_COST := 25
 const TRAIN_MATERIALS := 5
@@ -62,6 +88,14 @@ const PLAN_NAMES := {"press": "Press", "raid": "Raid", "guard": "Guard"}
 const GUARD_SECURITY := 15
 const PRESS_ANGER := 1
 const RAID_CASH := 8
+
+## What leaders and captains learn from each quarter. See Leader.
+const CALM_EXPERIENCE := 1
+const UPGRADE_EXPERIENCE := 2
+const PEACE_EXPERIENCE := 1
+const WAR_EXPERIENCE := 3
+const TRAIN_EXPERIENCE := 2
+const VICTORY_EXPERIENCE := 5
 
 const WAR_AIMS: Array[String] = ["district", "money", "votes"]
 const WAR_COST := 20
@@ -89,12 +123,12 @@ const START_INFLUENCE := 4
 const BASE_INFLUENCE := 2
 const MEDIA_INFLUENCE := 1
 const START_MATERIALS := 6
-const BASE_SCIENCE := 1
+const START_SCIENCE := 10
+const BASE_SCIENCE := 2
 const BASE_MATERIALS := 2
 const CLINIC_SCIENCE := 2
 const FACTORY_MATERIALS := 2
 const BUILD_MATERIALS := 4
-const UPGRADE_MATERIALS: Array[int] = [0, 5, 10]
 
 ## Every level of a district that isn't a power district uses 1 power.
 const BASE_POWER := 4
@@ -171,38 +205,7 @@ const INDUSTRIES := {
 	},
 }
 
-const TECHS := {
-	"billing":
-	{
-		"name": "Predictive billing",
-		"science": 16,
-		"effect": "All your districts earn 15% more. Customers are charged before they decide.",
-	},
-	"sedatives":
-	{
-		"name": "Ad-funded sedatives",
-		"science": 16,
-		"effect": "Anger falls by 2 more each quarter in all your districts.",
-	},
-	"concrete":
-	{
-		"name": "Optimistic concrete",
-		"science": 10,
-		"effect": "Upgrades cost 25% less. The safety margin was mostly margin.",
-	},
-	"apologies":
-	{
-		"name": "Automated apologies",
-		"science": 10,
-		"effect": "Apology campaigns calm 10 more anger. Nobody has to mean it.",
-	},
-	"scabs":
-	{
-		"name": "Android strikebreakers",
-		"science": 14,
-		"effect": "Districts on strike still earn half.",
-	},
-}
+const TECHS := Trees.PROJECTS
 const BILLING_BONUS := 0.15
 const SEDATIVES_CALM := 2
 const CONCRETE_DISCOUNT := 0.75

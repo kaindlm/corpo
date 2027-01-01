@@ -77,11 +77,14 @@ func test_the_first_quarter_is_done_step_by_step() -> void:
 		assert_eq(_line(), "", "full screens are free of her")
 		_main.close_sheet()
 		assert_eq(_line(), "lab", "the lab still has nothing to do")
-		Actions.research(_main.state.player(), "billing")
+		Actions.research(_main.state.player(), "concrete")
 		_main.close_sheet()
 		assert_eq(_line(), "end")
 		_end_turn()
 		assert_eq(_main.state.turn, 2)
+		assert_eq(_line(), "recap")
+		_main.press_turn()
+		assert_does_not_have(_main.state.lessons, "recap")
 		for step in PLANNED:
 			assert_does_not_have(_main.state.lessons, step)
 
@@ -311,3 +314,52 @@ func test_a_game_saved_without_it_still_loads() -> void:
 	var data := GameState.start("lagoon", 1).to_data()
 	data.erase("lessons")
 	assert_true(GameState.from_data(data).lessons.is_empty())
+
+
+func test_an_upgrade_is_explained_from_start_to_end() -> void:
+	_begin()
+	_jump(2, ["upgrade", "branch", "wait", "level"] as Array[String])
+	var player := _main.state.player()
+	var home := _main.state.districts[8]
+	player.cash = 5000
+	player.materials = 500
+	player.influence = 500
+	player.science = 500
+	_main.close_sheet()
+	assert_eq(_line(), "upgrade")
+	_main.open_district(8)
+	_skip()
+	assert_eq(_line(), "branch")
+	assert_eq(_main._lit().size(), 1)
+	_main.close_sheet()
+	assert_eq(_line(), "", "it waits for a district to be open")
+	home.building = 2
+	_main.close_sheet()
+	assert_eq(_line(), "wait")
+	_skip()
+	assert_eq(_line(), "")
+	home.building = 0
+	home.level = 2
+	_main.close_sheet()
+	assert_eq(_line(), "level")
+	_skip()
+	assert_true(_main.state.lessons.is_empty())
+
+
+func test_a_skill_to_spend_comes_up_until_it_is_looked_at() -> void:
+	_begin()
+	_jump(9, ["leader", "captain"] as Array[String])
+	assert_eq(_line(), "")
+	var home := _main.state.districts[8]
+	home.leader.experience = Leader.needed(2)
+	_main.close_sheet()
+	assert_eq(_line(), "leader")
+	_main.open_district(8)
+	_main.open_leader()
+	var captain := Leader.appoint("captain", 0)
+	captain.experience = Leader.needed(2)
+	_main.state.player().captain = captain
+	_main.close_sheet()
+	assert_eq(_line(), "captain")
+	_main.open_captain()
+	assert_true(_main.state.lessons.is_empty())

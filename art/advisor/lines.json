@@ -1,6 +1,8 @@
 {
 	"cash": {"words": "We can’t afford that."},
 	"materials": {"words": "We need more materials."},
+	"science": {"words": "We need more science."},
+	"influence": {"words": "We need more influence."},
 	"schemed": {"words": "One scheme per quarter. Legal insists."},
 	"truce": {"words": "We signed a truce."},
 	"no_team": {"words": "We have no mercs."},
@@ -23,6 +25,12 @@
 	"war": {"words": "We’re at war. Give the mercs a plan."},
 	"protest": {"words": "They’re protesting. We could apologize."},
 	"upgrade": {"words": "We can afford an upgrade."},
+	"recap": {"words": "Here’s what happened last quarter."},
+	"wait": {"words": "It takes a few quarters to finish."},
+	"branch": {"words": "The first upgrade sets its path for good."},
+	"level": {"words": "Each new level opens another service."},
+	"leader": {"words": "This leader is ready for a new skill."},
+	"captain": {"words": "Our captain is ready for a new skill."},
 	"rival": {"words": "See what the other side is up to."},
 	"mercs": {"words": "Hire mercs here, before a war."},
 	"election": {"words": "An election is next. Buy some votes."}

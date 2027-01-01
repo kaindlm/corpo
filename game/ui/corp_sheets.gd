@@ -14,7 +14,7 @@ const TECH_ICONS := {
 static func research(sheet: Sheet, state: GameState, act: Callable) -> void:
 	var player := state.player()
 	var made: int = Economy.production(state, player).science
-	var stock := "You make %d a quarter. A project is done once you have enough." % made
+	var stock := "Pays for projects when they start. You make %d a quarter." % made
 	sheet.heading("Research", [Fact.new("science", str(player.science), "Science", stock)])
 	sheet.split()
 	for tech: String in Rules.TECHS:
@@ -46,11 +46,13 @@ static func research(sheet: Sheet, state: GameState, act: Callable) -> void:
 		var end := Look.row(8)
 		end.custom_minimum_size.x = 92
 		end.alignment = BoxContainer.ALIGNMENT_END
-		end.add_child(Look.picture("check" if owned else "science", color, 32))
+		end.add_child(
+			Look.picture("check" if owned else "time" if running else "science", color, 32)
+		)
 		if not owned:
 			var need := str(rule.science)
 			if running:
-				need = "%d/%d" % [mini(player.science, rule.science), rule.science]
+				need = str(player.research_left)
 			end.add_child(Look.label(need, Look.BODY, color, Look.DISPLAY))
 		row.content.add_child(end)
 		sheet.add(row)
@@ -100,7 +102,7 @@ static func rival(sheet: Sheet, state: GameState, act: Callable) -> void:
 				[
 					Fact.new(
 						"dice",
-						"%d%%" % roundi(Rules.STEAL_CHANCE * 100),
+						"%d%%" % roundi(Economy.steal_odds(state, player) * 100),
 						"Chance",
 						"How often it works."
 					),

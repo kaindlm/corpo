@@ -7,12 +7,9 @@ const TEXT_SHARE := {2: 0.5, 3: 0.4}
 const CHOICE_ICON := 30
 
 
-## "answer" takes the number of the chosen option. "open" shows what the alert is about.
-static func fill(strip: Strip, state: GameState, answer: Callable, open: Callable) -> void:
+## "answer" takes the number of the chosen option.
+static func fill(strip: Strip, state: GameState, answer: Callable) -> void:
 	var alert := state.alerts[0]
-	if alert.has("earned"):
-		_totals(strip, state, alert)
-		return
 	var words := _words(alert)
 	strip.add(words)
 	if alert.has("options"):
@@ -20,20 +17,10 @@ static func fill(strip: Strip, state: GameState, answer: Callable, open: Callabl
 		_choices(strip, state, alert, answer)
 		return
 	var facts: Array = _facts(alert)
-	if alert.has("tech"):
-		facts.append(CorpSheets.tech_fact(alert.tech))
 	for fact: Fact in facts:
 		fact.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		strip.add(fact)
 	strip.add(Look.gap(10))
-	if alert.has("goto"):
-		var place: String = str(alert.goto)
-		if alert.goto is int:
-			place = state.districts[alert.goto].title()
-		var button := Look.button("Open " + place, open)
-		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		button.custom_minimum_size.x = button.get_child(0).get_combined_minimum_size().x + 40
-		strip.add(Strip.padded(button))
 
 
 static func _words(alert: Dictionary) -> Control:
@@ -51,34 +38,6 @@ static func _words(alert: Dictionary) -> Control:
 
 static func _facts(alert: Dictionary) -> Array:
 	return alert.get("facts", []).map(func(parts: Array) -> Fact: return Fact.from_list(parts))
-
-
-## What each district made shows on the map, so only the totals are left for the strip.
-static func _totals(strip: Strip, state: GameState, alert: Dictionary) -> void:
-	strip.slim()
-	var mine: Dictionary = alert.earned.districts
-	var total: int = mine.values().reduce(func(a: int, b: int) -> int: return a + b, 0)
-	strip.add(Look.gap(Strip.PADDING))
-	for side: Array in [
-		[state.player().title(), total, Look.me],
-		[state.rival().title(), alert.earned.rival, Look.them]
-	]:
-		# The first word of a corp's name is enough here.
-		var corp: String = side[0]
-		var name_label := Look.label(_short(corp), Look.SMALL, side[2], Look.DISPLAY)
-		strip.add(name_label)
-		strip.add(Look.gap(8))
-		strip.add(Look.label(Look.money(side[1]), Look.TITLE, side[2], Look.DISPLAY_BOLD))
-		strip.add(Look.gap(20))
-	strip.add(Look.space())
-	for fact: Fact in _facts(alert):
-		strip.add(fact)
-	strip.add(Look.gap(6))
-
-
-## "Ninth Bridge Robotics" without its last word.
-static func _short(corp: String) -> String:
-	return corp.substr(0, corp.rfind(" ")) if " " in corp else corp
 
 
 static func _choices(strip: Strip, state: GameState, alert: Dictionary, answer: Callable) -> void:

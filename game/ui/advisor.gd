@@ -12,6 +12,8 @@ const VOICE := "res://assets/advisor/voice/%s.ogg"
 const LINES := {
 	"cash": "We can’t afford that.",
 	"materials": "We need more materials.",
+	"science": "We need more science.",
+	"influence": "We need more influence.",
 	"schemed": "One scheme per quarter. Legal insists.",
 	"truce": "We signed a truce.",
 	"no_team": "We have no mercs.",
@@ -34,11 +36,17 @@ const LINES := {
 	"war": "We’re at war. Give the mercs a plan.",
 	"protest": "They’re protesting. We could apologize.",
 	"upgrade": "We can afford an upgrade.",
+	"recap": "Here’s what happened last quarter.",
+	"wait": "It takes a few quarters to finish.",
+	"branch": "The first upgrade sets its path for good.",
+	"level": "Each new level opens another service.",
+	"leader": "This leader is ready for a new skill.",
+	"captain": "Our captain is ready for a new skill.",
 	"rival": "See what the other side is up to.",
 	"mercs": "Hire mercs here, before a war.",
 	"election": "An election is next. Buy some votes.",
 }
-const SHORTAGES: Array[String] = ["cash", "materials", "power"]
+const SHORTAGES: Array[String] = ["cash", "materials", "science", "influence", "power"]
 const TINTS := {"lagoon": Color(1.0, 0.2, 0.5), "bridge": Color(0.1, 0.65, 1.0)}
 const FACE := Vector2(278, 226)
 const WORDS_HEIGHT := 86.0
@@ -51,6 +59,8 @@ const LAST_LOOK := 1.2
 const MOODS := {
 	"cash": "warn",
 	"materials": "warn",
+	"science": "warn",
+	"influence": "warn",
 	"power": "warn",
 	"mercs": "warn",
 	"protest": "warn",
@@ -67,6 +77,10 @@ const MOODS := {
 	"goal": "pleased",
 	"end": "pleased",
 	"upgrade": "pleased",
+	"level": "pleased",
+	"leader": "pleased",
+	"captain": "pleased",
+	"branch": "idea",
 }
 
 var line := ""
