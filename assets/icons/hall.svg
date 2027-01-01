@@ -1,24 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="-2 -2 52 52" stroke-linejoin="round" stroke-linecap="round">
-<path d="M24 9V2" fill="none" stroke="#080a0e" stroke-width="7.0"/>
-<path d="M24 2h8v5h-8z" fill="#080a0e" stroke="#080a0e" stroke-width="4.4"/>
-<path d="M13 19a11 11 0 0 1 22 0z" fill="#080a0e" stroke="#080a0e" stroke-width="4.4"/>
-<path d="M24 8a11 11 0 0 1 11 11H24z" fill="#080a0e" stroke="#080a0e" stroke-width="4.4"/>
-<path d="M5 18h38v5h-38z" fill="#080a0e" stroke="#080a0e" stroke-width="4.4"/>
-<path d="M8 23h32v16h-32z" fill="#080a0e" stroke="#080a0e" stroke-width="4.4"/>
-<path d="M9 23h4.5v16h-4.5z" fill="#080a0e" stroke="#080a0e" stroke-width="4.4"/>
-<path d="M17.5 23h4.5v16h-4.5z" fill="#080a0e" stroke="#080a0e" stroke-width="4.4"/>
-<path d="M26 23h4.5v16h-4.5z" fill="#080a0e" stroke="#080a0e" stroke-width="4.4"/>
-<path d="M34.5 23h4.5v16h-4.5z" fill="#080a0e" stroke="#080a0e" stroke-width="4.4"/>
-<path d="M3 39h42v6h-42z" fill="#080a0e" stroke="#080a0e" stroke-width="4.4"/>
-<path d="M24 9V2" fill="none" stroke="#aab7c0" stroke-width="2.6"/>
-<path d="M24 2h8v5h-8z" fill="#a87bf0"/>
-<path d="M13 19a11 11 0 0 1 22 0z" fill="#2fd0c0"/>
-<path d="M24 8a11 11 0 0 1 11 11H24z" fill="#16877f"/>
-<path d="M5 18h38v5h-38z" fill="#ffffff"/>
-<path d="M8 23h32v16h-32z" fill="#74838f"/>
-<path d="M9 23h4.5v16h-4.5z" fill="#dfe7ec"/>
-<path d="M17.5 23h4.5v16h-4.5z" fill="#dfe7ec"/>
-<path d="M26 23h4.5v16h-4.5z" fill="#dfe7ec"/>
-<path d="M34.5 23h4.5v16h-4.5z" fill="#dfe7ec"/>
-<path d="M3 39h42v6h-42z" fill="#aab7c0"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-linejoin="miter" stroke-miterlimit="3">
+<path d="M24 10V3M10 18l7-8h14l7 8" stroke-width="2.4"/>
+<path d="M24 2h9v5h-9z" fill="#fff" stroke="none"/>
+<path d="M4 18h40v5H4zM4 39h40v5H4z" stroke-width="2.4"/>
+<path d="M8 23h5v16h-5zM17 23h5v16h-5zM26 23h5v16h-5zM35 23h5v16h-5z" stroke-width="2.4" fill="#fff" fill-opacity="0.2"/>
 </svg>
