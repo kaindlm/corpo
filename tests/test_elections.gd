@@ -12,7 +12,9 @@ func before_each() -> void:
 
 
 func _has_alert(words: String) -> bool:
-	return _state.alerts.any(func(a: Dictionary) -> bool: return words in a.title)
+	return _state.recap.recap.any(
+		func(l: Dictionary) -> bool: return words in l.name + " " + l.result
+	)
 
 
 func test_media_makes_influence() -> void:
@@ -82,7 +84,7 @@ func test_the_player_is_told_before_and_after() -> void:
 	assert_true(_has_alert("Election"))
 	_state.alerts.clear()
 	TurnRunner.end_turn(_state)
-	assert_true(_has_alert("won city hall"))
+	assert_true(_has_alert("City hall"))
 
 
 func test_the_rival_pledges_influence() -> void:

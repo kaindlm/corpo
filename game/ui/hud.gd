@@ -1,7 +1,7 @@
 class_name Hud
 extends Control
-## What stays on screen: the bar at the top, the buttons on the left, the main button at the bottom
-## right, and the labels on the map.
+## What stays on screen: a row of figures at the top, the buttons on the left, the main button at
+## the bottom right, and the labels on the map. None of it has a panel, so the map stays in view.
 
 signal menu_pressed
 signal research_pressed
@@ -9,18 +9,19 @@ signal rival_pressed
 signal mercs_pressed
 signal election_pressed
 signal turn_pressed
+signal recap_pressed
 
-enum Tab { NONE, RESEARCH, RIVAL, MERCS, ELECTION }
-
-const TARGET_CELLS := 15
-const NARROWEST_BAR := 60.0
 const SPACE := 10.0
-const TURN_SIZE := Vector2(280, 100)
+const TURN_SIZE := Vector2(224, 92)
+## How far the dark fade behind the figures reaches.
+const FADE := 130.0
+const TAB_WIDTH := 106.0
+const TAB_ICON := 42
 
 var _figures := Look.row(0)
-var _tabs := Look.column(SPACE)
+var _tabs := Look.column(0)
+var _tabs_plate := Panel.new()
 var _turn: Button
-var _top := PanelContainer.new()
 var _safe := Rect2()
 var _labels: Array[MapLabel] = []
 
@@ -32,62 +33,83 @@ func _init() -> void:
 		var label := MapLabel.new()
 		_labels.append(label)
 		add_child(label)
-	_top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	_top.add_child(_figures)
-	add_child(_top)
+	add_child(_fade())
+	add_child(_figures)
+	var frame := Frame.new(Look.line, Color(Look.panel, 0.85))
+	_tabs_plate.add_theme_stylebox_override("panel", frame)
+	_tabs_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_tabs_plate)
 	add_child(_tabs)
+	_build_tabs()
 
 
 func show_state(state: GameState) -> void:
 	_empty(_figures)
 	var cash := Look.money(state.player().cash)
-	var money := Fact.new("coin", cash, "Cash", "What you can spend this quarter.", Look.me)
-	_figures.add_child(money.resize(40, 44, Look.DISPLAY_BOLD))
+	var money := Fact.new("", cash, "Cash", "What you can spend this quarter.", Look.me)
+	_figures.add_child(money.resize(0, Look.STRIP_FIGURE, Look.DISPLAY_BOLD).flush())
 	for fact in _stocks(state):
-		_figures.add_child(Look.space())
 		_figures.add_child(fact)
 	_figures.add_child(Look.space())
 	_show_board(state)
 	var quarter := "%d/%d" % [state.turn, Rules.LAST_TURN]
 	var ending := "After Q%d, the corp with the higher value wins." % Rules.LAST_TURN
 	var clock := Fact.new(
-		"clock", quarter, "Quarter %d of %d" % [state.turn, Rules.LAST_TURN], ending
+		"calendar", quarter, "Quarter %d of %d" % [state.turn, Rules.LAST_TURN], ending
 	)
-	_figures.add_child(clock.resize(34, Look.BODY, Look.DISPLAY))
+	if state.recap:
+		clock.pressed.connect(func() -> void: recap_pressed.emit())
+	_figures.add_child(clock)
 	var menu := Button.new()
 	menu.icon = Look.icon("menu")
-	menu.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	menu.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	menu.custom_minimum_size = Vector2(Look.TOUCH, Look.TOUCH)
 	menu.add_theme_constant_override("icon_max_width", 40)
 	Look.color_button(menu, Look.text)
 	menu.pressed.connect(func() -> void: menu_pressed.emit())
 	_figures.add_child(menu)
+	# They lie straight on the map, which must not get the same tap.
+	for button: Button in _figures.find_children("*", "Button", true, false):
+		button.mouse_filter = Control.MOUSE_FILTER_STOP
+		button.add_theme_constant_override("outline_size", 8)
+		button.add_theme_color_override("font_outline_color", Color(Look.BASE, 0.7))
 	for i in _labels.size():
-		_labels[i].show_district(state, state.districts[i])
+		_labels[i].show_district(state.districts[i])
 
 
 ## The main button works through the alerts and then ends the turn. It is away while a decision
 ## is open.
-func show_turn(state: GameState, reading_alert: bool, tab := Tab.NONE) -> void:
-	_empty(_tabs)
-	var tabs: Array[Array] = [
-		[research_pressed, "flask", "Research", Tab.RESEARCH],
-		[rival_pressed, "eye", "Rival", Tab.RIVAL],
-		[mercs_pressed, "swords", "Mercs", Tab.MERCS],
-		[election_pressed, "ballot", "Election", Tab.ELECTION],
-	]
-	for made: Array in tabs:
-		var opened: Signal = made[0]
-		var button := Look.button("", func() -> void: opened.emit(), false, made[1], tab == made[3])
-		button.tooltip_text = made[2]
-		button.custom_minimum_size.x = Look.TOUCH
-		_tabs.add_child(button)
+func show_turn(state: GameState, reading_alert: bool, reading_recap := false) -> void:
 	if _turn:
 		_turn.queue_free()
-	_turn = Look.button(turn_words(state, reading_alert), _press_turn, true)
+	_turn = Look.button(
+		"Done" if reading_recap and not reading_alert else turn_words(state, reading_alert),
+		_press_turn,
+		true
+	)
+	# These buttons lie on the map, and a tap that also reached it would close the panel again.
+	_turn.mouse_filter = Control.MOUSE_FILTER_STOP
+	# The recap lies over them.
+	_tabs.visible = not reading_recap
+	_tabs_plate.visible = not reading_recap
 	_turn.visible = not (reading_alert and state.alerts[0].has("options"))
 	add_child(_turn)
 	_place_turn()
+	var results: Dictionary = {}
+	if reading_recap:
+		results = state.recap.earned.districts
+	for i in _labels.size():
+		var district := state.districts[i]
+		if results.has(i):
+			var kept := district.owner == GameState.PLAYER
+			_labels[i].show_result(results[i], Economy.anger_change(state, district) if kept else 0)
+		else:
+			_labels[i].hide_result()
+
+
+func select(index: int) -> void:
+	for i in _labels.size():
+		_labels[i].set_selected(i == index)
 
 
 static func turn_words(state: GameState, reading_alert: bool) -> String:
@@ -101,21 +123,17 @@ static func turn_words(state: GameState, reading_alert: bool) -> String:
 
 func place_labels(city: CityView) -> void:
 	for i in _labels.size():
-		_labels[i].place_at(city.front_corner(i))
+		_labels[i].place_at(city.middle(i), top_height())
 
 
 ## Keeps clear of notches and rounded corners.
 func fit_screen(safe: Rect2) -> void:
 	_safe = safe
-	var style := StyleBoxFlat.new()
-	style.bg_color = Look.panel
-	style.border_color = Look.line
-	style.set_border_width(SIDE_BOTTOM, 2)
-	style.content_margin_left = safe.position.x + Look.EDGE - 6
-	style.content_margin_right = size.x - safe.end.x + 4
-	style.content_margin_top = safe.position.y
-	_top.add_theme_stylebox_override("panel", style)
-	_tabs.position = Vector2(safe.position.x + Look.EDGE, free_area().position.y)
+	_figures.position = Vector2(safe.position.x + Look.EDGE - 6, safe.position.y)
+	_figures.size = Vector2(safe.size.x - Look.EDGE * 2 + 6, Look.TOUCH)
+	_tabs.position = Vector2(safe.position.x + Look.EDGE, top_height())
+	_tabs_plate.position = _tabs.position
+	_tabs_plate.size = Vector2(TAB_WIDTH, Look.TOUCH * _tabs.get_child_count())
 	_place_turn()
 
 
@@ -123,10 +141,29 @@ func top_height() -> float:
 	return _safe.position.y + Look.TOUCH
 
 
-## The part of the screen that panels and the map share, right of the buttons.
+## The part of the screen below the figures.
 func free_area() -> Rect2:
-	var from := Vector2(_safe.position.x + Look.EDGE + Look.TOUCH + SPACE, top_height() + SPACE)
-	return Rect2(from, _safe.end - Vector2(Look.EDGE, SPACE) - from)
+	var from := Vector2(_safe.position.x + Look.EDGE, top_height())
+	return Rect2(from, _safe.end - Vector2(Look.EDGE, SPACE * 1.5) - from)
+
+
+## What the advisor can point at: a button on the left or a figure at the top, by its name.
+func find(name_of_it: String) -> Control:
+	for button: Button in _tabs.get_children():
+		if button.name == name_of_it:
+			return button
+	for figure in _figures.get_children():
+		if figure is Fact and figure.title == name_of_it:
+			return figure
+	return null
+
+
+func turn_button() -> Button:
+	return _turn
+
+
+func turn_top() -> float:
+	return free_area().end.y - TURN_SIZE.y
 
 
 func _place_turn() -> void:
@@ -154,11 +191,11 @@ func _stocks(state: GameState) -> Array[Fact]:
 		var cut := roundi((1.0 - Economy.power_share(state, player)) * 100)
 		power = "You use more than you have, which cuts your income by %d%%." % cut
 	return [
-		Fact.new("flask", str(player.science), "Science", science),
-		Fact.new("box", str(player.materials), "Materials", materials),
-		Fact.new("star", str(player.influence), "Influence", influence),
+		Fact.new("science", str(player.science), "Science", science),
+		Fact.new("materials", str(player.materials), "Materials", materials),
+		Fact.new("influence", str(player.influence), "Influence", influence),
 		Fact.new(
-			"power",
+			"bolt",
 			"%d/%d" % [use, supply],
 			"Power",
 			power,
@@ -185,24 +222,60 @@ func _show_board(state: GameState) -> void:
 	var income := Economy.corp_income(state, state.player())
 	var color := Look.WARNING if income < target else Look.me
 	var note := (
-		"The board wants %s a quarter by Q%d. You earn %s. Miss %d targets and you are fired."
+		"The board wants %s a quarter by Q%d. You earn %s. It allows %d misses in all."
 		% [Look.money(target), due, Look.money(income), Rules.BOARD_PATIENCE]
 	)
 	if state.player().strikes:
 		note += " You have missed %d." % state.player().strikes
-	_figures.add_child(Fact.new("target", "", "Board target", note, color).flush())
-	var share := minf(1, float(income) / target)
-	var bar := CellBar.new(TARGET_CELLS, 15).show_parts([[0.0, share, color]])
-	bar.size_flags_stretch_ratio = 4
-	# On a narrow screen a sliver of a bar would say nothing. The numbers next to it stay.
-	bar.resized.connect(func() -> void: bar.modulate.a = float(bar.size.x >= NARROWEST_BAR))
-	_figures.add_child(bar)
-	var words := Look.row(0)
-	words.add_child(Look.gap(12))
-	words.add_child(Look.label(Look.money(income), Look.BODY, color, Look.TEXT_BOLD))
-	words.add_child(Look.label(" / " + Look.money(target)))
-	_figures.add_child(words)
-	_figures.add_child(Look.space())
+	_figures.add_child(Fact.new("target", Look.money(income), "Board target", note, color))
+	_figures.add_child(Look.label("/ " + Look.money(target), Look.BODY, Look.text, Look.TEXT_BOLD))
+	_figures.add_child(Look.gap(14))
+
+
+func _build_tabs() -> void:
+	var tabs: Array[Array] = [
+		[research_pressed, "science", "Research"],
+		[rival_pressed, "rival", "Rival"],
+		[mercs_pressed, "mercs", "Mercs"],
+		[election_pressed, "ballot", "Election"],
+	]
+	for made: Array in tabs:
+		var opened: Signal = made[0]
+		var button := Button.new()
+		button.name = made[2]
+		button.custom_minimum_size = Vector2(TAB_WIDTH, Look.TOUCH)
+		for state: String in ["normal", "hover", "focus", "pressed"]:
+			button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+		var content := Look.column(-2)
+		content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		content.alignment = BoxContainer.ALIGNMENT_CENTER
+		content.add_child(Look.picture(made[1], Look.text, TAB_ICON))
+		var title := Look.label(made[2], Look.SMALL, Look.text, Look.TEXT_BOLD)
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		title.add_theme_constant_override("outline_size", 10)
+		title.add_theme_color_override("font_outline_color", Color(Look.BASE, 0.8))
+		content.add_child(title)
+		button.add_child(content)
+		button.button_down.connect(func() -> void: content.modulate = Look.me)
+		button.button_up.connect(func() -> void: content.modulate = Color.WHITE)
+		button.pressed.connect(func() -> void: opened.emit())
+		_tabs.add_child(button)
+
+
+func _fade() -> TextureRect:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(Look.BASE, 0.9))
+	gradient.set_color(1, Color(Look.BASE, 0.0))
+	var picture := GradientTexture2D.new()
+	picture.gradient = gradient
+	picture.fill_to = Vector2(0, 1)
+	var made := TextureRect.new()
+	made.texture = picture
+	made.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	made.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	made.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	made.offset_bottom = FADE
+	return made
 
 
 func _press_turn() -> void:

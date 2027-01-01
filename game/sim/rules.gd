@@ -17,17 +17,38 @@ const GRUDGE_TURNS := 5
 
 const START_CASH := 60
 const START_ANGER := 20
-const MAX_LEVEL := 3
-const LEVEL_INCOME: Array[float] = [0.0, 1.0, 1.7, 2.5]
+const MAX_LEVEL := 4
+const LEVEL_INCOME: Array[float] = [0.0, 1.0, 1.7, 2.5, 3.2]
 const TIER_INCOME: Array[float] = [1.0, 1.35, 1.75, 2.3]
 const TIER_ANGER: Array[int] = [-7, 1, 7, 14]
-const UPGRADE_COST: Array[int] = [0, 50, 90]
+## The level a district needs for each tier.
+const TIER_LEVEL: Array[int] = [1, 1, 2, 3]
+const UPGRADE_COST: Array[int] = [0, 50, 100, 200]
+## The next three start at level 1 too. Upgrades need one resource, by industry, besides cash.
+const UPGRADE_MATERIALS: Array[int] = [0, 8, 16, 26]
+const UPGRADE_UNITS: Array[int] = [0, 4, 8, 12]
+const UPGRADE_TIME: Array[int] = [0, 2, 2, 3]
+const UPGRADE_RESOURCE := {
+	"power": "materials",
+	"factory": "materials",
+	"clinic": "science",
+	"housing": "materials",
+	"media": "influence",
+	"security": "materials",
+}
+const BUILD_TIME := 2
+## By the step of a project in its tree.
+const RESEARCH_TIME: Array[int] = [2, 2, 3]
+## What each missing point of science costs when a project starts.
+const SCIENCE_PRICE := 8
+const TRAIN_TIME := 2
+const HIRE_TIME := 1
 const LOT_COST := 40
 const VALUE_PER_INCOME := 6
 ## Each district a corp already owns makes the next one this much dearer.
 const EXPANSION_PREMIUM := 0.25
 
-const CAMPAIGN_COST: Array[int] = [0, 15, 26, 40]
+const CAMPAIGN_COST: Array[int] = [0, 10, 18, 28, 38]
 const CAMPAIGN_CALM := 15
 
 const STIR_COST := 20
@@ -36,13 +57,15 @@ const STIR_ANGER := 25
 const STIR_CHANCE := 0.9
 const STEAL_COST := 25
 const STEAL_CHANCE := 0.5
+const BEST_ODDS := 0.95
+const SCHEMES := 1
 const CAUGHT_ANGER := 6
 const TRUCE_COST := 30
 const TRUCE_TURNS := 4
 const FORCED_SALE_PRICE := 1.8
 
 ## Quarter: income per quarter the board expects by then.
-const BOARD_TARGETS := {4: 35, 8: 55, 12: 80, 16: 110, 20: 140}
+const BOARD_TARGETS := {4: 30, 8: 45, 12: 65, 16: 90, 20: 115}
 const BOARD_BONUS := 30
 const BOARD_PATIENCE := 3
 
@@ -52,6 +75,7 @@ const SMOG_ANGER := 2
 const MEDIA_CALM := 1
 
 const TEAM_COST := 25
+const TEAM_MATERIALS := 3
 const TEAM_UPKEEP := 4
 const TRAIN_COST := 25
 const TRAIN_MATERIALS := 5
@@ -62,6 +86,14 @@ const PLAN_NAMES := {"press": "Press", "raid": "Raid", "guard": "Guard"}
 const GUARD_SECURITY := 15
 const PRESS_ANGER := 1
 const RAID_CASH := 8
+
+## What leaders and captains learn from each quarter. See Leader.
+const CALM_EXPERIENCE := 1
+const UPGRADE_EXPERIENCE := 2
+const PEACE_EXPERIENCE := 1
+const WAR_EXPERIENCE := 3
+const TRAIN_EXPERIENCE := 2
+const VICTORY_EXPERIENCE := 5
 
 const WAR_AIMS: Array[String] = ["district", "money", "votes"]
 const WAR_COST := 20
@@ -89,15 +121,15 @@ const START_INFLUENCE := 4
 const BASE_INFLUENCE := 2
 const MEDIA_INFLUENCE := 1
 const START_MATERIALS := 6
-const BASE_SCIENCE := 1
-const BASE_MATERIALS := 2
+const START_SCIENCE := 10
+const BASE_SCIENCE := 2
+const BASE_MATERIALS := 3
 const CLINIC_SCIENCE := 2
 const FACTORY_MATERIALS := 2
 const BUILD_MATERIALS := 4
-const UPGRADE_MATERIALS: Array[int] = [0, 5, 10]
 
 ## Every level of a district that isn't a power district uses 1 power.
-const BASE_POWER := 4
+const BASE_POWER := 5
 const PLANT_POWER := 5
 
 const BASE_SECURITY := 20
@@ -129,14 +161,14 @@ const INDUSTRIES := {
 		"name": "Power",
 		"income": 10,
 		"effect": "Powers 5 district levels for each of its own.",
-		"tiers": ["Flat rate", "Peak pricing", "Lights by subscription", "Pay per lumen"],
+		"tiers": ["Flat rate", "Smart peak pricing", "Light subscriptions", "Pay per lumen"],
 	},
 	"factory":
 	{
 		"name": "Factory",
 		"income": 14,
 		"effect": "Makes 2 materials a level each quarter. Smog adds 2 anger next door.",
-		"tiers": ["Paid breaks", "Unpaid breaks", "Break subscriptions", "Indentured contracts"],
+		"tiers": ["Paid breaks", "Flexible breaks", "Break subscriptions", "Lifetime careers"],
 	},
 	"clinic":
 	{
@@ -144,14 +176,15 @@ const INDUSTRIES := {
 		"income": 10,
 		"effect":
 		"Makes 2 science a level each quarter. Earns 30% more for each factory next door.",
-		"tiers": ["Care for everyone", "Members first", "Ads during surgery", "Care by auction"],
+		"tiers":
+		["Care for everyone", "Members-first care", "Sponsored surgery", "Care by auction"],
 	},
 	"housing":
 	{
 		"name": "Housing",
 		"income": 9,
 		"effect": "Has the most homes. Earns 8% more for each working district next door.",
-		"tiers": ["Yearly leases", "Weekly leases", "Rent by the hour", "Doors charge per use"],
+		"tiers": ["Yearly leases", "Flexible leases", "Homes by the hour", "Pay-per-use doors"],
 	},
 	"media":
 	{
@@ -159,55 +192,79 @@ const INDUSTRIES := {
 		"income": 9,
 		"effect":
 		"Makes 1 influence a level each quarter. Calms your districts next door by 1 anger a quarter.",
-		"tiers": ["Free feed", "Ads every minute", "Mute costs extra", "Ads in dreams"],
+		"tiers": ["Free feed", "Enriched feed", "Premium mute", "Sponsored dreams"],
 	},
 	"security":
 	{
 		"name": "Security",
 		"income": 8,
 		"effect": "Adds 40 security here and 25 in your districts next door.",
-		"tiers":
-		["Answers every call", "Answers paid calls", "Protection plans", "Crime sold separately"],
+		"tiers": ["Answers every call", "Priority callers", "Protection plans", "Crime forecasts"],
 	},
 }
 
-const TECHS := {
-	"billing":
-	{
-		"name": "Predictive billing",
-		"science": 16,
-		"effect": "All your districts earn 15% more. Customers are charged before they decide.",
-	},
-	"sedatives":
-	{
-		"name": "Ad-funded sedatives",
-		"science": 16,
-		"effect": "Anger falls by 2 more each quarter in all your districts.",
-	},
-	"concrete":
-	{
-		"name": "Optimistic concrete",
-		"science": 10,
-		"effect": "Upgrades cost 25% less. The safety margin was mostly margin.",
-	},
-	"apologies":
-	{
-		"name": "Automated apologies",
-		"science": 10,
-		"effect": "Apology campaigns calm 10 more anger. Nobody has to mean it.",
-	},
-	"scabs":
-	{
-		"name": "Android strikebreakers",
-		"science": 14,
-		"effect": "Districts on strike still earn half.",
-	},
-}
+const TECHS := Trees.PROJECTS
 const BILLING_BONUS := 0.15
 const SEDATIVES_CALM := 2
 const CONCRETE_DISCOUNT := 0.75
 const APOLOGY_EXTRA := 10
 const SCABS_INCOME := 0.5
+
+## Ways to calm a district. "price" counts in campaign costs, and "units" is for each level.
+const PROGRAMS := {
+	"apology":
+	{
+		"name": "Apology pop-ups",
+		"icon": "ads",
+		"about": "An apology on every screen. Residents can close it after 30 seconds.",
+		"price": 1.0,
+		"resource": "influence",
+		"units": 1,
+		"calm": 15,
+	},
+	"donation":
+	{
+		"name": "Charitable donation",
+		"icon": "bundles",
+		"about": "Gives to the Better Neighborhoods Foundation, which we founded and own.",
+		"price": 2.5,
+		"resource": "influence",
+		"units": 1,
+		"calm": 25,
+		"back": 0.3,
+	},
+	"wellness":
+	{
+		"name": "Wellness program",
+		"icon": "air",
+		"about": "Adds something calming to the air supply. Residents report feeling fine.",
+		"price": 3.0,
+		"resource": "science",
+		"units": 3,
+		"calm": 10,
+		"quarters": 3,
+	},
+	"relocation":
+	{
+		"name": "Relocation program",
+		"icon": "patrols",
+		"about": "Finds our most vocal critics a quieter home. The van comes at 4 AM.",
+		"price": 4.0,
+		"resource": "influence",
+		"units": 2,
+		"calm": 50,
+	},
+}
+## The wellness program takes this much off each quarter that it runs.
+const WELLNESS_CALM := 6
+const BACKFIRE := 0.35
+## Every point of security above the base lowers the risk by this much.
+const SECURITY_HELP := 0.005
+const LEAST_BACKFIRE := 0.1
+const BACKFIRE_ANGER := 20
+const BACKFIRE_ELSEWHERE := 8
+## The share of residents who leave.
+const RELOCATED := 0.03
 
 const CORPS := {
 	"lagoon":
@@ -215,20 +272,20 @@ const CORPS := {
 		"name": "Lagoon Network",
 		"home": "Lagos",
 		"start": ["media", "housing"],
-		"strength": "Apology campaigns cost 20% less.",
-		"weakness": "Upgrades cost 20% more.",
-		"campaign_price": 0.8,
-		"upgrade_price": 1.2,
+		"strength": "Community programs cost 10% less.",
+		"weakness": "Upgrades cost 10% more.",
+		"campaign_price": 0.9,
+		"upgrade_price": 1.1,
 	},
 	"bridge":
 	{
 		"name": "Ninth Bridge Robotics",
 		"home": "Seoul",
 		"start": ["factory", "power"],
-		"strength": "Upgrades cost 20% less.",
-		"weakness": "Apology campaigns cost 20% more.",
-		"campaign_price": 1.2,
-		"upgrade_price": 0.8,
+		"strength": "Upgrades cost 15% less.",
+		"weakness": "Community programs cost 10% more.",
+		"campaign_price": 1.1,
+		"upgrade_price": 0.85,
 	},
 }
 

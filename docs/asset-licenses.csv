@@ -2,47 +2,6 @@ path,author,license,source
 assets/icon.svg,Corpo project (made with Claude),Project-owned,assets/icon.svg
 assets/audio/place.wav,Corpo project (made with Claude),Project-owned,art/audio/place.py
 assets/music/calm.ogg,Corpo project (made with Claude),Project-owned,art/samples/music/build.py
-assets/models/districts/clinic_1.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/clinic_2.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/clinic_3.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/factory_1.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/factory_2.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/factory_3.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/housing_1.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/housing_2.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/housing_3.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/lot.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/media_1.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/media_2.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/media_3.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/power_1.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/power_2.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/power_3.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/security_1.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/security_2.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/models/districts/security_3.glb,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/textures/facade_color.png,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/textures/facade_glow.png,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/textures/facade_rough.png,Corpo project (made with Claude),Project-owned,art/models/districts.py
-assets/ads/bridge_clinic.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/bridge_factory.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/bridge_housing.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/bridge_media.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/bridge_power.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/bridge_security.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/lagoon_clinic.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/lagoon_factory.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/lagoon_housing.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/lagoon_media.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/lagoon_power.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/lagoon_security.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/nobody_clinic.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/nobody_factory.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/nobody_housing.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/nobody_lot.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/nobody_media.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/nobody_power.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
-assets/ads/nobody_security.png,Corpo project (made with Claude),Project-owned,art/textures/ads.gd
 assets/fonts/chakra_petch_semibold.ttf,The Chakra Petch Project Authors,OFL-1.1,https://github.com/google/fonts/tree/main/ofl/chakrapetch
 assets/fonts/chakra_petch_bold.ttf,The Chakra Petch Project Authors,OFL-1.1,https://github.com/google/fonts/tree/main/ofl/chakrapetch
 assets/fonts/chakra_petch_ofl.txt,The Chakra Petch Project Authors,OFL-1.1,https://github.com/google/fonts/tree/main/ofl/chakrapetch
@@ -52,29 +11,30 @@ assets/fonts/ibm_plex_sans_condensed_ofl.txt,IBM Corp.,OFL-1.1,https://github.co
 assets/icons/anger.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/ballot.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/bill.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
-assets/icons/box.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/bolt.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/calendar.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/cash.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/check.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/clinic.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
-assets/icons/clock.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/close.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/coin.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/dice.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
-assets/icons/exit.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
-assets/icons/eye.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/factory.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
-assets/icons/fire.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
-assets/icons/flag.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
-assets/icons/flask.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/flowers.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/gavel.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/guard.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/hall.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
-assets/icons/horn.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/housing.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
-assets/icons/key.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/influence.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/land.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/level.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/lot.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/materials.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/media.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/menu.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/mercs.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/molotov.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/more.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/music.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/people.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/pill.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
@@ -82,18 +42,349 @@ assets/icons/pin.svg,Corpo project (made with Claude),Project-owned,art/icons/ic
 assets/icons/power.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/press.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/protest.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/rage.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/raid.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/rank.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/restart.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/revolt.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/rival.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/robot.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/science.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/security.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
-assets/icons/star.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/siren.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/strike.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/swords.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/tag.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/talk.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/target.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
-assets/icons/trend.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/thief.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/train.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/trophy.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/truce.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/up.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/value.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/wall.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
 assets/icons/wallet.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/city/ads/high_0.jpg,Corpo project (made with Claude),Project-owned,art/street/ads.py
+assets/city/ads/high_1.jpg,Corpo project (made with Claude),Project-owned,art/street/ads.py
+assets/city/ads/high_2.jpg,Corpo project (made with Claude),Project-owned,art/street/ads.py
+assets/city/ads/high_middle_0.jpg,Corpo project (made with Claude),Project-owned,art/street/ads.py
+assets/city/ads/high_middle_1.jpg,Corpo project (made with Claude),Project-owned,art/street/ads.py
+assets/city/ads/high_middle_2.jpg,Corpo project (made with Claude),Project-owned,art/street/ads.py
+assets/city/ads/lagoon_0.jpg,Corpo project (made with Claude),Project-owned,art/street/ads.py
+assets/city/ads/lagoon_1.jpg,Corpo project (made with Claude),Project-owned,art/street/ads.py
+assets/city/ads/low_0.jpg,Corpo project (made with Claude),Project-owned,art/street/ads.py
+assets/city/ads/low_1.jpg,Corpo project (made with Claude),Project-owned,art/street/ads.py
+assets/city/ads/low_2.jpg,Corpo project (made with Claude),Project-owned,art/street/ads.py
+assets/city/ads/low_middle_0.jpg,Corpo project (made with Claude),Project-owned,art/street/ads.py
+assets/city/ads/low_middle_1.jpg,Corpo project (made with Claude),Project-owned,art/street/ads.py
+assets/city/ads/low_middle_2.jpg,Corpo project (made with Claude),Project-owned,art/street/ads.py
+assets/city/ads/middle_0.jpg,Corpo project (made with Claude),Project-owned,art/street/ads.py
+assets/city/ads/middle_1.jpg,Corpo project (made with Claude),Project-owned,art/street/ads.py
+assets/city/ads/middle_2.jpg,Corpo project (made with Claude),Project-owned,art/street/ads.py
+assets/city/ads/ninth_bridge_0.jpg,Corpo project (made with Claude),Project-owned,art/street/ads.py
+assets/city/ads/ninth_bridge_1.jpg,Corpo project (made with Claude),Project-owned,art/street/ads.py
+assets/city/ads/slums_0.jpg,Corpo project (made with Claude),Project-owned,art/street/ads.py
+assets/city/ads/slums_1.jpg,Corpo project (made with Claude),Project-owned,art/street/ads.py
+assets/city/ads/slums_2.jpg,Corpo project (made with Claude),Project-owned,art/street/ads.py
+assets/city/street/protest_signs.jpg,Corpo project (made with Claude),Project-owned,art/street/signs.py
+assets/city/blocks/arcade_street_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/arcade_street_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/arcade_street_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/arcade_street_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/billboard_camp_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/billboard_camp_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/billboard_camp_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/billboard_camp_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/bus_depot_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/bus_depot_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/bus_depot_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/bus_depot_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/capsule_hotel_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/capsule_hotel_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/capsule_hotel_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/capsule_hotel_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/collapsed_tower_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/collapsed_tower_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/collapsed_tower_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/collapsed_tower_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/condo_towers_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/condo_towers_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/condo_towers_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/condo_towers_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/courtyard_flats_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/courtyard_flats_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/courtyard_flats_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/courtyard_flats_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/deck_villas_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/deck_villas_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/deck_villas_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/deck_villas_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/design_offices_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/design_offices_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/design_offices_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/design_offices_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/garage_flats_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/garage_flats_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/garage_flats_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/garage_flats_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/glass_spires_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/glass_spires_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/glass_spires_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/glass_spires_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/high_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/high.py
+assets/city/blocks/high_middle_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/high_middle.py
+assets/city/blocks/high_middle_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/high_middle.py
+assets/city/blocks/high_middle_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/high_middle.py
+assets/city/blocks/high_middle_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/high_middle.py
+assets/city/blocks/high_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/high.py
+assets/city/blocks/high_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/high.py
+assets/city/blocks/high_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/high.py
+assets/city/blocks/low_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/low.py
+assets/city/blocks/low_middle_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/low_middle.py
+assets/city/blocks/low_middle_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/low_middle.py
+assets/city/blocks/low_middle_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/low_middle.py
+assets/city/blocks/low_middle_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/low_middle.py
+assets/city/blocks/low_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/low.py
+assets/city/blocks/low_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/low.py
+assets/city/blocks/low_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/low.py
+assets/city/blocks/marina_club_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/marina_club_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/marina_club_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/marina_club_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/middle_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/middle.py
+assets/city/blocks/middle_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/middle.py
+assets/city/blocks/middle_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/middle.py
+assets/city/blocks/middle_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/middle.py
+assets/city/blocks/midrise_rows_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/midrise_rows_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/midrise_rows_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/midrise_rows_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/overpass_flats_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/overpass_flats_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/overpass_flats_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/overpass_flats_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/panel_blocks_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/panel_blocks_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/panel_blocks_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/panel_blocks_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/park_hotel_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/park_hotel_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/park_hotel_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/park_hotel_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/pipeline_shacks_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/pipeline_shacks_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/pipeline_shacks_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/pipeline_shacks_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/school_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/school_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/school_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/school_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/scrap_yard_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/scrap_yard_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/scrap_yard_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/scrap_yard_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/slums_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/slums.py
+assets/city/blocks/slums_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/slums.py
+assets/city/blocks/slums_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/slums.py
+assets/city/blocks/slums_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/slums.py
+assets/city/blocks/supermarket_tower_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/supermarket_tower_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/supermarket_tower_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/supermarket_tower_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/tenement_yard_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/tenement_yard_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/tenement_yard_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/tenement_yard_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/townhouses_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/townhouses_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/townhouses_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/townhouses_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/tram_plaza_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/tram_plaza_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/tram_plaza_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/tram_plaza_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/walk_ups_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/walk_ups_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/walk_ups_road.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/blocks/walk_ups_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/skins.py
+assets/city/buildings/autoplay_ads.jpg,Corpo project (made with Claude),Project-owned,art/street/ads.py
+assets/city/buildings/autoplay_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/companies.py
+assets/city/buildings/autoplay_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/companies.py
+assets/city/buildings/autoplay_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/companies.py
+assets/city/buildings/factory_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/industry.py
+assets/city/buildings/factory_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/industry.py
+assets/city/buildings/factory_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/industry.py
+assets/city/buildings/power_plant_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/industry.py
+assets/city/buildings/power_plant_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/industry.py
+assets/city/buildings/power_plant_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/industry.py
+assets/city/buildings/softglove_ads.jpg,Corpo project (made with Claude),Project-owned,art/street/ads.py
+assets/city/buildings/softglove_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/companies.py
+assets/city/buildings/softglove_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/companies.py
+assets/city/buildings/softglove_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/companies.py
+assets/city/buildings/tolerable_ads.jpg,Corpo project (made with Claude),Project-owned,art/street/ads.py
+assets/city/buildings/tolerable_far.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/companies.py
+assets/city/buildings/tolerable_paving.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/companies.py
+assets/city/buildings/tolerable_solid.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/companies.py
+assets/city/events/ambulance.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/events.py
+assets/city/events/fire.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/events.py
+assets/city/events/police.res,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/events.py
+assets/city/textures/asphalt_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/asphalt_02
+assets/city/textures/asphalt_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/asphalt_02
+assets/city/textures/brick_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/brick_wall_006
+assets/city/textures/brick_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/brick_wall_006
+assets/city/textures/cloth_color.jpg,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/textures.py
+assets/city/textures/cloth_detail.jpg,Corpo project (made with Claude),Project-owned,art/samples/gritty_block/textures.py
+assets/city/textures/concrete_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/dirty_concrete
+assets/city/textures/concrete_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/dirty_concrete
+assets/city/textures/corrugated_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/worn_corrugated_iron
+assets/city/textures/corrugated_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/worn_corrugated_iron
+assets/city/textures/deck_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/wood_floor_deck
+assets/city/textures/deck_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/wood_floor_deck
+assets/city/textures/flagstone_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/granite_tile_04
+assets/city/textures/flagstone_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/granite_tile_04
+assets/city/textures/grass_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/leafy_grass
+assets/city/textures/grass_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/leafy_grass
+assets/city/textures/metal_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/rusty_metal_04
+assets/city/textures/metal_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/rusty_metal_04
+assets/city/textures/pale_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/stone_tile_wall
+assets/city/textures/pale_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/stone_tile_wall
+assets/city/textures/paving_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/large_square_pattern_01
+assets/city/textures/paving_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/large_square_pattern_01
+assets/city/textures/plaster_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/damaged_plaster
+assets/city/textures/plaster_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/damaged_plaster
+assets/city/textures/roof_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/bitumen
+assets/city/textures/roof_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/bitumen
+assets/city/textures/slate_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/concrete_tile_facade
+assets/city/textures/slate_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/concrete_tile_facade
+assets/city/textures/smooth_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/concrete_wall_008
+assets/city/textures/smooth_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/concrete_wall_008
+assets/city/textures/steel_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/clean_asphalt
+assets/city/textures/steel_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/clean_asphalt
+assets/city/textures/stone_color.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/marble_01
+assets/city/textures/stone_detail.jpg,Poly Haven,CC0-1.0,https://polyhaven.com/a/marble_01
+assets/advisor/face.png,"Matt (picture made with ChatGPT), prepared by Claude",Project-owned,art/advisor/bake.py; OpenAI terms of 2026-01-01 give Matt the output
+assets/advisor/lips.json,Corpo project (made with Claude),Project-owned,art/advisor/speak.py
+assets/advisor/lines.json,Corpo project (made with Claude),Project-owned,Her words
+assets/advisor/voice/cash.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/materials.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/science.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/influence.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/schemed.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/truce.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/no_team.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/no_strike.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/grudge.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/lab_busy.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/power.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/lab_idle.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/goal_1.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/goal_2.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/goal_3.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/target_1.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/target_2.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/own_1.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/own_2.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/anger_1.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/anger_2.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/price_1.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/price_2.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/pick.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/for_sale_1.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/for_sale_2.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/buy.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/figures_1.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/figures_2.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/lab_1.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/lab_2.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/end_1.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/end_2.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/recap_1.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/recap_2.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/upgrade_1.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/upgrade_2.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/branch_1.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/branch_2.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/wait.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/level.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/leader_1.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/leader_2.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/captain.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/rival_1.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/rival_2.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/mercs_1.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/mercs_2.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/election_1.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/election_2.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/protest_1.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/protest_2.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/war_1.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/advisor/voice/war_2.ogg,Corpo project (made with Claude),Project-owned,art/advisor/speak.py with the Kokoro 82M voice model (Apache-2.0)
+assets/icons/ads.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/agents.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/air.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/assault.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/audience.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/barracks.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/blackout.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/build.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/bundles.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/campaigns.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/captain.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/charm.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/combat.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/contracts.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/control.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/foreman.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/gated.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/genes.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/grid.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/happy.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/infantry.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/kits.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/labs.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/leader.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/lock.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/meters.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/news.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/outrage.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/overtime.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/patrols.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/plunder.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/points.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/private.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/profiles.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/recap.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/robots.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/selfbuild.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/shield.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/squeeze.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/stacks.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/staff.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/tenants.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/time.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/total.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/walls.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/icons/xp.svg,Corpo project (made with Claude),Project-owned,art/icons/icons.py
+assets/portraits/ines_okafor.webp,Corpo project (made with Z-Image-Turbo),Project-owned,art/portraits/portraits.py
+assets/portraits/park_dae_ho.webp,Corpo project (made with Z-Image-Turbo),Project-owned,art/portraits/portraits.py
+assets/portraits/lola_vance.webp,Corpo project (made with Z-Image-Turbo),Project-owned,art/portraits/portraits.py
+assets/portraits/chidi_brandt.webp,Corpo project (made with Z-Image-Turbo),Project-owned,art/portraits/portraits.py
+assets/portraits/mara_quist.webp,Corpo project (made with Z-Image-Turbo),Project-owned,art/portraits/portraits.py
+assets/portraits/yusuf_adler.webp,Corpo project (made with Z-Image-Turbo),Project-owned,art/portraits/portraits.py
+assets/portraits/seo_yeon_lim.webp,Corpo project (made with Z-Image-Turbo),Project-owned,art/portraits/portraits.py
+assets/portraits/tunde_marsh.webp,Corpo project (made with Z-Image-Turbo),Project-owned,art/portraits/portraits.py
+assets/portraits/greta_solis.webp,Corpo project (made with Z-Image-Turbo),Project-owned,art/portraits/portraits.py
+assets/portraits/ikenna_roe.webp,Corpo project (made with Z-Image-Turbo),Project-owned,art/portraits/portraits.py
+assets/portraits/hye_jin_castell.webp,Corpo project (made with Z-Image-Turbo),Project-owned,art/portraits/portraits.py
+assets/portraits/bram_adeyemi.webp,Corpo project (made with Z-Image-Turbo),Project-owned,art/portraits/portraits.py
+assets/portraits/nadia_fell.webp,Corpo project (made with Z-Image-Turbo),Project-owned,art/portraits/portraits.py
+assets/portraits/min_jun_ortega.webp,Corpo project (made with Z-Image-Turbo),Project-owned,art/portraits/portraits.py
+assets/portraits/folake_stern.webp,Corpo project (made with Z-Image-Turbo),Project-owned,art/portraits/portraits.py
+assets/portraits/otto_balogun.webp,Corpo project (made with Z-Image-Turbo),Project-owned,art/portraits/portraits.py
+assets/portraits/salma_reyes.webp,Corpo project (made with Z-Image-Turbo),Project-owned,art/portraits/portraits.py
+assets/portraits/kwame_lindt.webp,Corpo project (made with Z-Image-Turbo),Project-owned,art/portraits/portraits.py
+assets/portraits/captain_ruiz.webp,Corpo project (made with Z-Image-Turbo),Project-owned,art/portraits/portraits.py
+assets/portraits/captain_osei.webp,Corpo project (made with Z-Image-Turbo),Project-owned,art/portraits/portraits.py
+assets/portraits/captain_han.webp,Corpo project (made with Z-Image-Turbo),Project-owned,art/portraits/portraits.py
+assets/portraits/captain_voss.webp,Corpo project (made with Z-Image-Turbo),Project-owned,art/portraits/portraits.py

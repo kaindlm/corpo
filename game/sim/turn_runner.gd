@@ -11,43 +11,41 @@ static func end_turn(state: GameState) -> bool:
 	if not can_end(state):
 		return false
 	var was_at_war := state.is_at_war()
-	var rival_moves := Rival.play(state, state.rival())
+	var ranks := _ranks(state)
+	var lines := Rival.play(state, state.rival())
 	var war_news := War.fight(state) if was_at_war else {}
+	lines.append_array(Recap.war_news(state, war_news))
+	if state.is_at_war() and not was_at_war:
+		lines.append(Recap.war_declared(state))
 	var election := Elections.hold(state)
+	if election:
+		lines.append(Recap.election(election))
 	if _check_control(state):
 		return true
-	var earned := 0
 	var incomes := state.districts.map(func(d: District) -> int: return Economy.income(state, d))
-	var report := Alerts.report(state, incomes)
-	var losses: Array[Dictionary] = []
+	var report := Recap.write(state, [], incomes)
+	var earned := Economy.corp_income(state, state.player())
 	for corp in state.corps:
-		var amount := Economy.corp_income(state, corp)
-		corp.cash += amount
-		if corp.index == GameState.PLAYER:
-			earned = amount
-	var unpaid := _pay_teams(state)
+		corp.cash += Economy.corp_income(state, corp)
+	report.facts = Recap.totals(state)
+	if _pay_teams(state):
+		lines.append(Recap.unpaid_team(state.player()))
+	# The quarter's production comes before its finished work counts.
+	_produce(state)
+	lines.append_array(Works.advance(state))
 	_shift_moods(state)
-	losses = _revolts(state)
+	var back := Relations.end_turn(state)
+	if back:
+		lines.append(Recap.donation_back(back))
+	_gain_experience(state, was_at_war, war_news)
+	lines.append_array(_revolts(state))
 	var moves := Neighborhoods.end_turn(state)
-	report.facts = Alerts.report_facts(state, moves.left)
-	state.alerts.append(report)
-	if not rival_moves.is_empty():
-		state.alerts.append(Alerts.rival_moves(state, rival_moves))
-	if state.is_at_war() and not was_at_war:
-		state.alerts.append(Alerts.war_declared(state))
-	elif war_news:
-		state.alerts.append(Alerts.war_news(state, war_news))
-	if election:
-		state.alerts.append(Alerts.election_result(state, election))
-	if unpaid:
-		state.alerts.append(Alerts.unpaid_team(state.player()))
-	state.alerts.append_array(losses)
 	for index: int in moves.changed:
 		if state.districts[index].owner == GameState.PLAYER:
-			state.alerts.append(Alerts.income_level(state.districts[index], moves.changed[index]))
-	_produce(state)
-	_finish_research(state)
-	_check_board(state, earned)
+			lines.append(Recap.income_level(state.districts[index], moves.changed[index]))
+	if moves.left:
+		lines.append(Recap.moved_out(moves.left))
+	_check_board(state, earned, lines)
 	if not state.is_over():
 		_check_control(state)
 	if not state.is_over() and state.turn >= Rules.LAST_TURN:
@@ -56,12 +54,17 @@ static func end_turn(state: GameState) -> bool:
 		return true
 	state.turn += 1
 	for corp in state.corps:
-		corp.schemed = false
+		corp.schemes = 0
 	for district in state.districts:
 		district.campaigned = false
 	if state.turn in Rules.ELECTION_TURNS:
-		state.alerts.append(Alerts.election_due(state))
-	state.alerts.append_array(Alerts.warnings(state))
+		lines.append(Recap.election_due(state))
+	lines.append_array(Recap.warnings(state))
+	lines.append_array(_new_ranks(state, ranks))
+	report.title = "Q%d" % state.turn
+	report.recap = Recap.in_order(lines)
+	state.recap = report
+	state.alerts.append(report)
 	var event := Events.draw(state)
 	if not event.is_empty():
 		state.alerts.append(event)
@@ -90,21 +93,39 @@ static func _shift_moods(state: GameState) -> void:
 		func(d: District) -> int: return Economy.anger_change(state, d)
 	)
 	for i in changes.size():
-		state.districts[i].add_anger(changes[i])
+		var district := state.districts[i]
+		district.add_anger(changes[i])
+		if district.owner != District.NOBODY and state.corps[district.owner].has_tech("happy"):
+			district.anger = mini(district.anger, Trees.HAPPY_ANGER)
 
 
 static func _revolts(state: GameState) -> Array[Dictionary]:
-	var alerts: Array[Dictionary] = []
+	var lines: Array[Dictionary] = []
 	for district in state.districts:
 		if district.owner == District.NOBODY or district.anger < Rules.REVOLT:
 			continue
-		alerts.append(Alerts.revolt(state, district))
+		lines.append(Recap.revolt(state, district))
+		Works.drop(district)
 		district.grudge_against = district.owner
 		district.grudge_until = state.turn + Rules.GRUDGE_TURNS
 		district.owner = District.NOBODY
+		district.leader = null
 		district.tier = 0
 		district.anger = Rules.ANGER_AFTER_REVOLT
-	return alerts
+	return lines
+
+
+## Calm districts teach their leaders. Captains learn from every quarter, and most from a war.
+static func _gain_experience(state: GameState, was_at_war: bool, war_news: Dictionary) -> void:
+	for district in state.districts:
+		if district.leader and district.anger < Rules.PROTEST:
+			district.leader.experience += Rules.CALM_EXPERIENCE
+	for corp in state.corps:
+		if corp.captain == null:
+			continue
+		corp.captain.experience += Rules.WAR_EXPERIENCE if was_at_war else Rules.PEACE_EXPERIENCE
+		if war_news.get("winner", District.NOBODY) == corp.index:
+			corp.captain.experience += Rules.VICTORY_EXPERIENCE
 
 
 ## A team that can't be paid loses a level. Returns whether that happened to the player.
@@ -115,6 +136,8 @@ static func _pay_teams(state: GameState) -> bool:
 			corp.cash -= War.upkeep(corp)
 			continue
 		corp.team_level -= 1
+		if corp.team_level == 0:
+			corp.captain = null
 		unpaid = unpaid or corp.index == GameState.PLAYER
 	return unpaid
 
@@ -127,22 +150,26 @@ static func _produce(state: GameState) -> void:
 		corp.influence += made.influence
 
 
-static func _finish_research(state: GameState) -> void:
-	for corp in state.corps:
-		if corp.researching.is_empty():
-			continue
-		if not corp.has_tech(corp.researching):
-			var cost: int = Rules.TECHS[corp.researching].science
-			if corp.science < cost:
-				continue
-			corp.science -= cost
-			corp.techs.append(corp.researching)
-		if corp.index == GameState.PLAYER:
-			state.alerts.append(Alerts.research_done(corp.researching))
-		corp.researching = ""
+## The rank of everyone who works for the player.
+static func _ranks(state: GameState) -> Dictionary:
+	var ranks := {}
+	for leader in Staff.of(state, state.player()):
+		ranks[leader] = leader.rank()
+	return ranks
 
 
-static func _check_board(state: GameState, earned: int) -> void:
+static func _new_ranks(state: GameState, before: Dictionary) -> Array[Dictionary]:
+	var lines: Array[Dictionary] = []
+	for district in state.owned_by(state.player()):
+		if district.leader and district.leader.rank() > before.get(district.leader, 1):
+			lines.append(Recap.rank_up(district.leader, district.index))
+	var captain := state.player().captain
+	if captain and captain.rank() > before.get(captain, 1):
+		lines.append(Recap.rank_up(captain, "mercs"))
+	return lines
+
+
+static func _check_board(state: GameState, earned: int, lines: Array[Dictionary]) -> void:
 	if not Rules.BOARD_TARGETS.has(state.turn):
 		return
 	var target: int = Rules.BOARD_TARGETS[state.turn]
@@ -152,7 +179,7 @@ static func _check_board(state: GameState, earned: int) -> void:
 		player.cash += Rules.BOARD_BONUS
 	else:
 		player.strikes += 1
-	state.alerts.append(Alerts.board(state, met, earned, target))
+	lines.append(Recap.board(state, met, earned, target))
 	if player.strikes >= Rules.BOARD_PATIENCE:
 		_finish(state, false, "The board has thanked you for your service and kept your badge.")
 

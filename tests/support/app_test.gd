@@ -8,7 +8,10 @@ var _main: Main
 
 
 func before_each() -> void:
+	SaveFile.settings = "user://test_settings.cfg"
 	SaveFile.delete_game(SAVE)
+	# tests/test_walkthrough.gd turns it on.
+	SaveFile.set_walkthrough_on(false)
 	_main = _open_app()
 
 
@@ -40,6 +43,12 @@ func _find(words: String) -> Button:
 	return null
 
 
+## A node of the tree that is open. See DistrictTree and ResearchSheet for the ids.
+func _node(id: String) -> Button:
+	var view: TreeView = _main._sheet.find_children("*", "TreeView", true, false)[0]
+	return view.button(id)
+
+
 func _facts() -> Array:
 	return _buttons().filter(func(b: Button) -> bool: return b is Fact)
 
@@ -59,6 +68,16 @@ func _press(words: String) -> void:
 		button.pressed.emit()
 
 
+## A move on the strip: its cell brings up what it does, and the button there makes it.
+func _take(words: String) -> void:
+	_press(words)
+	var row := _main._notes._row
+	assert_not_null(row, words)
+	if row:
+		assert_false(row.button.disabled, words)
+		row.button.pressed.emit()
+
+
 func _touch(at: Vector2) -> void:
 	for pressed: bool in [true, false]:
 		var touch := InputEventScreenTouch.new()
@@ -70,6 +89,5 @@ func _touch(at: Vector2) -> void:
 func _start() -> void:
 	_press("Lagoon Network")
 	_press("Start")
-	_press("Next")
 	_press("Done")
 	assert_true(_main.state.alerts.is_empty())

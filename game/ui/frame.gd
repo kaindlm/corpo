@@ -29,6 +29,9 @@ func copy() -> Frame:
 
 func _draw(item: RID, area: Rect2) -> void:
 	var box := area.grow(-1)
+	# Before its first layout a box has no room for the corner.
+	if box.size.x <= cut or box.size.y <= cut:
+		return
 	var from := box.position
 	var to := box.end
 	var points := PackedVector2Array([from])

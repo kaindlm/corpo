@@ -45,14 +45,15 @@ func test_production_arrives_for_both_corps() -> void:
 
 func test_building_and_upgrading_need_materials() -> void:
 	var player := _state.player()
+	var flats := _state.districts[7]
 	player.cash = 1000
 	player.materials = Rules.BUILD_MATERIALS - 1
 	assert_false(Actions.buy(_state, player, _state.districts[6], "power"))
-	assert_false(Actions.upgrade(player, _mine()))
+	assert_false(Actions.upgrade(_state, player, flats, "gated"))
 	assert_eq(player.cash, 1000)
 	player.materials = Rules.BUILD_MATERIALS + Rules.UPGRADE_MATERIALS[1]
 	assert_true(Actions.buy(_state, player, _state.districts[6], "power"))
-	assert_true(Actions.upgrade(player, _mine()))
+	assert_true(Actions.upgrade(_state, player, flats, "gated"))
 	assert_eq(player.materials, 0)
 	assert_true(Actions.can_buy(_state, player, _state.districts[3]), "nothing to build there")
 
@@ -135,20 +136,15 @@ func test_people_stay_when_there_is_nowhere_to_go() -> void:
 	assert_eq(_city_population(), before)
 
 
-func test_the_player_hears_about_income_levels() -> void:
+func test_the_recap_tells_about_income_levels_and_shortages() -> void:
 	_mine().tier = 0
 	_mine().drift = Rules.INCOME_LEVEL_STEP - 1
 	TurnRunner.end_turn(_state)
-	var title := "%s is now %s" % [_mine().title(), _mine().income_level_name().to_lower()]
-	assert_true(_state.alerts.any(func(a: Dictionary) -> bool: return a.title == title))
-
-
-func test_the_report_mentions_shortages_and_people_leaving() -> void:
+	var level := "Now " + _mine().income_level_name().to_lower()
+	assert_true(
+		_state.recap.recap.any(func(l: Dictionary) -> bool: return l.result == level), level
+	)
 	_mine().level = 3
 	_state.districts[7].level = 3
-	var titles := func(facts: Array) -> Array:
-		return facts.map(func(f: Array) -> String: return f[2])
-	var facts := Alerts.report_facts(_state, 4200)
-	assert_has(titles.call(facts), "Power shortage")
-	assert_has(facts.map(func(f: Array) -> String: return f[1]), "−4k")
-	assert_does_not_have(titles.call(Alerts.report_facts(_state, 0)), "Moved out")
+	var titles := Recap.totals(_state).map(func(f: Array) -> String: return f[2])
+	assert_has(titles, "Power shortage")

@@ -17,6 +17,8 @@ static func _shift_income_levels(state: GameState) -> Dictionary:
 		district.drift += Rules.TIER_DRIFT[district.tier]
 		if district.anger >= Rules.STRIKE:
 			district.drift += Rules.STRIKE_DRIFT
+		if Economy.keeps_income_level(state, district):
+			district.drift = maxi(district.drift, 0)
 		if absi(district.drift) < Rules.INCOME_LEVEL_STEP:
 			continue
 		var before := district.income_level

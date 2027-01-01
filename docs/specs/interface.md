@@ -2,50 +2,56 @@
 
 Goal: the playable city gets the framed cyber-corp look from the "Corpo game screens" designs, and icons replace the explanatory text. It also shows the resources, whose rules are in `resources-and-population.md`. The interface changes no rules or numbers. Matt asked for landscape on 2026-12-28, so the game no longer runs in portrait.
 
+Matt played it on 2026-12-28 and asked for a thinner interface, because the map is the game, and for a clearer sign of anger. On 2026-12-29 Matt chose the map-first screens, with a raised fist for anger. After playing almost a full round the same day, Matt asked for icons that say what they are at a glance, with more detail and less bulk, and suggested a flame for anger.
+
 ## Layout
 
-- The game is held sideways, either way around. One row at the top holds the figures that matter every turn.
-- Buttons for the panels run down the left edge. The panel opens beside them, so the map stays visible and can be tapped on the right.
-- The main button (next alert, end the quarter) always sits at the bottom right.
-- A panel with a lot in it is wide and has two columns. On phones too short for that, it keeps one column and shows a scroll bar.
+- The game is held sideways, either way around. Nothing on the map has a panel except one thin strip along the bottom.
+- One row of figures lies over the top of the map: cash, science, materials, influence, power, population, income against the board's target, the quarter and the menu.
+- Four buttons on the left open research, the rival, mercs and the election. Each has its name under its icon, and one framed panel holds all four. The main button (next alert, end the quarter) sits at the bottom right.
+- The strip shows one district, one decision or one piece of news. The map slides so that the district it is about stays in view.
+- Research, the rival, mercs, the election, the menu and a district's details fill the whole screen, with a close button.
 - Both sides keep clear of the camera hole.
 
-## What changes
+## The map
 
-- Panels have thin outlines, one cut corner and a separate title bar. The interface takes the player's corp color, and the rival's color marks the rival. Amber and red mean only anger, a missed target or a drawback.
-- A name, a figure or an icon stays on screen. Anything that explains moves behind the icon: tap it to open a short note, and tap anywhere to close it. With a mouse, hovering also works. An alert keeps one sentence saying what happened.
-- An action that isn't available is dimmed, and its icon's note says why.
-- On the map, a ring around each district's icon fills as anger rises. A dashed ring means the district is for sale. The rings and names replace today's labels and bars.
+- Each district has a ring in its owner's color around the icon of its industry. A dashed ring means it is for sale. Its name and figures show once it is tapped.
+- A flame in a small circle appears on the ring from 50 anger, where people protest: amber, then bigger and red from 75, where they strike.
+- Quarter results show on the districts themselves: what each one earned and how its anger moves. The strip only has the totals. If one of the player's districts is out of view, the map zooms out until they all fit.
 
-| Screen | Change |
+## The strip
+
+| Showing | What is on it |
 | --- | --- |
-| Top bar | Cash, quarter, science, materials, power used and available, population, and a bar for income against the board's target. Power turns amber in a shortage |
-| Quarter results | Both corps' earnings, each district's income and anger, and the science and materials that came in, how many people left and any power shortage |
-| Alerts and decisions | One sentence. Each choice shows its cost, its anger and where that leaves the district |
-| Own district | Income and next quarter's anger in large figures, which update as you pick a service. The industry icon carries the level. One row of icons shows population, income level with an arrow for where it is heading, what the district makes, the power it uses and its security. Upgrades show their cost in cash and materials. The resident's thought is behind the speech bubble |
-| Research | One row per project with its effect as an icon and a figure, paid for in science |
-| Rival | Paired bars instead of a table, with population added, then steal research and buy a truce |
-| Choose a corp | Home, starting districts, strength and weakness as icons |
-| District for sale, empty lot, rival's district, menu, ending | The same panels and rows. The designs left these out, so Matt sees them as screenshots in the pull request |
+| Own district | Name, income, anger now and next quarter, the four services, upgrade and apologize |
+| Rival's district | Name, income, anger, stir up trouble, force a sale, fight for it |
+| District for sale | Name, what it would earn, population, income level, what it makes, buy |
+| Empty lot | Name, price, and the six industries with what each would earn |
+| Decision | What happened in a sentence, and each choice with its cost and the anger it leaves. The main button is away until one is picked |
+| News | A sentence, its figures, and a button that opens what it is about |
 
-"Stir up trouble" stays in the rival's district, where you pick the target, instead of on the Rival screen as drawn.
+Tapping the name opens the district's details: income level, power, security, the anger bar and a resident's thought.
 
-Wars, merc teams and elections have their own spec. The buttons on the left have room for theirs, and their events use the same alert panel.
+A service changes with one tap, because it can be changed back. A move that costs something first brings up what it does, with a button to go ahead. If it isn't possible, that button is dimmed, the note says why, and tapping it brings up the advisor.
 
-Fonts: Chakra Petch for names and figures, IBM Plex Sans Condensed for sentences. Both are free under the Open Font License and replace Barlow. The icons are drawn for this project.
+## Style
 
-Influence stays hidden until elections are in the game.
+- Thin outlines and one cut corner. The interface takes the player's corp color, and the rival's color marks the rival. Amber and red figures mean only anger, a missed target, a shortage or a drawback.
+- Icons are thin lines with sharp corners, a faint fill and one solid spot, like the panels around them. They take the corp's color, the rival's color on the rival's things, and amber or red for a warning. They turn grey when an action isn't possible. Matt asked for this on 2026-12-29, because the color pictures before them looked cheap. `art/icons/icons.py` draws them.
+- Icons are 12 points at the smallest and 19 in the row of figures. The area that takes the tap stays 44 points.
+- A name, a figure or an icon stays on screen. Anything that explains moves behind the icon: tap it to open a short note, and tap anywhere to close it. With a mouse, pointing also works.
+- Fonts: Chakra Petch for names and figures, IBM Plex Sans Condensed for sentences. Both are free under the Open Font License. The icons are drawn for this project.
 
-Limits: no screens for wars, mercs or elections, no portrait, no glitch or scan line effects, no sound changes, and no change to the city itself.
+Limits: no portrait, no glitch or scan line effects, no sound changes, no change to the rules, and no change to the city itself. Trade routes and other gameplay on the map have their own plan.
 
 Done when:
 
-- Every screen in the playable city uses the new look, and no panel has a subheader or description outside an icon's note.
-- Every icon on a panel or in the top bar opens a note, and no tap on an icon also spends money or picks a choice.
+- With a district open, the strip and the main button cover less than a quarter of the screen at Matt's phone size.
+- No panel has a subheader or description outside an icon's note, and no tap on an icon also spends money or picks a choice.
+- Every button works with a real finger tap, and no tap on the interface also reaches the map.
 - The next quarter's anger shown for a service matches what the turn then does if nothing else changes.
-- Text is at least 12 points high on the phone and touch areas are at least 44 points, checked at Matt's phone size.
-- At Matt's phone size, no panel needs scrolling except quarter results with many districts.
-- Names and figures read clearly over both the run-down and the high-income city.
+- Text is at least 12 points high on the phone and buttons are at least 44 points high.
+- Every event fits on the strip and every menu fits without scrolling, also on a shorter 16:9 phone.
 - A whole game can be played as either corp, with the right colors throughout.
 
-How to test: install the new `corpo-debug.apk` and play a few turns as each corp. Note any icon you had to tap twice to remember, and any tap that hit the wrong thing. Automated tests cover the notes, the dimmed actions, the anger preview, both corps' colors and the size of touch areas. New approved screenshots replace all the current ones.
+How to test: install the new `corpo-debug.apk` and play a few turns as each corp. Note any icon you had to tap twice to remember, and any tap that hit the wrong thing. Automated tests cover the taps, the notes, the anger preview, both corps' colors, and that everything fits.

@@ -29,10 +29,10 @@ func test_the_rival_does_everything_the_player_can() -> void:
 			for district in state.owned_by(state.player()):
 				district.anger = 40
 			for move in Rival.play(state, state.rival(), 1.0):
-				seen[" ".join(move.split(" ").slice(0, 2))] = true
+				seen[move.kind] = true
 			for district in state.owned_by(state.rival()):
 				if district.tier > 0:
 					seen["raised tier"] = true
 			TurnRunner.end_turn(state)
-	for move: String in ["It bought", "It upgraded", "It is", "Its agents", "raised tier"]:
+	for move: String in ["buy", "upgrade", "research", "agents", "hire", "raised tier"]:
 		assert_has(seen, move)

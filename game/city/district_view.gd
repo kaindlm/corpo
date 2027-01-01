@@ -1,128 +1,85 @@
 class_name DistrictView
 extends Node3D
-## Shows one district: its buildings, the owner's color and the owner's ads.
+## Shows one district: a main building for its industry, homes for its income level, the
+## owner's ads and color. Its middle is at the origin.
 
-const MODELS := "res://assets/models/districts/%s.glb"
-const ADS := "res://assets/ads/%s_%s.png"
 const NOBODY_COLOR := Color(0.62, 0.6, 0.72)
 const CORP_COLORS := {"lagoon": Color(1.0, 0.25, 0.75), "bridge": Color(0.1, 0.8, 1.0)}
-const FACADE_GLOW := 1.5
-const LAMP_GLOW := 1.6
-const RISE_TIME := 0.5
+## How bright a district on strike is.
+const STRIKE_LIGHT := 0.12
+const OUTLINE_SIZE := 110.0
+const BLOCKS := CityLayout.ACROSS * CityLayout.ACROSS
+## The block nearest to the camera, where the main building stands.
+const FRONT := BLOCKS - 1
 
-static var _shared := {}
+var homes: Array[BlockView] = []
+var main_building: MainBuilding
 
-var _model_name := ""
-var _buildings: MeshInstance3D
-var _plot := MeshInstance3D.new()
-var _facade: StandardMaterial3D
-var _lamp := StandardMaterial3D.new()
-var _neon := StandardMaterial3D.new()
-var _ad := ShaderMaterial.new()
+var _surfaces: CitySurfaces
 var _outline := ShaderMaterial.new()
+var _lit := 1.0
 
 
-func _init() -> void:
-	_facade = _facade_material()
-	_lamp.albedo_color = Color(0.5, 0.3, 0.15)
-	_lamp.emission_enabled = true
-	_lamp.emission = Color(1.0, 0.68, 0.36)
-	_neon.emission_enabled = true
-	_neon.emission_energy_multiplier = 2.2
-	_ad.shader = preload("res://game/city/ad.gdshader")
+func _init(surfaces: CitySurfaces) -> void:
+	_surfaces = surfaces
+	for part in BLOCKS:
+		var block := BlockView.new(surfaces)
+		block.position = CityLayout.block_corner(part)
+		homes.append(block)
+		add_child(block)
+	main_building = MainBuilding.new(surfaces)
+	main_building.position = CityLayout.block_corner(FRONT)
+	add_child(main_building)
 	_outline.shader = preload("res://game/city/plot.gdshader")
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(6, 6)
-	_plot.mesh = plane
-	_plot.material_override = _outline
-	_plot.position.y = 0.02
-	add_child(_plot)
+	plane.size = Vector2.ONE * OUTLINE_SIZE
+	var plot := MeshInstance3D.new()
+	plot.mesh = plane
+	plot.material_override = _outline
+	plot.position = Vector3(0, 0.3, 0)
+	plot.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(plot)
 
 
 func show_district(state: GameState, district: District) -> void:
-	var corp := "nobody" if district.owner < 0 else state.corps[district.owner].id
-	var color := color_of(state, district.owner)
-	_show_model("lot" if district.is_vacant() else "%s_%d" % [district.industry, district.level])
+	var corp := "" if district.owner < 0 else state.corps[district.owner].id
+	main_building.show_industry(district.industry, district.level)
+	for part in BLOCKS:
+		var is_taken := part == FRONT and main_building.visible
+		homes[part].visible = not is_taken
+		if not is_taken:
+			var look := "" if district.is_vacant() else BlockLooks.look_for(district, part)
+			# The owner only takes every other block, so that the other companies still show.
+			var ads := corp if part % 2 == 1 else ""
+			var page := district.index + part / 2 + district.index / 3
+			homes[part].show_look(BlockLooks.level_for(district), look, ads, page)
 	# Strikes turn the lights off.
-	var working := district.anger < Rules.STRIKE
-	_facade.emission_energy_multiplier = FACADE_GLOW if working else 0.1
-	_lamp.emission_energy_multiplier = LAMP_GLOW if working else 0.1
-	_neon.albedo_color = color
-	_neon.emission = color
-	_neon.emission_energy_multiplier = 0.5 if district.owner < 0 else 2.2
-	_outline.set_shader_parameter("owner", color)
+	_set_lit(STRIKE_LIGHT if district.is_on_strike() else 1.0)
+	_outline.set_shader_parameter("owner", color_of(state, district.owner))
 	_outline.set_shader_parameter("strength", 0.3 if district.owner < 0 else 0.9)
-	var product := "lot" if district.is_vacant() else district.industry
-	_ad.set_shader_parameter("ad", load(ADS % [corp, product]))
-	_ad.set_shader_parameter("brightness", 0.8 if district.owner < 0 else 1.25)
 
 
 func set_selected(selected: bool) -> void:
 	_outline.set_shader_parameter("selected", 1.0 if selected else 0.0)
 
 
+## How bright the district is now.
+func lit() -> float:
+	return _lit
+
+
+func show_far(on: bool) -> void:
+	for block in homes:
+		block.show_far(on)
+	main_building.show_far(on)
+
+
 static func color_of(state: GameState, owner_index: int) -> Color:
 	return NOBODY_COLOR if owner_index < 0 else CORP_COLORS[state.corps[owner_index].id]
 
 
-func _show_model(model_name: String) -> void:
-	if model_name == _model_name:
-		return
-	var is_change := not _model_name.is_empty()
-	_model_name = model_name
-	if _buildings:
-		_buildings.queue_free()
-	var scene: Node3D = load(MODELS % model_name).instantiate()
-	_buildings = scene.find_children("*", "MeshInstance3D", true, false)[0]
-	_buildings.owner = null
-	_buildings.get_parent().remove_child(_buildings)
-	scene.free()
-	add_child(_buildings)
-	for i in _buildings.mesh.get_surface_count():
-		var slot := _buildings.mesh.surface_get_material(i).resource_name
-		_buildings.set_surface_override_material(i, _material(slot))
-	if is_change and is_inside_tree():
-		_buildings.scale.y = 0.05
-		var tween := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		tween.tween_property(_buildings, "scale:y", 1.0, RISE_TIME)
-
-
-func _material(slot: String) -> Material:
-	match slot:
-		"Facade":
-			return _facade
-		"Lamp":
-			return _lamp
-		"Neon":
-			return _neon
-		"Ad":
-			return _ad
-	return _plain(slot)
-
-
-## Unlit materials are the same everywhere, so every district shares them.
-static func _plain(slot: String) -> Material:
-	if not _shared.has(slot):
-		var looks := {
-			"Concrete": [Color(0.33, 0.31, 0.36), 0.85, 0.0],
-			"Steel": [Color(0.36, 0.38, 0.45), 0.45, 0.4],
-			"Rust": [Color(0.5, 0.27, 0.18), 0.9, 0.0],
-		}
-		var material := StandardMaterial3D.new()
-		material.albedo_color = looks[slot][0]
-		material.roughness = looks[slot][1]
-		material.metallic = looks[slot][2]
-		_shared[slot] = material
-	return _shared[slot]
-
-
-static func _facade_material() -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_texture = preload("res://assets/textures/facade_color.png")
-	material.emission_enabled = true
-	material.emission_texture = preload("res://assets/textures/facade_glow.png")
-	material.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
-	material.emission = Color.WHITE
-	material.roughness_texture = preload("res://assets/textures/facade_rough.png")
-	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	return material
+func _set_lit(share: float) -> void:
+	_lit = share
+	for block in homes:
+		block.set_lit(share)
+	main_building.set_lit(share)

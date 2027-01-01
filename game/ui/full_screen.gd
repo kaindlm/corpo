@@ -120,7 +120,7 @@ func _card(id: String) -> ActionRow:
 			Fact.new(industry, "", name_of_it, "You start with one of these districts.")
 		)
 	facts.add_child(Look.space())
-	facts.add_child(_price_fact("horn", corp.campaign_price, corp))
+	facts.add_child(_price_fact("flowers", corp.campaign_price, corp))
 	facts.add_child(_price_fact("up", corp.upgrade_price, corp))
 	row.content.add_child(facts)
 	return row

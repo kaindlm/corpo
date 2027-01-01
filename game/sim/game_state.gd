@@ -4,7 +4,7 @@ extends RefCounted
 
 const PLAYER := 0
 const RIVAL := 1
-const SAVE_VERSION := 4
+const SAVE_VERSION := 5
 const FIELDS: Array[String] = [
 	"turn",
 	"truce_until",
@@ -14,6 +14,7 @@ const FIELDS: Array[String] = [
 	"landslides",
 	"vote_shift",
 	"used_events",
+	"recap",
 	"result"
 ]
 
@@ -36,8 +37,12 @@ var landslides: Array = [0, 0]
 ## Percent of the vote a won war moves to the player in the next election, or away from them.
 var vote_shift := 0
 var used_events: Array = []
+## What happened last quarter, or empty in the first one. See Recap.
+var recap := {}
 ## Empty while the game is on, then {"won": bool, "reason": String}.
 var result := {}
+## Steps of the walkthrough that are left. See Walkthrough.
+var lessons: Array[String] = []
 var rng := RandomNumberGenerator.new()
 
 
@@ -64,7 +69,6 @@ static func start(player_corp: String, game_seed: int) -> GameState:
 	state._settle(PLAYER, Rules.PLAYER_START)
 	state._settle(RIVAL, Rules.RIVAL_START)
 	state.alerts.append(Alerts.welcome(state))
-	state.alerts.append(Alerts.how_to_squeeze())
 	return state
 
 
@@ -110,6 +114,7 @@ func to_data() -> Dictionary:
 	data.corps = corps.map(func(c: Corp) -> Dictionary: return c.to_data())
 	data.districts = districts.map(func(d: District) -> Dictionary: return d.to_data())
 	data.alerts = alerts.duplicate(true)
+	data.lessons = lessons
 	return data.duplicate(true)
 
 
@@ -125,6 +130,8 @@ static func from_data(data: Dictionary) -> GameState:
 	for district: Dictionary in data.districts:
 		state.districts.append(District.from_data(district))
 	state.alerts.assign(data.alerts)
+	# Games saved before there was a walkthrough go on without one.
+	state.lessons.assign(data.get("lessons", []))
 	state.rng.seed = data.seed
 	state.rng.state = data.rng
 	return state
@@ -136,3 +143,4 @@ func _settle(corp: int, places: Array[int]) -> void:
 		district.owner = corp
 		district.industry = Rules.CORPS[corps[corp].id].start[i]
 		district.population = Rules.START_POPULATION
+		district.appoint_leader()
