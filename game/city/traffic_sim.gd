@@ -4,13 +4,19 @@ extends RefCounted
 ## there is room, and comes from and goes to a garage or the edge of the map. It draws nothing
 ## and changes nothing in the game.
 
+enum { RED_LIGHT, YELLOW_LIGHT, GREEN_LIGHT }
+
 const GAP := 1.9
 const ACCELERATION := 3.2
 const BRAKES := 5.0
 const TURN_SPEED: Array[float] = [5.0, 30.0, 7.5]
 const GARAGE_SPEED := 4.5
 ## Seconds of green while others wait.
-const GREEN := 6.0
+const GREEN := 12.0
+const LEAST_GREEN := 3.0
+## Seconds of yellow, and of red for everybody before the next ones get green.
+const YELLOW := 1.8
+const ALL_RED := 0.3
 ## How near to a crossing a car asks for green. Sirens ask from further away.
 const ASKS_FROM := 34.0
 const URGENT_FROM := 75.0
@@ -28,6 +34,7 @@ class Crossing:
 	## left.
 	var phase := 0
 	var since := 0.0
+	## The green has ended, and the last cars drive out of the crossing.
 	var clearing := false
 	var inside: Array[TrafficCar] = []
 
@@ -172,10 +179,15 @@ func _on_turn(road: RoadNetwork.Road, turn: int, lane: int, far: float) -> Vecto
 	return road.at(road.long + at.x, at.y)
 
 
-## Whether the light is green for cars that drive this way.
-func is_green(crossing: int, way: int) -> bool:
+## What the light shows to cars that drive this way, which has one for turning left and one for
+## the other lanes.
+func light(crossing: int, way: int, for_left: bool) -> int:
 	var at := crossings[crossing]
-	return not at.clearing and at.phase / 2 == way % 2
+	if at.phase != way % 2 * 2 + int(for_left):
+		return RED_LIGHT
+	if not at.clearing:
+		return GREEN_LIGHT
+	return YELLOW_LIGHT if at.since < YELLOW else RED_LIGHT
 
 
 func _join(car: TrafficCar) -> void:
@@ -220,7 +232,7 @@ func _change_lights(index: int, seconds: float) -> void:
 			if car.is_urgent:
 				urgent = _phase(_first_in_lane(car))
 	if at.clearing:
-		if at.inside.is_empty():
+		if at.since > YELLOW + ALL_RED and at.inside.all(_is_nearly_out):
 			at.clearing = false
 			at.since = 0.0
 			for i in range(1, 5):
@@ -231,11 +243,40 @@ func _change_lights(index: int, seconds: float) -> void:
 		return
 	if urgent >= 0:
 		at.clearing = urgent != at.phase
-		return
-	var others := false
-	for phase in 4:
-		others = others or (asked[phase] and phase != at.phase)
-	at.clearing = others and (at.since > GREEN or (at.since > 1.5 and not asked[at.phase]))
+	else:
+		var others := false
+		for phase in 4:
+			others = others or (asked[phase] and phase != at.phase)
+		at.clearing = (
+			others and (at.since > GREEN or (at.since > LEAST_GREEN and not asked[at.phase]))
+		)
+	if at.clearing:
+		at.since = 0.0
+		_stop_at_yellow(at)
+
+
+## Cars that can still stop in front of the line do so. The others drive on.
+func _stop_at_yellow(at: Crossing) -> void:
+	for i in range(at.inside.size() - 1, -1, -1):
+		var car := at.inside[i]
+		if car.place != TrafficCar.ROAD or not car.granted or car.is_urgent:
+			continue
+		if _to_line(car) > car.speed * car.speed / (2 * BRAKES * 0.7):
+			car.granted = false
+			at.inside.remove_at(i)
+
+
+## Whether a car will be out of everybody's way before the next ones can get there.
+func _is_nearly_out(car: TrafficCar) -> bool:
+	if car.place == TrafficCar.ROAD:
+		return not car.granted
+	var left := net.turn_path(car.turn, car.lane).long - car.far + car.long / 2 - 3.0
+	return left < car.speed * 0.7
+
+
+## Metres between the front of a car and the line at the lights.
+func _to_line(car: TrafficCar) -> float:
+	return net.roads[car.road].long - RoadNetwork.STOP - car.long / 2 - car.far
 
 
 ## Who waits at the lights in front of a car, or the car itself. They have to go first.

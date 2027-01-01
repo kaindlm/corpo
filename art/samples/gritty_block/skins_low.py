@@ -183,8 +183,17 @@ def arcade_street():
     cables(8, 6, 13)
 
 
+def capsule_window(face, along, out, lit, color):
+    """A wide window in a dark frame. The shader draws the room, its curtains and its television."""
+    wide, high, dark = 1.5, 1.15, (0.12, 0.11, 0.11)
+    pane(face - along * wide / 2 - UP * high / 2, along, wide, high, lit, color, out)
+    for s in (-1, 1):
+        box("metal", abs(along) * 0.09 + abs(out) * 0.14 + UP * (high + 0.18), face + along * s * (wide / 2 + 0.04), dark)
+        box("metal", abs(along) * wide + abs(out) * 0.14 + UP * 0.09, face + UP * s * (high / 2 + 0.04), dark)
+
+
 def capsules(at, wide, deep, rows, y=5.2):
-    """A tower of rooms the size of a bed, each with one round window."""
+    """A tower of rooms the size of a bed, each with one window to look into."""
     at = v(*at)
     box("concrete", (wide - 1.4, rows * 2.2 + 1, deep - 1.4), at + UP * (y + rows * 1.1), (0.4, 0.4, 0.4), cell=2)
     pale = [(0.9, 0.88, 0.8), (0.8, 0.78, 0.7), (0.7, 0.72, 0.7), (0.85, 0.72, 0.58)]
@@ -199,14 +208,10 @@ def capsules(at, wide, deep, rows, y=5.2):
                 tint = tuple(k * dice.uniform(0.75, 1.05) for k in dice.choice(pale))
                 middle = corner + along * step * (i + 0.5) + UP * (2.2 * row + 1.1)
                 box("metal", abs(along) * (step - 0.22) + abs(out) * push + UP * 1.95, middle + out * push / 2, tint, cell=1)
-                lit = dice.random() < 0.62
-                color = dice.choice([WARM, WARM, TUBE, COLD, PINK])
-                face = middle + out * (push + 0.02)
-                rod("metal", face - out * 0.05, face + out * 0.07, 1.45, (0.25, 0.23, 0.22), 14)
-                if lit:
-                    rod("light", face, face + out * 0.09, 1.2, color, 14, glow=lights(color, 2.6))
-                else:
-                    rod("metal", face, face + out * 0.09, 1.2, (0.03, 0.035, 0.04), 14)
+                color = dice.choice([WARM, WARM, WARM, SODIUM, TUBE, COLD])
+                capsule_window(middle + out * (push + 0.03), along, out, dice.random() < 0.6, color)
+                if dice.random() < 0.13:
+                    b.lantern(middle + out * (push + 0.24) + along * 0.86 + UP * 0.8, dice.choice(b.LANTERNS), 0.26)
                 if dice.random() < 0.2:
                     b.cooler(middle + out * push - UP * 0.9 + along * 0.6, along, out)
         b.pipes(corner + out * 1.0, along, out, long, rows * 2.2)

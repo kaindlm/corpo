@@ -1,5 +1,5 @@
-"""Draws the ads on the buildings of the game: three images for each income level and two for each
-corp, so that the same ad rarely shows twice in one view.
+"""Draws the ads on the buildings of the game: three images for each income level, two for each corp
+and one for each main building, so that the same ad rarely shows twice in one view.
 
 Run: python3 art/street/ads.py [name ...]     It needs Pillow.
 Each image holds four tall ads on the left, which scroll, and four wide ones on the right. Every
@@ -22,45 +22,64 @@ PLAIN = ROOT / "assets/fonts/ibm_plex_sans_condensed_semibold.ttf"
 TALL, WIDE = (256, 2048), (1024, 512)
 LEVELS = ["high", "high_middle", "middle", "low_middle", "low", "slums"]
 CORPS = {"lagoon": "LAGOON", "ninth_bridge": "NINTH BRIDGE"}
+# The main buildings of the game that carry ads of their own company.
+BUILDINGS = {"tolerable": "TOLERABLE", "autoplay": "AUTOPLAY", "softglove": "SOFTGLOVE"}
 
 spec = importlib.util.spec_from_file_location("old", ROOT / "art/samples/gritty_block/ads.py")
 old = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(old)
 
-# For each company: lines for the rich, for those in the middle and for the poor.
+# For each company: lines for the rich, for those in the middle and for the poor. The corp means
+# every word. It never winks: it is proud of things nobody should be proud of.
 LINES = {
-    "GRISTWELL": (["GROWN FOR YOU", "ONE COW. SHARED."], ["NOW WITH FOOD", "IT'S ALL ONE FLAVOR", "TWO FOR ONE"],
-                  ["CHEW TWICE", "STILL WARM", "EAT. REPEAT. OWE."]),
-    "VANTREL": (["IT ALREADY KNOWS", "SAY NOTHING"], ["IT ALREADY KNOWS", "YOUR OLD ONE HEARD THAT"],
-                ["USED. LIKE YOU.", "WE FIX WHAT WE BROKE"]),
-    "BETTERKIN": (["YOU, REVISED", "AGE IS A SETTING"], ["NEW KNEES FRIDAY", "YOU, REVISED", "GROW NOW PAY FOREVER"],
-                  ["RENT YOUR LUNGS BACK", "MISS A PAYMENT MISS A KIDNEY"]),
-    "CORVANE": (["DOORS BY REQUEST", "ARRIVE FIRST"], ["DOORS SOLD SEPARATELY", "BRAKES: NOW STANDARD"],
-                ["NO DOORS NO DEPOSIT", "SLEEPS FIVE"]),
-    "SOFTGLOVE": (["WE NEVER LEFT", "QUIET HANDS"], ["FIRM WHEN BILLED", "YOUR STREET, OUR STREET"],
-                  ["WE KNOW IT WAS YOU", "SMILE. BOTH CAMERAS."]),
-    "EVERWIRE": (["TOTAL SILENCE", "NO ADS BUT THIS"], ["SILENCE FROM $4 AN HOUR", "ONE BAR IS PLENTY"],
-                 ["WATCH 9 ADS TO CALL FOR HELP", "BUFFERING IS FREE"]),
-    "TOLERABLE": (["YOUR DOCTOR IS WAITING", "TIER ONE. OF COURSE."], ["NOW IN THREE TIERS", "TAKE A NUMBER"],
-                  ["YOU ARE NUMBER 40,212", "WE CARE* *TERMS APPLY", "WALK IT OFF"]),
-    "UNLIKELY": (["SETTLED BY BREAKFAST", "WE'LL SEND FLOWERS"], ["IT WON'T HAPPEN TO YOU", "READ PAGE 90"],
-                 ["BURIAL INCLUDED*", "CLAIM DENIED. HAVE A DAY."]),
-    "PROBABLE": (["WE FOUND SOMETHING", "ASK US NEXT YEAR"], ["SIDE EFFECTS ARE FINDINGS", "NOW 60% SURE"],
-                 ["VOLUNTEERS PAID IN SNACKS", "IT'S MEANT TO GLOW"]),
-    "AUTOPLAY": (["PREMIERE TONIGHT", "YOU WERE IN IT"], ["STILL WATCHING? YES.", "SEASON 41"],
-                 ["BLINK AND PAY", "PRESS PLAY WE ALREADY DID"]),
-    "LAGOON": (["YOU'RE ON IN FIVE", "ASKED. ANSWERED. AIRED."], ["YOU'RE ON IN FIVE", "SMILE, YOU'RE CONTENT"],
-               ["YOUR SECRETS, LIVE", "GO VIRAL OR GO HOME"]),
-    "NINTH BRIDGE": (["IT FOLDS SHIRTS TOO", "NEVER CALLS IN SICK"], ["YOUR REPLACEMENT IS FRIENDLY", "IT LIKES MONDAYS"],
-                     ["SLEEP LESS OWE LESS", "IT WANTS YOUR JOB"]),
-    "EVERNOON": (["DAYLIGHT BY SUBSCRIPTION", "YOUR OWN SUN"], ["NIGHT IS A CHOICE", "DAYLIGHT FROM $9"],
-                 ["PAY OR IT GETS DARK", "SUN SOLD OUT"]),
-    "EDELMARK": (["NATURE HAD ITS TURN", "ROSES, CORRECTED"], ["NATURE HAD ITS TURN", "BEES ARE BACK*"],
-                 ["DON'T DRINK THE RAIN", "GRASS: COMING SOON"]),
-    "GOODNIGHT": (["SLEEP. WE'LL WATCH.", "GATES ARE LOVE"], ["SLEEP. WE'LL WATCH.", "LOCK IT OR LOSE IT"],
-                  ["WE SEE YOU TOO", "HOME BY NINE"]),
-    "TRES SOMBRAS": (["DEEP ROOTS. DEEPER PITS.", "RARE EARTH. RARER NOW."], ["THE GROUND WAS IN THE WAY", "MIND THE HOLE"],
-                     ["WE LEFT YOU THE HOLE", "DIG IN"]),
+    "GRISTWELL": (["ONE COW. SHARED.", "CHEWED FOR YOU", "TASTES LIKE OWNERSHIP"],
+                  ["NOW WITH FOOD", "97% LEGALLY CHEESE", "MEAT, EMOTIONALLY"],
+                  ["IT STOPPED MOVING", "YESTERDAY'S SOUP TOMORROW", "LICK THE WRAPPER: FREE"]),
+    "VANTREL": (["IT ALREADY TOLD YOUR WIFE", "SAY NOTHING. IT HEARD."],
+                ["IT KNOWS WHAT YOU SEARCHED", "YOUR TOASTER MISSES YOU", "NOW WITH MORE MICROPHONES"],
+                ["CRACKED AT NO EXTRA COST", "ONLY EXPLODED ONCE", "WE FIX WHAT WE BROKE"]),
+    "BETTERKIN": (["YOUR BABY, BUT TALLER", "AGE IS FOR STAFF", "A SECOND SPINE, FOR WEEKENDS"],
+                  ["NEW KNEES FRIDAY", "YOUR FACE HAS AN UPDATE", "THUMBS: WHY STOP AT TWO?"],
+                  ["RENT YOUR LUNGS BACK", "MISS A PAYMENT MISS A KIDNEY", "PRE-OWNED EYES, LOW MILEAGE"]),
+    "CORVANE": (["PEDESTRIANS SOLD SEPARATELY", "IT BRAKES FOR SHAREHOLDERS"],
+                ["DOORS SOLD SEPARATELY", "BRAKES: NOW STANDARD", "ONLY SLIGHTLY RECALLED"],
+                ["SLEEPS FIVE", "NO DOORS NO DEPOSIT", "HORN WORKS. PRAY."]),
+    "SOFTGLOVE": (["WE TACKLED YOUR NEIGHBOR", "VIOLENCE, BY APPOINTMENT"],
+                  ["FIRM WHEN BILLED", "A HUG YOU CAN'T LEAVE", "YOUR SAFE WORD IS INVOICE"],
+                  ["WE KNOW IT WAS YOU", "SMILE. BOTH CAMERAS.", "RUNNING IS EXTRA"]),
+    "EVERWIRE": (["NO ADS BUT THIS ONE", "TOTAL SILENCE, $900"],
+                 ["SILENCE FROM $4 AN HOUR", "ONE BAR IS PLENTY", "CANCEL ANY TIME. TRY IT."],
+                 ["WATCH 9 ADS TO CALL FOR HELP", "HOLD MUSIC: NOW A GENRE", "BUFFERING IS EXERCISE"]),
+    "TOLERABLE": (["DEATH IS FOR OTHER PEOPLE", "YOUR DOCTOR SLEEPS HERE", "WE KEPT YOUR OLD HEART"],
+                  ["WELL ENOUGH TO WORK", "FEEL FINE OR BE FINED", "LAUGHTER: $85 A DOSE"],
+                  ["YOU ARE NUMBER 40,212", "WALK IT OFF. THAT'S $40.", "HAVE YOU TRIED NOT COUGHING?"]),
+    "UNLIKELY": (["SETTLED BY BREAKFAST", "WE INSURED YOUR BUTLER'S KNEES"],
+                 ["IT WON'T HAPPEN TO YOU", "FIRE? DEFINE FIRE.", "ACTS OF GOD: HIS PROBLEM"],
+                 ["BURIAL INCLUDED*", "CLAIM DENIED. HAVE A DAY.", "HAVE YOU TRIED BEING LUCKIER?"]),
+    "PROBABLE": (["WE FOUND SOMETHING. IT SPEAKS.", "ETHICS PENDING SINCE MAY"],
+                 ["SIDE EFFECTS ARE FINDINGS", "NOW 60% SURE", "THE MICE LOVED IT"],
+                 ["VOLUNTEERS PAID IN SNACKS", "IT'S MEANT TO GLOW", "THE TAIL IS TEMPORARY"]),
+    "AUTOPLAY": (["YOUR DIVORCE: THE MUSICAL", "YOU WERE IN IT"],
+                 ["STILL WATCHING? YES.", "SEASON 41: THEY'RE TIRED", "THE BOOK WAS AN AD"],
+                 ["BLINK AND PAY", "CRY NOW. ADS IN FIVE.", "SKIP AD? SKIP RENT."]),
+    "LAGOON": (["ALL THE NEWS WE OWN", "ASKED. ANSWERED. AIRED."],
+               ["THE ONLY CHANNEL YOU NEED", "SMILE, YOU'RE CONTENT", "YOU'RE ON IN FIVE"],
+               ["YOUR SECRETS, LIVE AT NINE", "GO VIRAL OR GO HOME", "YOUR MOTHER SUBSCRIBED"]),
+    "NINTH BRIDGE": (["IT LAUGHS AT YOUR JOKES", "NEVER ASKS FOR A RAISE"],
+                     ["YOUR REPLACEMENT IS FRIENDLY", "IT LIKES MONDAYS", "TRAIN IT. THEN LEAVE."],
+                     ["IT WANTS YOUR JOB", "SLEEP LESS OWE LESS", "IT GOT YOUR PARKING SPOT"]),
+    "EVERNOON": (["YOUR OWN SUN. DON'T SHARE.", "WE DIMMED IT FOR THEM"],
+                 ["DAYLIGHT FROM $9", "NIGHT IS A CHOICE", "THE SUN WAS GIVING IT AWAY"],
+                 ["PAY OR IT GETS DARK", "SHADOWS BILLED SEPARATELY", "SUN SOLD OUT"]),
+    "EDELMARK": (["NATURE HAD ITS TURN", "ROSES, CORRECTED", "WE PATENTED SPRING"],
+                 ["BEES ARE BACK*", "NATURE HAD ITS TURN", "TREES, MINUS THE MESS"],
+                 ["DON'T DRINK THE RAIN", "GRASS: COMING SOON", "THAT'S NOT A PIGEON"]),
+    "GOODNIGHT": (["GATES ARE LOVE", "THE MOAT HAS OPINIONS"],
+                  ["SLEEP. WE'LL WATCH.", "LOCK IT OR LOSE IT", "YOU SNORE. WE LOGGED IT."],
+                  ["WE SEE YOU TOO", "HOME BY NINE OR WE HELP", "NICE WINDOW. SHAME."]),
+    "TRES SOMBRAS": (["WE BOUGHT THE VIEW. AND DUG.", "RARE EARTH. RARER NOW."],
+                     ["THE GROUND WAS IN THE WAY", "MIND THE HOLE", "IT WAS A BORING MOUNTAIN"],
+                     ["WE LEFT YOU THE HOLE", "YOUR HOUSE IS MOSTLY COPPER", "DIG IN"]),
 }  # fmt: skip
 
 
@@ -355,7 +374,7 @@ def broad(company, line, layout, dice):
         image = fade(WIDE, dark, back)
         faint = tuple(round(b * 0.68 + m * 0.32) for b, m in zip(back, main))
         picture(image, company, 850, 250, 290, faint, words, back)
-        write(image, (40, 60, 600, 400), wrap(line, 10), main, main, align="left")
+        write(image, (40, 60, 555, 400), wrap(line, 10), main, main, align="left")
         write(image, (40, 420, 340, 480), [company], words, words, PLAIN, "left")
     else:  # Colors turned round, with the picture in a disc on the right.
         image = Image.new("RGB", WIDE, back)
@@ -389,7 +408,7 @@ def pages():
             for i in range(8):
                 company = names[(number * 8 + i) % len(names)]
                 lines = LINES[company][tone] if (i + level) % 4 else LINES[company][1]
-                items.append((company, lines[(number // 2 + level + i) % len(lines)]))
+                items.append((company, lines[(number + level + i) % len(lines)]))
             found[f"{name}_{number}"] = items, number
     for corp, company in CORPS.items():
         lines = [line for tone in LINES[company] for line in tone]
@@ -397,6 +416,9 @@ def pages():
         for number in range(2):
             items = [(company, lines[(i + number * 3) % len(lines)]) for i in range(8)]
             found[f"{corp}_{number}"] = items, number
+    for building, company in BUILDINGS.items():
+        lines = [LINES[company][tone][i] for i in range(3) for tone in (1, 0, 2) if i < len(LINES[company][tone])]
+        found[building] = [(company, lines[i]) for i in (4, 1, 2, 3, 0, 5, 6, 7)], 0
     return found
 
 
@@ -404,7 +426,10 @@ def main():
     wanted = sys.argv[1:]
     for name, (items, number) in pages().items():
         if not wanted or name in wanted:
-            page(items, number, random.Random(number)).save(TARGET / f"{name}.jpg", quality=82)
+            path = TARGET / f"{name}.jpg"
+            if name in BUILDINGS:
+                path = TARGET.parent / f"buildings/{name}_ads.jpg"
+            page(items, number, random.Random(number)).save(path, quality=82)
 
 
 if __name__ == "__main__":

@@ -5,8 +5,6 @@ extends Node3D
 const Shaders := preload("gritty_shaders.gd")
 const LifeShaders := preload("street_life_shaders.gd")
 const MOST := TrafficFlow.MOST_IN_ALL + TrafficFlow.MOST_TRUCKS + 8
-const GO := Color(0.1, 1.0, 0.35)
-const WAIT := Color(1.0, 0.1, 0.06)
 const CONCRETE := Color(0.4, 0.39, 0.37)
 ## How far the masts stand from the middle of the avenue.
 const MAST_AT := 16.4
@@ -125,8 +123,9 @@ func _draw() -> void:
 	var at := 0
 	for crossing in flow.sim.crossings.size():
 		for way in 4:
-			var is_green := flow.sim.is_green(crossing, way)
-			_lights.set_instance_color(at, GO if is_green else WAIT)
+			var most := flow.sim.light(crossing, way, false)
+			var left := flow.sim.light(crossing, way, true)
+			_lights.set_instance_color(at, Color(most * 0.5, left * 0.5, 0))
 			at += 1
 
 
@@ -151,4 +150,4 @@ func _add_lights() -> void:
 			var road := net.roads[net.arriving(crossing, way)]
 			var ahead := RoadNetwork.FORWARD[way]
 			var turned := Basis(Vector3.UP, atan2(ahead.x, ahead.z))
-			put(_lights, Transform3D(turned, road.at(road.long - 5.0, MAST_AT)), WAIT)
+			put(_lights, Transform3D(turned, road.at(road.long - 5.0, MAST_AT)), Color.BLACK)

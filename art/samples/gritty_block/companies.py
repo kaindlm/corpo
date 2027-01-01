@@ -335,7 +335,7 @@ def cross(at, along, out, scale, color, power):
 
 
 def tolerable():
-    """A hospital with an entrance for each tier: marble, plain, and a hatch round the side."""
+    """A hospital with three entrances: marble, plain, and a hatch round the side."""
     white, teal = (1.35, 1.38, 1.36), (0.1, 0.55, 0.48)
     ward = look(mat="pale", tint=(1.2, 1.22, 1.2), trim="steel", bay=2.5, opening=(0.82, 1.6), sill=0.8, depth=0.2, lit=0.72, ledges=False, bands=True, boarded=0, shuttered=0, frame=(0.5, 0.55, 0.55), parts=2, lamps=(1, 5, 5, 1), parapet=False)
     tower(v(-0.8, 4.5, -3), (14.4, 9), 5, ward, False)
@@ -345,7 +345,7 @@ def tolerable():
     block_of("pale", 14.4, 4.5, 9, (-0.8, 0, -3), white)
     block_of("pale", 6.8, 4.5, 6, (-4.6, 0, 2), white)
     sheet("steel", (-8, 4.52, 5), (6.4, 4.52, 5), (6.4, 4.52, -7), (-8, 4.52, -7), 1)
-    # Tier one: marble steps, a gold canopy, trees and somebody to hold the door.
+    # The first: marble steps, a gold canopy, trees and somebody to hold the door.
     for i in range(3):
         block_of("stone", 6.4 - i * 0.6, 0.18, 3.0 - i * 0.6, (-4.6, 0.18 * i, 6.2), (1.2, 1.15, 1.05))
     pane(v(-6.8, 0.6, 5.06), X, 4.4, 3.2, True, u.SOFT, Z, 0.7)
@@ -356,17 +356,17 @@ def tolerable():
         u.tree((x, 0, 8.9), 3.4, 1.0, 220)
     b.person(v(-3.2, 0.54, 6.2))
     halo((-4.6, 2.5, 7), 11, 8, u.SOFT, 0.07)
-    # Tier two: a sliding door and a short line.
+    # The second: a sliding door and a short line.
     pane(v(1.2, 0.1, 1.56), X, 3.2, 2.7, True, COLD, Z, 0.7)
     box("steel", (4, 0.25, 1.6), (2.8, 3.2, 2.3), teal)
     line((0.9, 3.1, 3.1), (4.7, 3.1, 3.1), COLD, 14)
     queue([(2.8, 0, 3.0), (2.8, 0, 6.4)], 5)
-    # Tier three: a hatch, a bare bulb and a long line.
+    # The third: a hatch, a bare bulb and a long line.
     box("steel", (0.2, 1.3, 1.3), (6.45, 1.6, -5.2), (0.12, 0.12, 0.12))
     box("light", (0.1, 0.8, 0.9), (6.52, 1.6, -5.2), TUBE, glow=glow_of(TUBE, 8))
     box("light", (0.2, 0.2, 0.2), (6.7, 2.8, -5.2), WARM, glow=glow_of(WARM, 40))
     queue([(7.4, 0, -5.2), (7.8, 0, 6.6), (9.4, 0, 8.4), (0, 0, 9.4)], 24)
-    # One cross for each tier. The last one is nearly out.
+    # One cross for each entrance. The last one is nearly out.
     for x, scale, power in ((-4.6, 0.62, 22), (0.5, 0.5, 8), (4.4, 0.38, 2.2)):
         spot = v(x, 16.2 if x < 0 else 17.0, 1.9)
         if x < 0:

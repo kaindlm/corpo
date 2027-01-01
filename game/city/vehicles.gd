@@ -15,6 +15,10 @@ const METAL := 6.0
 const LEAF := 7.0
 const RED_BEACON := 8.0
 const BLUE_BEACON := 9.0
+## The lamps of a traffic light: red, yellow and green for most lanes, then the same for turning
+## left. Each instance says in its color what it shows: red holds the first light and green the
+## second, as 0, 0.5 or 1.
+const SIGNAL := 10.0
 
 const SHADER := "
 shader_type spatial;
@@ -42,6 +46,14 @@ void vertex() {
 	float beat = fract(clock * 1.6 + place.x * 0.01);
 	color = part > 7.5 ? vec3(2.6, 0.06, 0.05) * (beat < 0.5 ? 1.0 : 0.12) : color;
 	color = part > 8.5 ? vec3(0.08, 0.3, 2.8) * (beat < 0.5 ? 0.12 : 1.0) : color;
+	if (part > 9.5) {
+		float lamp = part - 10.0;
+		float shown = (lamp > 2.5 ? COLOR.g : COLOR.r) * 2.0;
+		lamp = mod(lamp + 0.01, 3.0);
+		vec3 hue = lamp < 0.5 ? vec3(2.3, 0.1, 0.05) : vec3(2.2, 1.15, 0.05);
+		hue = lamp > 1.5 ? vec3(0.08, 2.1, 0.6) : hue;
+		color = hue * (abs(floor(lamp) - shown) < 0.25 ? 1.0 : 0.07);
+	}
 }
 void fragment() {
 	float away = smoothstep(clear_radius, clear_radius + 24.0, length(place.xz - vec2(24.0)));
@@ -209,12 +221,18 @@ static func garage() -> ArrayMesh:
 ## Cars come from behind it, and the curb is on their right.
 static func signal_mast() -> ArrayMesh:
 	var tool := _start()
-	add_box(tool, Vector3(0.24, 6.0, 0.24), Vector3(0, 3.0, 0), METAL)
-	add_box(tool, Vector3(8.4, 0.18, 0.18), Vector3(4.2, 6.0, 0), METAL)
-	for x: float in [4.0, 8.0]:
-		add_box(tool, Vector3(0.62, 1.3, 0.5), Vector3(x, 5.9, 0), DARK)
-		add_box(tool, Vector3(0.46, 0.5, 0.62), Vector3(x, 6.1, 0), GLOW)
-		add_box(tool, Vector3(0.5, 0.12, 0.5), Vector3(x, 6.6, 0), GLOW)
+	add_box(tool, Vector3(0.26, 6.9, 0.26), Vector3(0, 3.45, 0), METAL)
+	add_box(tool, Vector3(13.2, 0.2, 0.2), Vector3(6.6, 6.9, 0), METAL)
+	# One for each lane. The lane next to the median turns left.
+	for lane in RoadNetwork.LANES.size():
+		var x := StreetTraffic.MAST_AT - RoadNetwork.LANES[lane]
+		var first := SIGNAL + (3.0 if lane == 0 else 0.0)
+		add_box(tool, Vector3(1.15, 3.1, 0.36), Vector3(x, 6.2, 0), DARK)
+		for lamp in 3:
+			# They shine to both sides, so that the camera sees every light in the city.
+			var at := Vector3(x, 7.15 - lamp * 0.95, 0)
+			add_box(tool, Vector3(0.74, 0.74, 0.52), at, first + lamp)
+			add_box(tool, Vector3(0.9, 0.08, 0.95), at + Vector3.UP * 0.43, DARK)
 	return _finish(tool)
 
 

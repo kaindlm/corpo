@@ -25,7 +25,7 @@ An area's level can change during a game.
 | Corvane | Cars | Doors sold separately | Chrome badge with red light behind it | Stacked glass car tower |
 | Softglove | Security | Firm when billed | Blue shield, always blinking | Fortified station with a drone roof |
 | Everwire | Internet | Silence from $4 an hour | Green signal bars that never fill | Antenna mast and cable exchange |
-| Tolerable Health | Health | Now in three tiers | Teal cross that dims by tier | Hospital with three separate entrances |
+| Tolerable Health | Health | Well enough to work | Teal cross, always humming | Hospital with three separate entrances |
 | Unlikely Mutual | Insurance | It won't happen to you. We checked. | Cream and navy, old-fashioned | Marble office with a very long queue |
 | Probable Sciences | Research | Side effects are findings | Violet atom missing one ring | Sealed lab with vents and warning lights |
 | Autoplay Pictures | Entertainment | Still watching? Yes. | Whole walls of moving color | Studio and arena wrapped in screens |
@@ -43,4 +43,4 @@ An area's level can change during a game.
 
 ## Ads
 
-The same company says different things in different areas. High areas get a few small, polite signs. The poorer the area, the bigger, brighter and more broken the ads get. The lines for each level are in `art/samples/gritty_block/ads.py`.
+The same company says different things in different areas. High areas get a few small, polite signs. The poorer the area, the bigger, brighter and more broken the ads get. Every ad is completely serious: the company is proud of what it does, and the joke is what it does. The lines are in `art/street/ads.py`.
