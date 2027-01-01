@@ -11,9 +11,9 @@ static func buy(state: GameState, corp: Corp, district: District) -> Array[Strin
 	return _short(corp, Economy.price(state, corp, district), materials)
 
 
-static func upgrade(corp: Corp, district: District) -> Array[String]:
-	var materials: int = Rules.UPGRADE_MATERIALS[district.level]
-	return _short(corp, Economy.upgrade_cost(corp, district), materials)
+static func upgrade(state: GameState, corp: Corp, district: District) -> Array[String]:
+	var materials := Economy.upgrade_materials(corp, district)
+	return _short(corp, Economy.upgrade_cost(state, corp, district), materials)
 
 
 static func campaign(corp: Corp, district: District) -> Array[String]:
@@ -52,8 +52,8 @@ static func hire_team(corp: Corp) -> Array[String]:
 	return _short(corp, Rules.TEAM_COST)
 
 
-static func train_team(corp: Corp) -> Array[String]:
-	return _short(corp, Rules.TRAIN_COST, Rules.TRAIN_MATERIALS)
+static func train_team(state: GameState, corp: Corp) -> Array[String]:
+	return _short(corp, Economy.train_cost(state, corp), Rules.TRAIN_MATERIALS)
 
 
 static func war(state: GameState, corp: Corp) -> Array[String]:
@@ -79,7 +79,7 @@ static func at_quarter_start(state: GameState, corp: Corp) -> Array[String]:
 static func _scheme(state: GameState, corp: Corp, cost: int) -> Array[String]:
 	if state.has_truce():
 		return ["truce"]
-	if corp.schemed:
+	if corp.schemes >= Economy.scheme_limit(state, corp):
 		return ["schemed"]
 	return _short(corp, cost)
 

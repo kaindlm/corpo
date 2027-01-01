@@ -56,7 +56,7 @@ static func end_turn(state: GameState) -> bool:
 		return true
 	state.turn += 1
 	for corp in state.corps:
-		corp.schemed = false
+		corp.schemes = 0
 	for district in state.districts:
 		district.campaigned = false
 	if state.turn in Rules.ELECTION_TURNS:
@@ -90,7 +90,10 @@ static func _shift_moods(state: GameState) -> void:
 		func(d: District) -> int: return Economy.anger_change(state, d)
 	)
 	for i in changes.size():
-		state.districts[i].add_anger(changes[i])
+		var district := state.districts[i]
+		district.add_anger(changes[i])
+		if district.owner != District.NOBODY and state.corps[district.owner].has_tech("happy"):
+			district.anger = mini(district.anger, Trees.HAPPY_ANGER)
 
 
 static func _revolts(state: GameState) -> Array[Dictionary]:
@@ -137,6 +140,8 @@ static func _finish_research(state: GameState) -> void:
 				continue
 			corp.science -= cost
 			corp.techs.append(corp.researching)
+			for district in state.owned_by(corp):
+				corp.cash += Trees.PATENT_PAY if district.has_top("labs") else 0
 		if corp.index == GameState.PLAYER:
 			state.alerts.append(Alerts.research_done(corp.researching))
 		corp.researching = ""

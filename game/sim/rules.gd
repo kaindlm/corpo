@@ -17,17 +17,19 @@ const GRUDGE_TURNS := 5
 
 const START_CASH := 60
 const START_ANGER := 20
-const MAX_LEVEL := 3
-const LEVEL_INCOME: Array[float] = [0.0, 1.0, 1.7, 2.5]
+const MAX_LEVEL := 4
+const LEVEL_INCOME: Array[float] = [0.0, 1.0, 1.7, 2.5, 3.2]
 const TIER_INCOME: Array[float] = [1.0, 1.35, 1.75, 2.3]
 const TIER_ANGER: Array[int] = [-7, 1, 7, 14]
-const UPGRADE_COST: Array[int] = [0, 50, 90]
+## The level a district needs for each tier.
+const TIER_LEVEL: Array[int] = [1, 1, 2, 3]
+const UPGRADE_COST: Array[int] = [0, 50, 90, 160]
 const LOT_COST := 40
 const VALUE_PER_INCOME := 6
 ## Each district a corp already owns makes the next one this much dearer.
 const EXPANSION_PREMIUM := 0.25
 
-const CAMPAIGN_COST: Array[int] = [0, 15, 26, 40]
+const CAMPAIGN_COST: Array[int] = [0, 15, 26, 40, 54]
 const CAMPAIGN_CALM := 15
 
 const STIR_COST := 20
@@ -36,13 +38,15 @@ const STIR_ANGER := 25
 const STIR_CHANCE := 0.9
 const STEAL_COST := 25
 const STEAL_CHANCE := 0.5
+const BEST_ODDS := 0.95
+const SCHEMES := 1
 const CAUGHT_ANGER := 6
 const TRUCE_COST := 30
 const TRUCE_TURNS := 4
 const FORCED_SALE_PRICE := 1.8
 
 ## Quarter: income per quarter the board expects by then.
-const BOARD_TARGETS := {4: 35, 8: 55, 12: 80, 16: 110, 20: 140}
+const BOARD_TARGETS := {4: 30, 8: 50, 12: 75, 16: 110, 20: 140}
 const BOARD_BONUS := 30
 const BOARD_PATIENCE := 3
 
@@ -94,7 +98,7 @@ const BASE_MATERIALS := 2
 const CLINIC_SCIENCE := 2
 const FACTORY_MATERIALS := 2
 const BUILD_MATERIALS := 4
-const UPGRADE_MATERIALS: Array[int] = [0, 5, 10]
+const UPGRADE_MATERIALS: Array[int] = [0, 5, 10, 14]
 
 ## Every level of a district that isn't a power district uses 1 power.
 const BASE_POWER := 4
@@ -171,38 +175,7 @@ const INDUSTRIES := {
 	},
 }
 
-const TECHS := {
-	"billing":
-	{
-		"name": "Predictive billing",
-		"science": 16,
-		"effect": "All your districts earn 15% more. Customers are charged before they decide.",
-	},
-	"sedatives":
-	{
-		"name": "Ad-funded sedatives",
-		"science": 16,
-		"effect": "Anger falls by 2 more each quarter in all your districts.",
-	},
-	"concrete":
-	{
-		"name": "Optimistic concrete",
-		"science": 10,
-		"effect": "Upgrades cost 25% less. The safety margin was mostly margin.",
-	},
-	"apologies":
-	{
-		"name": "Automated apologies",
-		"science": 10,
-		"effect": "Apology campaigns calm 10 more anger. Nobody has to mean it.",
-	},
-	"scabs":
-	{
-		"name": "Android strikebreakers",
-		"science": 14,
-		"effect": "Districts on strike still earn half.",
-	},
-}
+const TECHS := Trees.PROJECTS
 const BILLING_BONUS := 0.15
 const SEDATIVES_CALM := 2
 const CONCRETE_DISCOUNT := 0.75

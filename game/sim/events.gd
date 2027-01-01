@@ -159,7 +159,7 @@ const DECK: Array[Dictionary] = [
 	},
 	{
 		"id": "contractor",
-		"where": "any",
+		"where": "growing",
 		"title": "A builder owes you a favor",
 		"text": "They can add floors in %s this week, if nobody visits during the work.",
 		"options":
@@ -279,14 +279,19 @@ static func _places(state: GameState, where: String) -> Array[District]:
 	match where:
 		"any":
 			return mine
+		"growing":
+			# The first upgrade picks a branch and the last one needs research, so neither is free.
+			return mine.filter(
+				func(d: District) -> bool:
+					return d.level >= Trees.FORK_LEVEL and d.level < Rules.MAX_LEVEL - 1
+			)
 		"angry":
 			return mine.filter(func(d: District) -> bool: return d.anger >= 35)
 		"squeezed":
 			return mine.filter(func(d: District) -> bool: return d.tier >= 2)
 		"offer":
-			if mine.size() < 3:
-				return []
 			return mine.filter(
-				func(d: District) -> bool: return _offer(state, d) > Economy.value(d)
+				func(d: District) -> bool:
+					return mine.size() >= 3 and _offer(state, d) > Economy.value(d)
 			)
 	return mine.filter(func(d: District) -> bool: return d.industry == where)

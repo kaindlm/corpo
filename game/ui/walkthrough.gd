@@ -141,7 +141,7 @@ static func _able(step: String, state: GameState) -> Array[int]:
 	var player := state.player()
 	var found: Array[int] = []
 	for district in state.owned_by(player):
-		var can := Actions.can_upgrade(player, district)
+		var can := Actions.can_upgrade(state, player, district)
 		if step == "protest":
 			can = district.anger >= Rules.PROTEST and Actions.can_campaign(player, district)
 		if can:

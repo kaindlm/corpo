@@ -4,7 +4,7 @@ extends RefCounted
 
 const PLAYER := 0
 const RIVAL := 1
-const SAVE_VERSION := 4
+const SAVE_VERSION := 5
 const FIELDS: Array[String] = [
 	"turn",
 	"truce_until",

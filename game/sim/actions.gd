@@ -5,7 +5,7 @@ extends RefCounted
 
 
 static func set_tier(corp: Corp, district: District, tier: int) -> bool:
-	if district.owner != corp.index or tier < 0 or tier >= Rules.TIER_INCOME.size():
+	if district.owner != corp.index or tier < 0 or tier > district.harshest_tier():
 		return false
 	district.tier = tier
 	return true
@@ -34,20 +34,28 @@ static func buy(state: GameState, corp: Corp, district: District, industry := ""
 	return true
 
 
-static func can_upgrade(corp: Corp, district: District) -> bool:
+## At FORK_LEVEL it also has to pick a branch. See upgrade.
+static func can_upgrade(state: GameState, corp: Corp, district: District) -> bool:
+	var project := Trees.needed_project(district)
 	return (
 		district.owner == corp.index
 		and district.level < Rules.MAX_LEVEL
-		and corp.cash >= Economy.upgrade_cost(corp, district)
-		and corp.materials >= Rules.UPGRADE_MATERIALS[district.level]
+		and (project.is_empty() or corp.has_tech(project))
+		and corp.cash >= Economy.upgrade_cost(state, corp, district)
+		and corp.materials >= Economy.upgrade_materials(corp, district)
 	)
 
 
-static func upgrade(corp: Corp, district: District) -> bool:
-	if not can_upgrade(corp, district):
+## "branch" is a key of Trees.BRANCHES for the industry. Only a district without one needs it.
+static func upgrade(state: GameState, corp: Corp, district: District, branch := "") -> bool:
+	if not can_upgrade(state, corp, district):
 		return false
-	corp.cash -= Economy.upgrade_cost(corp, district)
-	corp.materials -= Rules.UPGRADE_MATERIALS[district.level]
+	if district.branch.is_empty():
+		if not Trees.BRANCHES[district.industry].has(branch):
+			return false
+		district.next_branch = branch
+	corp.cash -= Economy.upgrade_cost(state, corp, district)
+	corp.materials -= Economy.upgrade_materials(corp, district)
 	district.upgrade()
 	return true
 
@@ -72,7 +80,12 @@ static func campaign(corp: Corp, district: District) -> bool:
 
 ## The project finishes at the end of a turn, once the corp has enough science.
 static func can_research(corp: Corp, tech: String) -> bool:
-	return Rules.TECHS.has(tech) and corp.researching.is_empty() and not corp.has_tech(tech)
+	return (
+		Rules.TECHS.has(tech)
+		and corp.researching.is_empty()
+		and not corp.has_tech(tech)
+		and Trees.is_open(corp, tech)
+	)
 
 
 static func research(corp: Corp, tech: String) -> bool:
@@ -83,7 +96,11 @@ static func research(corp: Corp, tech: String) -> bool:
 
 
 static func can_scheme(state: GameState, corp: Corp, cost: int) -> bool:
-	return not corp.schemed and not state.has_truce() and corp.cash >= cost
+	return (
+		corp.schemes < Economy.scheme_limit(state, corp)
+		and not state.has_truce()
+		and corp.cash >= cost
+	)
 
 
 static func can_stir(state: GameState, corp: Corp, district: District) -> bool:
@@ -95,10 +112,10 @@ static func stir(state: GameState, corp: Corp, district: District) -> String:
 	if not can_stir(state, corp, district):
 		return ""
 	corp.cash -= Rules.STIR_COST
-	corp.schemed = true
-	if state.rng.randf() >= Economy.stir_chance(state, district):
+	corp.schemes += 1
+	if state.rng.randf() >= Economy.stir_odds(state, corp, district):
 		return _get_caught(state, corp)
-	district.add_anger(Rules.STIR_ANGER)
+	district.add_anger(Economy.stir_anger(corp))
 	return "worked"
 
 
@@ -112,13 +129,14 @@ static func can_steal(state: GameState, corp: Corp) -> bool:
 	return can_scheme(state, corp, Rules.STEAL_COST) and not stealable(state, corp).is_empty()
 
 
-## Returns the stolen tech, "caught", or "" if the move isn't allowed.
+## Stealing skips the projects that come before one. Returns the stolen tech, "caught", or ""
+## if the move isn't allowed.
 static func steal(state: GameState, corp: Corp) -> String:
 	if not can_steal(state, corp):
 		return ""
 	corp.cash -= Rules.STEAL_COST
-	corp.schemed = true
-	if state.rng.randf() >= Rules.STEAL_CHANCE:
+	corp.schemes += 1
+	if state.rng.randf() >= Economy.steal_odds(state, corp):
 		return _get_caught(state, corp)
 	var options := stealable(state, corp)
 	var tech := options[state.rng.randi_range(0, options.size() - 1)]
@@ -139,7 +157,7 @@ static func force_sale(state: GameState, corp: Corp, district: District) -> bool
 	if not can_force_sale(state, corp, district):
 		return false
 	corp.cash -= Economy.forced_sale_price(state, corp, district)
-	corp.schemed = true
+	corp.schemes += 1
 	state.opponent(corp).cash += Economy.value(district)
 	transfer(district, corp)
 	return true
@@ -153,7 +171,7 @@ static func make_truce(state: GameState, corp: Corp) -> bool:
 	if not can_make_truce(state, corp):
 		return false
 	corp.cash -= Rules.TRUCE_COST
-	corp.schemed = true
+	corp.schemes += 1
 	state.opponent(corp).cash += Rules.TRUCE_COST
 	state.truce_until = state.turn + Rules.TRUCE_TURNS
 	return true

@@ -38,7 +38,8 @@ static func poll(state: GameState) -> Dictionary:
 		total += district.population
 	for district in state.districts:
 		var share := 100.0 * district.population / maxi(total, 1)
-		if district.owner == District.NOBODY or district.anger >= Rules.PROTEST:
+		var is_loyal := district.anger < Rules.PROTEST or district.has_top("stacks")
+		if district.owner == District.NOBODY or not is_loyal:
 			votes.undecided += share
 		else:
 			votes[district.owner] += share

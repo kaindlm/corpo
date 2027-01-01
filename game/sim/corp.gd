@@ -12,7 +12,7 @@ const FIELDS: Array[String] = [
 	"pledge",
 	"techs",
 	"researching",
-	"schemed",
+	"schemes",
 	"strikes",
 	"team_level",
 	"plan"
@@ -29,8 +29,8 @@ var influence := Rules.START_INFLUENCE
 var pledge := 50
 var techs: Array[String] = []
 var researching := ""
-## Whether this turn's one scheme has been used.
-var schemed := false
+## How many schemes it has run this turn. See Economy.scheme_limit.
+var schemes := 0
 ## Board targets missed so far.
 var strikes := 0
 ## The merc team, or 0 without one.

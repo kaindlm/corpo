@@ -100,7 +100,7 @@ static func rival(sheet: Sheet, state: GameState, act: Callable) -> void:
 				[
 					Fact.new(
 						"dice",
-						"%d%%" % roundi(Rules.STEAL_CHANCE * 100),
+						"%d%%" % roundi(Economy.steal_odds(state, player) * 100),
 						"Chance",
 						"How often it works."
 					),
