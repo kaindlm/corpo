@@ -8,7 +8,7 @@ Matt played it on 2026-12-28 and asked for a thinner interface, because the map 
 
 - The game is held sideways, either way around. Nothing on the map has a panel except one thin strip along the bottom.
 - One row of figures lies over the top of the map: cash, science, materials, influence, power, population, income against the board's target, the quarter and the menu.
-- Four buttons on the left open research, the rival, mercs and the election. Each has its name under a picture, with no plate behind it. The main button (next alert, end the quarter) sits at the bottom right.
+- Four buttons on the left open research, the rival, mercs and the election. Each has its name under its icon, and one framed panel holds all four. The main button (next alert, end the quarter) sits at the bottom right.
 - The strip shows one district, one decision or one piece of news. The map slides so that the district it is about stays in view.
 - Research, the rival, mercs, the election, the menu and a district's details fill the whole screen, with a close button.
 - Both sides keep clear of the camera hole.
@@ -16,7 +16,7 @@ Matt played it on 2026-12-28 and asked for a thinner interface, because the map 
 ## The map
 
 - Each district has a ring in its owner's color around the icon of its industry. A dashed ring means it is for sale. Its name and figures show once it is tapped.
-- A flame appears on the ring from 50 anger, where people protest, and a bigger red one from 75, where they strike.
+- A flame in a small circle appears on the ring from 50 anger, where people protest: amber, then bigger and red from 75, where they strike.
 - Quarter results show on the districts themselves: what each one earned and how its anger moves. The strip only has the totals. If one of the player's districts is out of view, the map zooms out until they all fit.
 
 ## The strip
@@ -37,8 +37,8 @@ A service changes with one tap, because it can be changed back. A move that cost
 ## Style
 
 - Thin outlines and one cut corner. The interface takes the player's corp color, and the rival's color marks the rival. Amber and red figures mean only anger, a missed target, a shortage or a drawback.
-- Icons are small pictures in their own colors with a dark edge, so they read on the map and on any button. Each thing keeps one picture and one color everywhere, such as a teal flask for science. Only anger uses orange and red as its main color, apart from the red strike sign. Controls such as "close" stay plain outlines. A picture fades when its action isn't possible.
-- Pictures are 12 points at the smallest and 19 in the row of figures. The area that takes the tap stays 44 points.
+- Icons are thin lines with sharp corners, a faint fill and one solid spot, like the panels around them. They take the corp's color, the rival's color on the rival's things, and amber or red for a warning. They turn grey when an action isn't possible. Matt asked for this on 2026-12-29, because the color pictures before them looked cheap. `art/icons/icons.py` draws them.
+- Icons are 12 points at the smallest and 19 in the row of figures. The area that takes the tap stays 44 points.
 - A name, a figure or an icon stays on screen. Anything that explains moves behind the icon: tap it to open a short note, and tap anywhere to close it. With a mouse, pointing also works.
 - Fonts: Chakra Petch for names and figures, IBM Plex Sans Condensed for sentences. Both are free under the Open Font License. The icons are drawn for this project.
 
