@@ -51,7 +51,7 @@ A trial of these trees with the old costs and instant upgrades played 100 games 
 | Always the harshest allowed | 32% | 7% |
 
 - With the kind of district fixed, the three branches of each kind won within about 12 points of each other.
-- Not tested together with the new costs, building times, leaders and merc skills. Balance has to be checked again once they are in one build.
+- That trial was not run with the new costs, building times, leaders and captains. Balance has to be checked again in the combined build.
 - The computer player hardly values what the media and security branches do, so only play can tell whether they are worth picking.
 
 Limits: no separate look for each branch, no hidden projects, no fusion, and no changing a branch once it is picked. Saved games from before this change can't be continued.

@@ -3,11 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://dad3smu1jy2ql"
-valid=false
+path="res://.godot/imported/grudge.ogg-64e8eb737f467778b2d3d666cac0755c.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/advisor/voice/grudge.ogg"
+dest_files=["res://.godot/imported/grudge.ogg-64e8eb737f467778b2d3d666cac0755c.oggvorbisstr"]
 
 [params]
 

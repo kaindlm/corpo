@@ -138,6 +138,7 @@ func _busy_city() -> GameState:
 		var district := state.districts[index]
 		district.owner = changes[index][0]
 		district.industry = changes[index][1]
+		district.appoint_leader()
 		district.level = changes[index][2]
 		district.tier = changes[index][3]
 		district.anger = changes[index][4]

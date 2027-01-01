@@ -3,11 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://c4sovjruws6xy"
-valid=false
+path="res://.godot/imported/upgrade.ogg-2356175c1beb902a5d01fdf04953f611.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/advisor/voice/upgrade.ogg"
+dest_files=["res://.godot/imported/upgrade.ogg-2356175c1beb902a5d01fdf04953f611.oggvorbisstr"]
 
 [params]
 

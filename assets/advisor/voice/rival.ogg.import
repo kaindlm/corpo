@@ -3,11 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://h2g1fn3q25jr"
-valid=false
+path="res://.godot/imported/rival.ogg-a506b5dda7e4878dca35c73504802479.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/advisor/voice/rival.ogg"
+dest_files=["res://.godot/imported/rival.ogg-a506b5dda7e4878dca35c73504802479.oggvorbisstr"]
 
 [params]
 

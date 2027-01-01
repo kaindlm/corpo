@@ -3,11 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://bg8pjowi01f38"
-valid=false
+path="res://.godot/imported/goal.ogg-b304fcff60fdfac3cfe32493e1f9f912.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/advisor/voice/goal.ogg"
+dest_files=["res://.godot/imported/goal.ogg-b304fcff60fdfac3cfe32493e1f9f912.oggvorbisstr"]
 
 [params]
 

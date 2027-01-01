@@ -3,11 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://cp2e3fihf3r2b"
-valid=false
+path="res://.godot/imported/power.ogg-53b2b05c236cab247961f08a47f76bc9.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/advisor/voice/power.ogg"
+dest_files=["res://.godot/imported/power.ogg-53b2b05c236cab247961f08a47f76bc9.oggvorbisstr"]
 
 [params]
 

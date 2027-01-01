@@ -18,6 +18,11 @@ static func fill(
 	facts.append(Fact.new("cash", Look.money(player.cash), "Cash", stock))
 	var resource := Costs.upgrade_resource(district)
 	facts.append(Fact.new(resource, str(player.get(resource)), resource.capitalize(), stock))
+	if district.industry != "power":
+		var spare := Economy.spare_power(state, player)
+		var color := Look.text if spare > 0 else Look.WARNING
+		var use := "An upgrade needs 1 power to spare."
+		facts.append(Fact.new("bolt", str(maxi(spare, 0)), "Spare power", use, color))
 	sheet.heading(district.title(), facts, Look.me)
 	var view := TreeView.new()
 	var note := TreeNote.new()
