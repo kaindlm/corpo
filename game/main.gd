@@ -143,6 +143,8 @@ func play(new_state: GameState) -> void:
 func press_turn() -> void:
 	if _showing == Showing.ALERT:
 		if _advisor.line in Walkthrough.ON_ALERT:
+			if _advisor.turn_page():
+				return
 			_finish_step(_advisor.line)
 			_teach()
 			return
@@ -154,9 +156,10 @@ func press_turn() -> void:
 	elif not state.alerts.is_empty():
 		open_next_alert()
 	elif Walkthrough.holds_turn(state):
-		# She says again what comes first.
-		_advisor.leave()
-		_teach()
+		# She goes on, or says again what comes first.
+		if not _advisor.turn_page():
+			_advisor.leave()
+			_teach()
 	elif Time.get_ticks_msec() >= _turn_ready_at:
 		TurnRunner.end_turn(state)
 		refresh()
@@ -526,6 +529,9 @@ func _look_at(index: int) -> void:
 func _look_over(districts: Array) -> void:
 	_select(-1)
 	var free := await _open_map()
+	# A district under the buttons on the left couldn't be tapped.
+	var buttons := _hud.find("Research").get_global_rect().end.x
+	free = free.grow_side(SIDE_LEFT, minf(0.0, free.position.x - buttons))
 	if free.has_area():
 		city.look_over(districts, free.grow(-MapLabel.ROOM))
 
@@ -681,7 +687,7 @@ func _fit() -> void:
 	beside_turn.size.x -= Hud.TURN_SIZE.x + Look.GAP
 	_recap.fit(free, _hud.top_height())
 	_strip.fit(free if _strip.is_wide else beside_turn)
-	_advisor.size = Vector2(Advisor.FACE.x, 0)
+	_advisor.size = Vector2.ZERO
 	var floor_of_it := _hud.turn_top()
 	if _strip.visible:
 		floor_of_it = minf(floor_of_it, _strip.position.y)

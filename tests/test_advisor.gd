@@ -37,22 +37,22 @@ func _tap(row: ActionRow, drift := 0.0) -> void:
 		row.button.gui_input.emit(event)
 
 
-func test_she_speaks_the_words_on_screen() -> void:
-	var spoken: Dictionary = JSON.parse_string(
-		FileAccess.get_file_as_string("res://art/advisor/lines.json")
-	)
-	assert_eq(spoken.size(), Advisor.LINES.size())
-	for line: String in Advisor.LINES:
-		assert_eq(spoken[line].words, Advisor.LINES[line])
-		var voice: AudioStream = load(Advisor.VOICE % line)
-		# The voice rings on for a moment after the lips have closed.
-		assert_between(voice.get_length() - Hologram.seconds_of(line), 0.0, 0.4, line)
+func test_every_page_has_a_voice() -> void:
+	for line: String in Advisor.SCRIPT.data.lines:
+		for page in Advisor.pages(line).size():
+			var recording := Advisor.recording(line, page)
+			var voice: AudioStream = load(Advisor.VOICE % recording)
+			# The voice rings on for a moment after the lips have closed.
+			var rest := voice.get_length() - Hologram.seconds_of(recording)
+			assert_between(rest, 0.0, 0.4, recording)
+	for step in Walkthrough.STEPS:
+		assert_has(Advisor.SCRIPT.data.lines, step)
 
 
 func test_her_mouth_opens_with_the_voice_and_closes_after_it() -> void:
 	var face := Hologram.new()
 	autofree(face)
-	face.start("price", "calm")
+	face.start("price_1", "calm")
 	var widest := 0.0
 	for i in 60:
 		face.show_at(i / 30.0, 1 / 30.0)

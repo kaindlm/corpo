@@ -318,4 +318,4 @@ func _open_lesson(main: Main, step: String, turn: int) -> void:
 		main.close_sheet()
 	while not main._advisor.visible:
 		await process_frame
-	main._advisor._seconds = 3.0
+	main._advisor._seconds = 5.0

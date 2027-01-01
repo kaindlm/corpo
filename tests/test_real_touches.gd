@@ -198,8 +198,9 @@ func test_the_walkthrough_works_by_touch() -> void:
 	await _start_by_touch()
 	for line: String in ["goal", "target"]:
 		assert_eq(_main._advisor.line, line)
-		await wait_process_frames(4)
-		await _tap_on(_main._advisor)
+		for page in Advisor.pages(line):
+			await wait_process_frames(4)
+			await _tap_on(_main._advisor)
 	await _tap_on(_main._hud._turn)
 	assert_eq(_main._advisor.line, "own")
 	await wait_seconds(CityView.LOOK_TIME + 0.2)
@@ -207,7 +208,8 @@ func test_the_walkthrough_works_by_touch() -> void:
 	assert_eq(_main._district, 8)
 	for line: String in ["anger", "price"]:
 		assert_eq(_main._advisor.line, line)
-		await wait_process_frames(4)
-		await _tap_on(_main._advisor)
-		assert_eq(_main._showing, Main.Showing.DISTRICT, "the map did not get the tap")
+		for page in Advisor.pages(line):
+			await wait_process_frames(4)
+			await _tap_on(_main._advisor)
+			assert_eq(_main._showing, Main.Showing.DISTRICT, "the map did not get the tap")
 	assert_eq(_main._advisor.line, "pick")
