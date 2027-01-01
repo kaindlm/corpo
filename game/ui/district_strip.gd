@@ -176,6 +176,10 @@ static func _offer(make_row: Callable, named := false, figure := "") -> ActionRo
 static func _cell_name(words: String, ink: Color) -> Label:
 	var made := Look.paragraph(words, Look.SMALL, ink, Look.DISPLAY)
 	made.add_theme_constant_override("line_spacing", -2)
+	# Breaks between words but never inside one.
+	for word in words.split(" "):
+		var width := Look.DISPLAY.get_string_size(word, 0, -1, Look.SMALL).x + 2
+		made.custom_minimum_size.x = maxf(made.custom_minimum_size.x, width)
 	return made
 
 

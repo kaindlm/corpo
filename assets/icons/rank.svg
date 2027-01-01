@@ -1,14 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="-2 -2 52 52" stroke-linejoin="round" stroke-linecap="round">
-<path d="M6 15 24 3 42 15v8L24 11 6 23z" fill="#080a0e" stroke="#080a0e" stroke-width="4.4"/>
-<path d="M24 3 42 15v8L24 11z" fill="#080a0e" stroke="#080a0e" stroke-width="4.4"/>
-<path d="M6 27 24 15 42 27v8L24 23 6 35z" fill="#080a0e" stroke="#080a0e" stroke-width="4.4"/>
-<path d="M24 15 42 27v8L24 23z" fill="#080a0e" stroke="#080a0e" stroke-width="4.4"/>
-<path d="M6 39 24 27 42 39v8L24 35 6 47z" fill="#080a0e" stroke="#080a0e" stroke-width="4.4"/>
-<path d="M24 27 42 39v8L24 35z" fill="#080a0e" stroke="#080a0e" stroke-width="4.4"/>
-<path d="M6 15 24 3 42 15v8L24 11 6 23z" fill="#ffe04d"/>
-<path d="M24 3 42 15v8L24 11z" fill="#c9a227"/>
-<path d="M6 27 24 15 42 27v8L24 23 6 35z" fill="#ffe04d"/>
-<path d="M24 15 42 27v8L24 23z" fill="#c9a227"/>
-<path d="M6 39 24 27 42 39v8L24 35 6 47z" fill="#ffe04d"/>
-<path d="M24 27 42 39v8L24 35z" fill="#c9a227"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-linejoin="miter" stroke-miterlimit="3">
+<path d="M7 19 24 7l17 12v8L24 15 7 27z" stroke-width="2.4" fill="#fff" fill-opacity="0.2"/>
+<path d="M7 34l17-12 17 12v8L24 30 7 42z" fill="#fff" stroke="none"/>
 </svg>

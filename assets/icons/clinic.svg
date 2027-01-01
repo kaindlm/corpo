@@ -1,10 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="-2 -2 52 52" stroke-linejoin="round" stroke-linecap="round">
-<path d="M4 12h40v33h-40z" fill="#080a0e" stroke="#080a0e" stroke-width="4.4"/>
-<path d="M4 39h40v6h-40z" fill="#080a0e" stroke="#080a0e" stroke-width="4.4"/>
-<path d="M11 4h26v8h-26z" fill="#080a0e" stroke="#080a0e" stroke-width="4.4"/>
-<path d="M19.5 15h9v7h7v9h-7v7h-9v-7h-7v-9h7z" fill="#080a0e" stroke="#080a0e" stroke-width="4.4"/>
-<path d="M4 12h40v33h-40z" fill="#dfe7ec"/>
-<path d="M4 39h40v6h-40z" fill="#aab7c0"/>
-<path d="M11 4h26v8h-26z" fill="#74838f"/>
-<path d="M19.5 15h9v7h7v9h-7v7h-9v-7h-7v-9h7z" fill="#2fd0c0"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-linejoin="miter" stroke-miterlimit="3">
+<path d="M5 12h38v31H5z" stroke-width="2.4" fill="#fff" fill-opacity="0.2"/>
+<path d="M15 12V6h18v6" stroke-width="2.4"/>
+<path d="M20.5 17h7v7h7v7h-7v7h-7v-7h-7v-7h7z" fill="#fff" stroke="none"/>
 </svg>
