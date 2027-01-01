@@ -1,9 +1,10 @@
 """Speaks the advisor's lines, and writes down how her mouth moves with them.
 
-For each line in lines.json it makes assets/advisor/voice/<line>.ogg, and it puts the shapes of the
+For each line in assets/advisor/lines.json it makes assets/advisor/voice/<line>.ogg, or <line>_1.ogg,
+<line>_2.ogg and so on if the line has several pages. {name} is her name in that file. It also puts the shapes of the
 mouth in assets/advisor/lips.json. The voice is Kokoro 82M (Apache 2.0), which runs on this computer.
 
-Run: python art/advisor/speak.py <folder with the model> [line ...]
+Run: python art/advisor/speak.py <folder with the model> [recording ...]
 The folder holds onnx/model.onnx, tokenizer.json and voices/<VOICE>.bin from
 https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped
 Needs: pip install onnxruntime soundfile phonemizer-fork espeakng-loader
@@ -30,7 +31,7 @@ LOUDNESS = 0.11
 # espeak writes some sounds differently from the alphabet that Kokoro learned.
 SOUNDS = [
     ("eɪ", "A"), ("aɪ", "I"), ("ɔɪ", "Y"), ("oʊ", "O"), ("aʊ", "W"), ("dʒ", "ʤ"), ("tʃ", "ʧ"), ("ɜː", "ɜɹ"),
-    ("ɚ", "əɹ"), ("ᵻ", "ɪ"), ("ɐ", "ə"), ("r", "ɹ"), ("x", "k"), ("ː", ""), ("ʲ", ""), ("\u0303", ""),
+    ("ɚ", "əɹ"), ("ᵻ", "ɪ"), ("ɐ", "ə"), ("r", "ɹ"), ("x", "k"), ("ː", ""), ("ʲ", ""), ("\u0303", ""), ("n\u0329", "ən"), ("l\u0329", "əl"),
 ]  # fmt: skip
 # How far the mouth opens for a sound, and how round it gets.
 MOUTHS = {
@@ -92,7 +93,7 @@ def speak(model, folder, words):
     opened, rounded = np.zeros(int((last - first) * SHAPES) + 2), np.zeros(int((last - first) * SHAPES) + 2)
     time, now = first + np.arange(len(opened)) / SHAPES, (0, 0)
     for number, sound in enumerate(sounds):
-        if sound in " .,":
+        if sound in " .,!?":
             now = (0, 0) if sound != " " else now
         elif mouth := mouth_of(sound):
             now = mouth
@@ -112,13 +113,18 @@ def speak(model, folder, words):
 
 if __name__ == "__main__":
     source = Path(sys.argv[1])
-    lines = json.loads((HERE / "lines.json").read_text(encoding="utf-8"))
+    script = json.loads((TARGET / "lines.json").read_text(encoding="utf-8"))
+    lines = {
+        f"{line}_{number}" if len(pages) > 1 else line: page.replace("{name}", script["name"])
+        for line, pages in script["lines"].items()
+        for number, page in enumerate(pages, 1)
+    }
     lips_file = TARGET / "lips.json"
     lips = json.loads(lips_file.read_text()) if lips_file.exists() else {}
     kokoro = onnxruntime.InferenceSession(source / "onnx/model.onnx", providers=["CPUExecutionProvider"])
     (TARGET / "voice").mkdir(exist_ok=True)
     for name in sys.argv[2:] or lines:
-        sound, lips[name] = speak(kokoro, source, lines[name].get("say", lines[name]["words"]))
+        sound, lips[name] = speak(kokoro, source, lines[name])
         soundfile.write(TARGET / f"voice/{name}.ogg", sound, RATE, format="OGG", subtype="VORBIS")
     lips = {name: lips[name] for name in lines}
     lips_file.write_text(json.dumps(lips, separators=(",", ":")).replace('},"', '},\n"') + "\n")

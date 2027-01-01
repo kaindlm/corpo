@@ -1,59 +1,28 @@
 class_name Advisor
 extends PanelContainer
 ## A hologram above the turn button. It says in a few words what the player is short of, then
-## leaves, or stays to show a step of the walkthrough. art/advisor/speak.py makes her voice.
+## leaves, or stays to talk the player through a step of the walkthrough, one page at a time.
 
 ## When it goes by itself or at a tap, but not when "leave" sends it away.
 signal dismissed(line: String, tapped: bool)
 
 const GROUP := "advisor"
 const VOICE := "res://assets/advisor/voice/%s.ogg"
-## The same words are in art/advisor/lines.json, which she speaks.
-const LINES := {
-	"cash": "We can’t afford that.",
-	"materials": "We need more materials.",
-	"science": "We need more science.",
-	"influence": "We need more influence.",
-	"schemed": "One scheme per quarter. Legal insists.",
-	"truce": "We signed a truce.",
-	"no_team": "We have no mercs.",
-	"no_strike": "They have to be on strike first.",
-	"grudge": "They still won’t deal with us.",
-	"lab_busy": "The lab is busy.",
-	"power": "We need more power.",
-	"lab_idle": "The lab has nothing to do.",
-	"goal": "Own seven districts and we win.",
-	"target": "Miss three board targets and we’re fired.",
-	"own": "This one is ours. Open it.",
-	"anger": "The flame is their anger. Watch it.",
-	"price": "The more we charge, the angrier they get.",
-	"pick": "Pick a price. We can always change it.",
-	"for_sale": "The dashed ones are for sale. Open one.",
-	"buy": "If we can pay for it, it’s ours.",
-	"figures": "Tap any figure to see what it means.",
-	"lab": "Give the lab a project.",
-	"end": "That’s all for this quarter. End it.",
-	"war": "We’re at war. Give the mercs a plan.",
-	"protest": "They’re protesting. We could apologize.",
-	"upgrade": "We can afford an upgrade.",
-	"recap": "Here’s what happened last quarter.",
-	"wait": "It takes a few quarters to finish.",
-	"branch": "The first upgrade sets its path for good.",
-	"level": "Level two opens another service.",
-	"leader": "This leader is ready for a new skill.",
-	"captain": "Our captain is ready for a new skill.",
-	"rival": "See what the other side is up to.",
-	"mercs": "Hire mercs here, before a war.",
-	"election": "An election is next. Buy some votes.",
-}
+## Her name and her words, which speak.py records. A line with several pages goes on at a tap.
+const SCRIPT: JSON = preload("res://assets/advisor/lines.json")
 const SHORTAGES: Array[String] = ["cash", "materials", "science", "influence", "power"]
 const TINTS := {"lagoon": Color(1.0, 0.2, 0.5), "bridge": Color(0.1, 0.65, 1.0)}
 const FACE := Vector2(278, 226)
 const WORDS_HEIGHT := 86.0
+## She has more to say when she is teaching. The wider one is for what would get too tall.
+const TEACHING_WIDTHS: Array[float] = [400.0, 490.0]
+const TEACHING_HEIGHT := 165.0
 const NEXT_HEIGHT := 44.0
 const MARGIN := 14
 ## She appears a little before she speaks.
 const FIRST_WORD := 0.25
+## People read faster than she speaks, so a page is written out before she has finished it.
+const READING := 1.8
 ## How long she stays after the last word, unless she is teaching.
 const LAST_LOOK := 1.2
 const MOODS := {
@@ -88,6 +57,10 @@ var line := ""
 var _corp := "lagoon"
 var _seconds := 0.0
 var _stays := false
+var _goes_on := false
+var _page := 0
+## The lines that the player has seen to the end. She only repeats their last page.
+var _heard: Array[String] = []
 var _face := Hologram.new()
 var _voice := AudioStreamPlayer.new()
 var _has_spoken := false
@@ -101,8 +74,8 @@ func _init() -> void:
 	var rows := Look.column(0)
 	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_face.custom_minimum_size = FACE
+	_face.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	rows.add_child(_face)
-	_words.custom_minimum_size = Vector2(FACE.x - 2 * MARGIN, WORDS_HEIGHT)
 	_words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	# Otherwise a word that has to wrap jumps to the next line halfway through.
@@ -125,34 +98,94 @@ func _init() -> void:
 
 func use_corp(corp: String) -> void:
 	_corp = corp
+	_heard.clear()
 	leave()
 
 
-## Says a line and stays until it is tapped or sent away. "goes_on" means that a tap is the way on.
+static func pages(which: String) -> Array[String]:
+	var found: Array[String] = []
+	for page: String in SCRIPT.data.lines[which]:
+		found.append(page.format({"name": SCRIPT.data.name}))
+	return found
+
+
+## What the sound and the lips of a page are called.
+static func recording(which: String, page: int) -> String:
+	return "%s_%d" % [which, page + 1] if pages(which).size() > 1 else which
+
+
+## Says a line and stays until it is tapped or sent away. "goes_on" means that a tap on the last
+## page is the way on.
 func teach(which: String, goes_on: bool) -> void:
-	say(which)
-	_stays = true
-	_next.visible = goes_on
+	_goes_on = goes_on
+	_open(which, true, pages(which).size() - 1 if which in _heard else 0)
 
 
 func say(which: String) -> void:
+	_open(which, false, 0)
+
+
+## Goes on to the next page. Returns whether there was one.
+func turn_page() -> bool:
+	if not visible or _page + 1 >= pages(line).size():
+		return false
+	_show_page(_page + 1)
+	return true
+
+
+func _open(which: String, stays: bool, page: int) -> void:
 	line = which
-	_stays = false
-	_next.hide()
-	_seconds = 0.0
-	_words.text = LINES[which]
+	_stays = stays
 	_words.add_theme_color_override("font_color", Look.text)
 	_next.add_theme_color_override("font_color", Look.me)
-	_words.visible_characters = 0
+	_words.custom_minimum_size = _room_for(which)
 	_face.use_tint(TINTS[_corp])
-	_face.start(which, MOODS.get(which, "calm"))
 	var frame := Frame.new(Look.WARNING if which in SHORTAGES else Look.me, Color("07060a"), 2)
 	frame.cut = 14
 	add_theme_stylebox_override("panel", frame)
-	_voice.stop()
-	_voice.stream = load(VOICE % which)
-	_has_spoken = false
+	_show_page(page)
 	show()
+
+
+func _show_page(page: int) -> void:
+	_page = page
+	_seconds = 0.0
+	var all := pages(line)
+	var is_last := page == all.size() - 1
+	if is_last and line not in _heard:
+		_heard.append(line)
+	_next.visible = _stays and (_goes_on or not is_last)
+	_words.text = all[page]
+	_words.visible_characters = 0
+	_face.start(recording(line, page), MOODS.get(line, "calm"))
+	_voice.stop()
+	_voice.stream = load(VOICE % recording(line, page))
+	_has_spoken = false
+
+
+## As much as the longest page needs, so that her face stays where it is from page to page.
+func _room_for(which: String) -> Vector2:
+	var room := Vector2(FACE.x - 2 * MARGIN, WORDS_HEIGHT)
+	if not _stays:
+		return room
+	for width: float in TEACHING_WIDTHS:
+		room.x = width - 2 * MARGIN
+		room.y = WORDS_HEIGHT
+		for page in pages(which):
+			room.y = maxf(room.y, _height_of(page, room.x))
+		if room.y <= TEACHING_HEIGHT:
+			break
+	return room
+
+
+func _height_of(page: String, width: float) -> float:
+	var font := _words.get_theme_font("font")
+	var font_size := _words.get_theme_font_size("font_size")
+	var needed := font.get_multiline_string_size(
+		page, HORIZONTAL_ALIGNMENT_CENTER, width, font_size
+	)
+	var rows := roundi(needed.y / font.get_height(font_size))
+	return needed.y + rows * _words.get_theme_constant("line_spacing")
 
 
 func leave() -> void:
@@ -168,6 +201,8 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _dismiss(tapped: bool) -> void:
+	if tapped and _stays and turn_page():
+		return
 	var said := line
 	leave()
 	dismissed.emit(said, tapped)
@@ -181,11 +216,12 @@ func _process(delta: float) -> void:
 		_has_spoken = true
 		if SaveFile.is_voice_on():
 			_voice.play()
-	var length := Hologram.seconds_of(line)
+	var length := Hologram.seconds_of(recording(line, _page))
 	if not _stays and _seconds > FIRST_WORD + length + LAST_LOOK:
 		_dismiss(false)
 		return
 	# What she says now only comes out of the speaker a moment later.
 	_face.show_at(_seconds - FIRST_WORD - AudioServer.get_output_latency(), delta)
-	var part := clampf((_seconds - FIRST_WORD) / length, 0.0, 1.0)
+	var pace := READING if _stays else 1.0
+	var part := clampf((_seconds - FIRST_WORD) * pace / length, 0.0, 1.0)
 	_words.visible_characters = ceili(part * _words.text.length())

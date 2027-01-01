@@ -1,0 +1,105 @@
+{
+	"name": "Perpetua",
+	"lines": {
+		"cash": ["I’m afraid we can’t afford that yet."],
+		"materials": ["We need more materials for that."],
+		"science": ["We need more science for that."],
+		"influence": ["We need more influence for that."],
+		"schemed": ["Only one initiative per quarter, Director. Legal insists."],
+		"truce": ["We can’t do that. We signed a truce."],
+		"no_team": ["We’ll need to hire some mercs first."],
+		"no_strike": ["That only works while a district is on strike."],
+		"grudge": ["That district still won’t do business with us."],
+		"lab_busy": ["The lab is still busy with another project."],
+		"power": ["We’re running short of power."],
+		"lab_idle": ["The lab is ready for a new project."],
+		"goal": [
+			"Hello, Director, and congratulations on your promotion! My name is {name}, and I’m here to help you get acquainted with your new position.",
+			"You’re now in charge of our work in Port Clause, where we make people’s lives better every single day.",
+			"The city is divided into nine districts. Once seven of them belong to us, Port Clause is ours, and everyone can finally relax."
+		],
+		"target": [
+			"The board of directors takes a warm interest in your work. Every year it sets a target for what we should earn in a quarter.",
+			"The board is also very patient. It has never let a director go before the third missed target."
+		],
+		"own": [
+			"Let me show you around. The highlighted district is already ours, and its residents are delighted about it.",
+			"Please tap the highlighted district to open it, and we’ll take a closer look together."
+		],
+		"anger": [
+			"Here you can see the name of the district, what it earns us each quarter, and a small flame.",
+			"The flame shows how much anger there is in the district. When it grows too large, residents start to protest, and we earn less."
+		],
+		"price": [
+			"These are our services. Each one was carefully designed to make daily life here a little better.",
+			"The more advanced plans earn us more. Some residents need time to appreciate all the benefits, so anger grows faster with those."
+		],
+		"pick": [
+			"Why don’t you try it yourself? Choose a different plan for this district. You can change it again whenever you like."
+		],
+		"for_sale": [
+			"Some districts don’t belong to anyone yet, which must be very hard for the residents.",
+			"Those are the ones with a dashed outline. Please tap one of them, and we’ll see what we can do."
+		],
+		"buy": [
+			"This is what it costs to welcome the district into our family. You can buy it as soon as we have the money, and we’ll let the residents know."
+		],
+		"figures": [
+			"Up here you’ll find everything that keeps our company running, such as science, materials, influence and power.",
+			"If you’re ever unsure what one of them is for, just tap it, and you’ll get a short explanation."
+		],
+		"lab": [
+			"This is our laboratory, where the top scientists in the world are constantly working on new ways to build a better world.",
+			"Right now it’s waiting for its next assignment. Please open Research and choose a project that speaks to you."
+		],
+		"end": [
+			"That’s everything for your first quarter, Director. You’re doing wonderfully.",
+			"When you’re ready, tap the highlighted button to end the quarter. I’ll be right here when the next one begins."
+		],
+		"recap": [
+			"Welcome back! Every quarter begins with a report on what has happened in the city since the last one.",
+			"You’ll find our finished projects here, along with any news about the competition. Take all the time you need."
+		],
+		"upgrade": [
+			"I have good news. We can now afford to upgrade one of our districts, and I can’t think of a better gift for its residents.",
+			"Open the highlighted district and tap Upgrade, and I’ll explain how it works."
+		],
+		"branch": [
+			"Every district can develop in one of three directions, and its first upgrade decides which one.",
+			"That choice is permanent, so please take a moment to read about all three before you decide."
+		],
+		"wait": [
+			"Construction has begun! It will take a few quarters, and the district shows you how many are left."
+		],
+		"level": [
+			"Congratulations, one of our districts has reached level two! We can now offer its residents an even more advanced plan."
+		],
+		"leader": [
+			"Each of our districts has a leader who looks after it for us. This one has gained enough experience to learn a new skill.",
+			"Open the district and tap its leader to choose one. We believe in investing in our people."
+		],
+		"captain": [
+			"The captain of our mercs has gained enough experience to learn a new skill. Tap Mercs to choose one."
+		],
+		"rival": [
+			"You may have noticed that we’re not the only company in Port Clause. Our competitor also claims to make people’s lives better.",
+			"Tap the highlighted button to see how the competition is doing, and what we can do about it."
+		],
+		"mercs": [
+			"Now let’s talk about safety. Mercs are trained professionals who protect our districts, and sometimes other people’s districts.",
+			"You can hire a team under Mercs. It takes a quarter to arrive, so please let me show you where that is before we ever need one."
+		],
+		"election": [
+			"There’s an election coming up. We believe deeply in democracy, which is why we contribute to it so generously.",
+			"Under Election, you can decide how much influence we spend on helping voters make up their minds."
+		],
+		"protest": [
+			"Some of our residents have gathered in the street to share their feedback. There are signs, and a few of them are quite creative.",
+			"We take community relations very seriously. Open the highlighted district and tap Community, and we’ll help everyone feel better."
+		],
+		"war": [
+			"I’m sorry to bring you difficult news, Director. We’re at war with our competitor. Please don’t take it personally.",
+			"Our mercs are waiting for your instructions. Tap Mercs to give the team a plan for this quarter."
+		]
+	}
+}

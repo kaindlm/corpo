@@ -18,11 +18,23 @@ func _line() -> String:
 	return _main._advisor.line
 
 
-func _skip() -> void:
+func _tap() -> void:
 	for pressed: bool in [true, false]:
 		var event := InputEventMouseButton.new()
 		event.pressed = pressed
 		_main._advisor._gui_input(event)
+
+
+## Taps through the pages that are left.
+func _skip() -> void:
+	for i in Advisor.pages(_line()).size() - _main._advisor._page:
+		_tap()
+
+
+func _read_alert() -> void:
+	for step in Walkthrough.ON_ALERT:
+		for page in Advisor.pages(step):
+			_press("Done")
 
 
 ## Leaves only these steps, in this quarter, with nothing open.
@@ -103,9 +115,12 @@ func _end_turn() -> void:
 
 func test_the_first_quarter_cannot_end_before_its_steps() -> void:
 	_begin()
-	_press("Done")
-	assert_eq(_line(), "target", "the button reads on before it answers the alert")
-	_press("Done")
+	for page in Advisor.pages("goal"):
+		assert_eq(_line(), "goal", "the button reads on before it answers the alert")
+		_press("Done")
+	assert_eq(_line(), "target")
+	for page in Advisor.pages("target"):
+		_press("Done")
 	_press("Done")
 	assert_eq(_line(), "own")
 	for i in 20:
@@ -122,6 +137,35 @@ func test_the_first_quarter_cannot_end_before_its_steps() -> void:
 	_main.close_sheet()
 	_end_turn()
 	assert_eq(_main.state.turn, 2, "without the walkthrough nothing waits")
+
+
+func test_a_step_goes_on_page_by_page_and_then_repeats_its_last_one() -> void:
+	_begin()
+	var pages := Advisor.pages("goal")
+	assert_gt(pages.size(), 1)
+	assert_string_contains(pages[0], Advisor.SCRIPT.data.name)
+	for page in pages:
+		assert_eq(_main._advisor._words.text, page)
+		assert_true(_main._advisor._next.visible)
+		_tap()
+	_jump(1, ["own"] as Array[String])
+	pages = Advisor.pages("own")
+	_skip()
+	assert_eq(_main._advisor._words.text, pages[-1])
+	assert_false(_main._advisor._next.visible, "the district has to be opened")
+	_main.open_menu()
+	_main.close_sheet()
+	assert_eq(_main._advisor._words.text, pages[-1], "she doesn't start over")
+
+
+func test_her_pages_fit_beside_the_map() -> void:
+	_begin()
+	var advisor := Advisor.new()
+	_main._ui.add_child(advisor)
+	for step in Walkthrough.STEPS:
+		advisor.teach(step, true)
+		await wait_process_frames(2)
+		assert_lt(advisor.get_combined_minimum_size().y, 440.0, step)
 
 
 func test_she_asks_for_the_district_again_when_it_is_closed() -> void:
@@ -271,8 +315,8 @@ func test_a_power_shortage_lights_up_the_figure() -> void:
 
 func test_done_steps_stay_done_after_reopening() -> void:
 	_begin()
-	for i in 3:
-		_press("Done")
+	_read_alert()
+	_press("Done")
 	_main.open_district(8)
 	_skip()
 	assert_eq(_line(), "price")
