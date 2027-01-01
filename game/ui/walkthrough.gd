@@ -16,9 +16,15 @@ const STEPS: Array[String] = [
 	"figures",
 	"lab",
 	"end",
+	"recap",
 	"war",
 	"protest",
 	"upgrade",
+	"branch",
+	"wait",
+	"level",
+	"leader",
+	"captain",
 	"rival",
 	"mercs",
 	"election",
@@ -31,12 +37,27 @@ const FIRST: Array[String] = [
 const ON_ALERT: Array[String] = ["goal", "target"]
 ## These only have to be read, or may be turned down. The others end when the player does them.
 const READ: Array[String] = [
-	"goal", "target", "anger", "price", "buy", "figures", "upgrade", "protest"
+	"goal",
+	"target",
+	"anger",
+	"price",
+	"buy",
+	"figures",
+	"recap",
+	"upgrade",
+	"protest",
+	"branch",
+	"wait",
+	"level",
+	"leader",
+	"captain"
 ]
 ## These need a district of this kind to be open. Until it is, she asks for it again.
 const INSIDE := {"anger": "own", "price": "own", "pick": "own", "buy": "for_sale"}
 ## These may never come up, so the walkthrough counts as finished without them.
-const CHANCE: Array[String] = ["war", "protest"]
+const CHANCE: Array[String] = [
+	"war", "protest", "upgrade", "branch", "wait", "level", "leader", "captain"
+]
 const FIRST_UPGRADE_TURN := 2
 const RIVAL_TURN := 3
 const MERCS_TURN := 4
@@ -49,6 +70,8 @@ static func begin(state: GameState) -> void:
 ## The step that fits now, or nothing. "open" is the district on the strip, or -1.
 static func next(state: GameState, reading_alert: bool, open: int) -> String:
 	if reading_alert:
+		if state.alerts and state.alerts[0].has("recap"):
+			return "recap" if "recap" in state.lessons else ""
 		for step in ON_ALERT:
 			if step in state.lessons:
 				return step
@@ -64,7 +87,9 @@ static func next(state: GameState, reading_alert: bool, open: int) -> String:
 
 ## Whether the first quarter has to wait for the walkthrough.
 static func holds_turn(state: GameState) -> bool:
-	return state.turn == 1 and FIRST.any(func(step: String) -> bool: return step in state.lessons)
+	var is_due := func(step: String) -> bool:
+		return step in state.lessons and _fits(step, state, -1)
+	return state.turn == 1 and FIRST.any(is_due)
 
 
 ## Ends a step. Returns whether it was still to come.
@@ -85,7 +110,9 @@ static func settle(state: GameState) -> bool:
 		"target": state.turn > 1 or state.alerts.is_empty(),
 		"end": state.turn > 1,
 		"lab": player.researching != "" or not player.techs.is_empty(),
+		"recap": state.turn > 2,
 		"mercs": player.team_level > 0,
+		"branch": state.owned_by(player).any(_is_building),
 	}
 	var changed := false
 	for step: String in done:
@@ -131,6 +158,14 @@ static func places(step: String, state: GameState, open: int) -> Array[int]:
 			for district in state.districts:
 				if district.owner == District.NOBODY:
 					found.append(district.index)
+		"wait", "level", "leader":
+			for district in state.owned_by(state.player()):
+				if _shows(step, district):
+					found.append(district.index)
+					break
+		"branch":
+			if open in _able("upgrade", state) and state.districts[open].level == 1:
+				found.append(open)
 		"upgrade", "protest":
 			var able := _able(step, state)
 			if open in able:
@@ -150,7 +185,17 @@ static func _fits(step: String, state: GameState, open: int) -> bool:
 			fits = turn >= FIRST_UPGRADE_TURN and not _able(step, state).is_empty()
 		"for_sale", "buy":
 			fits = not places("for_sale", state, open).is_empty()
-		"protest":
+		"lab":
+			fits = Rules.TECHS.keys().any(
+				func(tech: String) -> bool: return Actions.can_research(state.player(), tech)
+			)
+		"captain":
+			fits = state.player().captain != null and state.player().captain.points() > 0
+		"branch":
+			fits = "upgrade" not in state.lessons and not places(step, state, open).is_empty()
+		"recap":
+			fits = false
+		"protest", "wait", "level", "leader":
 			fits = not places(step, state, open).is_empty()
 		"rival":
 			fits = turn >= RIVAL_TURN
@@ -161,6 +206,19 @@ static func _fits(step: String, state: GameState, open: int) -> bool:
 		"election":
 			fits = turn in Rules.ELECTION_TURNS or turn + 1 in Rules.ELECTION_TURNS
 	return fits
+
+
+static func _shows(step: String, district: District) -> bool:
+	match step:
+		"wait":
+			return _is_building(district)
+		"level":
+			return district.level > 1
+	return district.leader != null and district.leader.points() > 0
+
+
+static func _is_building(district: District) -> bool:
+	return district.building > 0
 
 
 static func _is_inside(kind: String, state: GameState, open: int) -> bool:

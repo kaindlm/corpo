@@ -36,6 +36,12 @@ const LINES := {
 	"war": "We’re at war. Give the mercs a plan.",
 	"protest": "They’re protesting. We could apologize.",
 	"upgrade": "We can afford an upgrade.",
+	"recap": "Here’s what happened last quarter.",
+	"wait": "It takes a few quarters to finish.",
+	"branch": "The first upgrade sets its path for good.",
+	"level": "Each new level opens another service.",
+	"leader": "This leader is ready for a new skill.",
+	"captain": "Our captain is ready for a new skill.",
 	"rival": "See what the other side is up to.",
 	"mercs": "Hire mercs here, before a war.",
 	"election": "An election is next. Buy some votes.",
@@ -53,6 +59,8 @@ const LAST_LOOK := 1.2
 const MOODS := {
 	"cash": "warn",
 	"materials": "warn",
+	"science": "warn",
+	"influence": "warn",
 	"power": "warn",
 	"mercs": "warn",
 	"protest": "warn",
@@ -69,6 +77,10 @@ const MOODS := {
 	"goal": "pleased",
 	"end": "pleased",
 	"upgrade": "pleased",
+	"level": "pleased",
+	"leader": "pleased",
+	"captain": "pleased",
+	"branch": "idea",
 }
 
 var line := ""

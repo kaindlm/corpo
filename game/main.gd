@@ -136,6 +136,8 @@ func press_turn() -> void:
 			_finish_step(_advisor.line)
 			_teach()
 			return
+		if _is_recap():
+			_finish_step("recap")
 		answer_alert(-1)
 	elif _showing == Showing.RECAP:
 		close_sheet()
@@ -198,10 +200,12 @@ func open_details() -> void:
 
 
 func open_leader() -> void:
+	_finish_step("leader")
 	_open(Showing.LEADER)
 
 
 func open_captain() -> void:
+	_finish_step("captain")
 	_open(Showing.CAPTAIN)
 
 
@@ -329,7 +333,7 @@ func _teach() -> void:
 	if said and said not in Walkthrough.STEPS:
 		# What the player is short of comes first.
 		step = said
-	elif _strip.visible or _showing == Showing.NOTHING:
+	elif _strip.visible or _showing in [Showing.ALERT, Showing.NOTHING]:
 		step = Walkthrough.next(state, _showing == Showing.ALERT, _open_district())
 	if step != said:
 		_advisor.leave()
@@ -392,12 +396,14 @@ func _lit() -> Array[Rect2]:
 			controls = [_hud.find("Research")]
 		"rival":
 			controls = [_hud.find("Rival")]
-		"mercs", "war":
+		"mercs", "war", "captain":
 			controls = [_hud.find("Mercs")]
 		"election":
 			controls = [_hud.find("Election")]
 		"power":
 			controls = [_hud.find("Power")]
+		"recap":
+			controls = [_recap]
 		_:
 			return _lit_places()
 	# What lies side by side gets one outline.
@@ -410,7 +416,7 @@ func _lit() -> Array[Rect2]:
 ## A step about a district lights it up on the map, and once it is open, the move on the strip.
 func _lit_places() -> Array[Rect2]:
 	var found: Array[Rect2] = []
-	var moves := {"upgrade": "Upgrade", "protest": "Apologize"}
+	var moves := {"upgrade": "Upgrade", "branch": "Upgrade", "protest": "Apologize"}
 	var free := _hud.free_area()
 	if _strip.visible:
 		free.end.y = _strip.position.y

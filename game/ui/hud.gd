@@ -89,6 +89,9 @@ func show_turn(state: GameState, reading_alert: bool, reading_recap := false) ->
 	)
 	# These buttons lie on the map, and a tap that also reached it would close the panel again.
 	_turn.mouse_filter = Control.MOUSE_FILTER_STOP
+	# The recap lies over them.
+	_tabs.visible = not reading_recap
+	_tabs_plate.visible = not reading_recap
 	_turn.visible = not (reading_alert and state.alerts[0].has("options"))
 	add_child(_turn)
 	_place_turn()
