@@ -54,17 +54,17 @@ func test_leader_skills_change_their_district() -> void:
 	var earned := Economy.income(_state, _mine())
 	var anger := Economy.anger_change(_state, _mine())
 	var calm := Economy.campaign_calm(player, _mine())
-	var cost := Economy.upgrade_cost(player, _mine())
+	var cost := Economy.upgrade_cost(_state, player, _mine())
 	var spare := Economy.spare_power(_state, player)
-	var time := Costs.upgrade_time(_mine())
+	var time := Costs.upgrade_time(_state, player, _mine())
 	for path: String in Skills.PATHS.leader:
 		_teach(_mine().leader, path)
 	assert_gt(Economy.income(_state, _mine()), earned)
 	assert_eq(Economy.anger_change(_state, _mine()), anger - 3)
 	assert_eq(Economy.campaign_calm(player, _mine()), calm + 10)
-	assert_lt(Economy.upgrade_cost(player, _mine()), cost)
+	assert_lt(Economy.upgrade_cost(_state, player, _mine()), cost)
 	assert_gt(Economy.spare_power(_state, player), spare)
-	assert_eq(Costs.upgrade_time(_mine()), time - 1)
+	assert_eq(Costs.upgrade_time(_state, player, _mine()), time - 1)
 
 
 func test_captain_skills_change_the_team() -> void:

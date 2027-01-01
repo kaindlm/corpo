@@ -14,7 +14,7 @@ const FIELDS: Array[String] = [
 	"researching",
 	"research_left",
 	"training_left",
-	"schemed",
+	"schemes",
 	"strikes",
 	"team_level",
 	"plan"
@@ -34,8 +34,8 @@ var researching := ""
 ## Quarters until the project or the merc training is done. See Works.
 var research_left := 0
 var training_left := 0
-## Whether this turn's one scheme has been used.
-var schemed := false
+## How many schemes it has run this turn. See Economy.scheme_limit.
+var schemes := 0
 ## Board targets missed so far.
 var strikes := 0
 ## The merc team, or 0 without one.

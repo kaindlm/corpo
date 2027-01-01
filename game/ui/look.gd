@@ -32,7 +32,6 @@ const DISPLAY := preload("res://assets/fonts/chakra_petch_semibold.ttf")
 const DISPLAY_BOLD := preload("res://assets/fonts/chakra_petch_bold.ttf")
 const ICONS := "res://assets/icons/%s.svg"
 
-
 static var me: Color
 static var them: Color
 static var text: Color

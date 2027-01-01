@@ -250,7 +250,7 @@ static func upgrade_row(state: GameState, district: District, act: Callable) -> 
 	var can := Actions.can_upgrade(state, player, district)
 	var resource := Costs.upgrade_resource(district)
 	var units := Costs.upgrade_units(player, district)
-	var time := Costs.upgrade_time(district)
+	var time := Costs.upgrade_time(state, player, district)
 	var about := (
 		"Raises the district to level %d in %s. Until then it goes on as it is."
 		% [district.level + 1, Works.left_words(time)]
@@ -261,7 +261,12 @@ static func upgrade_row(state: GameState, district: District, act: Callable) -> 
 		ActionRow
 		. listed(
 			Fact.new("up", "", "Upgrade", about),
-			act.bind(Actions.upgrade.bind(state, player, district), true),
+			act.bind(
+				Actions.upgrade.bind(
+					state, player, district, Trees.BRANCHES[district.industry].keys()[0]
+				),
+				true
+			),
 			[
 				Fact.new(
 					"coin",
@@ -272,7 +277,7 @@ static func upgrade_row(state: GameState, district: District, act: Callable) -> 
 				Fact.new("time", str(time), "Quarters", "How long the work takes."),
 				Fact.new(resource, str(units), resource.capitalize(), "What the upgrade uses up.")
 			],
-			Look.money(Economy.upgrade_cost(player, district)),
+			Look.money(Economy.upgrade_cost(state, player, district)),
 			not can
 		)
 		. refuse(Refusals.upgrade(state, player, district))
@@ -365,8 +370,8 @@ static func stir_row(state: GameState, district: District, act: Callable) -> Act
 		"How often it works. More security here lowers it. If caught, anger rises by %d in all yours."
 		% Rules.CAUGHT_ANGER
 	)
-	var chance := "%d%%" % roundi(Economy.stir_chance(state, district) * 100)
-	var gain := Look.change(Rules.STIR_ANGER)
+	var chance := "%d%%" % roundi(Economy.stir_odds(state, player, district) * 100)
+	var gain := Look.change(Economy.stir_anger(player))
 	return (
 		ActionRow
 		. listed(
@@ -412,7 +417,7 @@ static func force_sale_row(state: GameState, district: District, act: Callable) 
 static func scheme_block(state: GameState) -> String:
 	if state.has_truce():
 		return "The truce holds until Q%d." % state.truce_until
-	if state.player().schemed:
+	if state.player().schemes >= Economy.scheme_limit(state, state.player()):
 		return "You have already schemed this quarter."
 	return ""
 

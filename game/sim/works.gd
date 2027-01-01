@@ -8,7 +8,7 @@ extends RefCounted
 static func advance(state: GameState) -> Array[Dictionary]:
 	var done: Array[Dictionary] = []
 	for district in state.districts:
-		if district.building == 0 or district.anger >= Rules.STRIKE:
+		if district.building == 0 or district.is_on_strike():
 			continue
 		district.building -= 1
 		if district.building == 0:
@@ -17,7 +17,7 @@ static func advance(state: GameState) -> Array[Dictionary]:
 		if corp.researching:
 			corp.research_left -= 1
 			if corp.research_left <= 0:
-				done.append(_finish_research(corp))
+				done.append(_finish_research(state, corp))
 		if corp.training_left > 0:
 			corp.training_left -= 1
 			if corp.training_left == 0:
@@ -36,7 +36,7 @@ static func under_way(state: GameState, corp: Corp) -> Array[Dictionary]:
 		if district.opening:
 			what = Rules.INDUSTRIES[district.industry].name
 		var left := left_words(district.building)
-		if district.anger >= Rules.STRIKE:
+		if district.is_on_strike():
 			left = "Paused by a strike"
 		lines.append(
 			Recap.line(Recap.WORK, "build", district.title(), what + " · " + left, district.index)
@@ -75,7 +75,6 @@ static func _finish(district: District) -> Dictionary:
 		district.opening = false
 	else:
 		district.upgrade()
-		district.next_branch = ""
 		result = "Level %d" % district.level
 		icon = "level"
 		if district.leader:
@@ -83,13 +82,15 @@ static func _finish(district: District) -> Dictionary:
 	return Recap.done(district.owner, icon, district.title(), result, district.index)
 
 
-static func _finish_research(corp: Corp) -> Dictionary:
+static func _finish_research(state: GameState, corp: Corp) -> Dictionary:
 	var tech := corp.researching
 	corp.researching = ""
 	corp.research_left = 0
 	# It may have been stolen in the meantime.
 	if not corp.has_tech(tech):
 		corp.techs.append(tech)
+		for district in state.owned_by(corp):
+			corp.cash += Trees.PATENT_PAY if district.has_top("labs") else 0
 	return Recap.done(corp.index, "science", Rules.TECHS[tech].name, "Ready", "research")
 
 

@@ -18,7 +18,7 @@ static func upgrade(state: GameState, corp: Corp, district: District) -> Array[S
 	if district.building > 0:
 		return []
 	var needs := {Costs.upgrade_resource(district): Costs.upgrade_units(corp, district)}
-	var missing := _short(corp, Economy.upgrade_cost(corp, district), needs)
+	var missing := _short(corp, Economy.upgrade_cost(state, corp, district), needs)
 	if district.industry != "power":
 		missing.append_array(_power(state, corp))
 	return missing
@@ -63,8 +63,8 @@ static func hire_team(corp: Corp) -> Array[String]:
 	return _short(corp, Rules.TEAM_COST, {"materials": Rules.TEAM_MATERIALS})
 
 
-static func train_team(corp: Corp) -> Array[String]:
-	return _short(corp, Rules.TRAIN_COST, {"materials": Rules.TRAIN_MATERIALS})
+static func train_team(state: GameState, corp: Corp) -> Array[String]:
+	return _short(corp, Economy.train_cost(state, corp), {"materials": Rules.TRAIN_MATERIALS})
 
 
 static func war(state: GameState, corp: Corp) -> Array[String]:
@@ -90,7 +90,7 @@ static func at_quarter_start(state: GameState, corp: Corp) -> Array[String]:
 static func _scheme(state: GameState, corp: Corp, cost: int) -> Array[String]:
 	if state.has_truce():
 		return ["truce"]
-	if corp.schemed:
+	if corp.schemes >= Economy.scheme_limit(state, corp):
 		return ["schemed"]
 	return _short(corp, cost)
 

@@ -8,17 +8,22 @@ static func upgrade_resource(district: District) -> String:
 	return Rules.UPGRADE_RESOURCE[district.industry]
 
 
-static func upgrade_units(_corp: Corp, district: District) -> int:
+static func upgrade_units(corp: Corp, district: District) -> int:
 	if upgrade_resource(district) == "materials":
-		return Rules.UPGRADE_MATERIALS[district.level]
+		return Economy.upgrade_materials(corp, district)
 	return Rules.UPGRADE_UNITS[district.level]
 
 
-static func upgrade_time(district: District) -> int:
-	return maxi(Rules.UPGRADE_TIME[district.level] - int(district.skill("speed")), 1)
+static func upgrade_time(state: GameState, corp: Corp, district: District) -> int:
+	var saved := int(district.skill("speed")) + Economy.upgrade_time_saved(state, corp)
+	return maxi(Rules.UPGRADE_TIME[district.level] - saved, 1)
 
 
-static func research_time(_tech: String) -> int:
+static func research_time(tech: String) -> int:
+	var steps := Trees.steps(Trees.PROJECTS[tech].tree)
+	for i in steps.size():
+		if tech in steps[i]:
+			return Rules.RESEARCH_TIME[mini(i, Rules.RESEARCH_TIME.size() - 1)]
 	return Rules.RESEARCH_TIME[0]
 
 

@@ -49,11 +49,11 @@ func test_building_and_upgrading_need_materials() -> void:
 	player.cash = 1000
 	player.materials = Rules.BUILD_MATERIALS - 1
 	assert_false(Actions.buy(_state, player, _state.districts[6], "power"))
-	assert_false(Actions.upgrade(_state, player, flats))
+	assert_false(Actions.upgrade(_state, player, flats, "gated"))
 	assert_eq(player.cash, 1000)
 	player.materials = Rules.BUILD_MATERIALS + Rules.UPGRADE_MATERIALS[1]
 	assert_true(Actions.buy(_state, player, _state.districts[6], "power"))
-	assert_true(Actions.upgrade(_state, player, flats))
+	assert_true(Actions.upgrade(_state, player, flats, "gated"))
 	assert_eq(player.materials, 0)
 	assert_true(Actions.can_buy(_state, player, _state.districts[3]), "nothing to build there")
 

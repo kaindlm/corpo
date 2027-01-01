@@ -26,8 +26,8 @@ static func fill(sheet: Sheet, state: GameState, act: Callable, open_captain: Ca
 		_score(sheet, state)
 	if player.training_left:
 		sheet.add(_work(player))
-	elif player.team_level < Rules.MAX_TEAM_LEVEL:
-		sheet.add(_train(player, act))
+	elif player.team_level < Economy.top_team_level(state, player):
+		sheet.add(_train(state, act))
 	if not state.is_at_war():
 		sheet.add(war_row(state, "money", null, act))
 		if Elections.next_turn(state.turn):
@@ -101,7 +101,10 @@ static func _levels(state: GameState) -> PairedBars:
 		state.player().team_level,
 		state.rival().team_level,
 		str,
-		Rules.MAX_TEAM_LEVEL
+		maxi(
+			Economy.top_team_level(state, state.player()),
+			Economy.top_team_level(state, state.rival())
+		)
 	)
 
 
@@ -171,8 +174,9 @@ static func _hire(player: Corp, act: Callable) -> ActionRow:
 	)
 
 
-static func _train(player: Corp, act: Callable) -> ActionRow:
-	var can := WarActions.can_train_team(player)
+static func _train(state: GameState, act: Callable) -> ActionRow:
+	var player := state.player()
+	var can := WarActions.can_train_team(state, player)
 	var about := "Raises the team to level %d, which costs more to keep." % (player.team_level + 1)
 	if player.materials < Rules.TRAIN_MATERIALS:
 		about += " You don't have enough materials."
@@ -183,15 +187,15 @@ static func _train(player: Corp, act: Callable) -> ActionRow:
 		ActionRow
 		. listed(
 			Fact.new("train", "", "Train", about),
-			act.bind(WarActions.train_team.bind(player), false),
+			act.bind(WarActions.train_team.bind(state, player), false),
 			[
 				_time(Rules.TRAIN_TIME),
 				Fact.new("materials", str(Rules.TRAIN_MATERIALS), "Materials", stock)
 			],
-			Look.money(Rules.TRAIN_COST),
+			Look.money(Economy.train_cost(state, player)),
 			not can
 		)
-		. refuse(Refusals.train_team(player))
+		. refuse(Refusals.train_team(state, player))
 	)
 
 

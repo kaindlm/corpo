@@ -76,7 +76,7 @@ func test_each_blocked_move_has_its_reason() -> void:
 	theirs.anger = 0
 	assert_eq(Refusals.force_sale(state, me, theirs), ["no_strike"] as Array[String])
 	assert_eq(Refusals.war(state, me), ["no_team"] as Array[String])
-	me.schemed = true
+	me.schemes = 1
 	assert_eq(Refusals.stir(state, me), ["schemed"] as Array[String])
 	state.truce_until = state.turn + 3
 	assert_eq(Refusals.stir(state, me), ["truce"] as Array[String])

@@ -28,6 +28,8 @@ static func fight(state: GameState) -> Dictionary:
 
 ## What the corp's mercs cost each quarter.
 static func upkeep(corp: Corp) -> int:
+	if corp.has_tech("infantry"):
+		return 0
 	return maxi(corp.team_level * Rules.TEAM_UPKEEP - int(corp.skill("upkeep")), 0)
 
 
@@ -42,7 +44,14 @@ static func reparations(loser: Corp) -> int:
 
 ## How many team levels ahead a corp fights, counting a better plan as one level.
 static func edge(corp: Corp, other: Corp) -> int:
-	return corp.team_level - other.team_level + plan_edge(corp, other)
+	return strength(corp) - strength(other) + plan_edge(corp, other)
+
+
+## The level its mercs fight at.
+static func strength(corp: Corp) -> int:
+	if corp.team_level == 0:
+		return 0
+	return corp.team_level + (Trees.COMBAT_LEVELS if corp.has_tech("combat") else 0)
 
 
 ## 1 if the corp's plan beats the other's, -1 if it loses, and 0 if neither does.

@@ -26,9 +26,9 @@ func test_an_upgrade_is_paid_at_once_and_done_when_the_quarters_are_over() -> vo
 	_mine().anger = 0
 	_state.rival().cash = 0
 	var influence := player.influence
-	assert_true(Actions.upgrade(_state, player, _mine()))
+	assert_true(Actions.upgrade(_state, player, _mine(), "ads"))
 	assert_eq(player.influence, influence - Rules.UPGRADE_UNITS[1], "media pays in influence")
-	assert_false(Actions.upgrade(_state, player, _mine()), "one job at a time")
+	assert_false(Actions.upgrade(_state, player, _mine(), "ads"), "one job at a time")
 	var started := _state.turn
 	while _mine().building > 0:
 		assert_eq(_mine().level, 1)
@@ -43,7 +43,7 @@ func test_every_industry_pays_with_what_fits_it() -> void:
 	for industry: String in Rules.INDUSTRIES:
 		_mine().industry = industry
 		assert_has(["materials", "science", "influence"], Costs.upgrade_resource(_mine()))
-		assert_gt(Costs.upgrade_units(_state.player(), _mine()), 0)
+		assert_gt(Costs.upgrade_units(_state.player(), _mine(), "ads"), 0)
 
 
 func test_a_new_building_earns_nothing_until_it_opens() -> void:
@@ -58,7 +58,7 @@ func test_a_new_building_earns_nothing_until_it_opens() -> void:
 
 
 func test_a_strike_pauses_work() -> void:
-	Actions.upgrade(_state, _state.player(), _mine())
+	Actions.upgrade(_state, _state.player(), _mine(), "ads")
 	var left := _mine().building
 	_mine().anger = Rules.STRIKE
 	Works.advance(_state)
@@ -67,7 +67,7 @@ func test_a_strike_pauses_work() -> void:
 
 
 func test_a_new_owner_loses_the_work() -> void:
-	Actions.upgrade(_state, _state.player(), _mine())
+	Actions.upgrade(_state, _state.player(), _mine(), "ads")
 	Actions.transfer(_mine(), _state.rival())
 	assert_eq(_mine().building, 0)
 	assert_eq(_mine().level, 1)
@@ -81,20 +81,20 @@ func test_new_work_needs_spare_power_but_a_plant_does_not() -> void:
 	_mine().level = Rules.BASE_POWER - 1
 	assert_eq(Economy.spare_power(_state, _state.player()), 0)
 	var lot := _state.districts[6]
-	assert_false(Actions.upgrade(_state, _state.player(), _state.districts[7]))
-	assert_has(Refusals.upgrade(_state, _state.player(), _state.districts[7]), "power")
+	assert_false(Actions.upgrade(_state, _state.player(), _state.districts[7], "gated"))
+	assert_has(Refusals.upgrade(_state, _state.player(), _state.districts[7], "gated"), "power")
 	assert_false(Actions.buy(_state, _state.player(), lot, "clinic"))
 	assert_true(Actions.buy(_state, _state.player(), lot, "power"))
 
 
 func test_work_under_way_counts_against_spare_power() -> void:
 	var spare := Economy.spare_power(_state, _state.player())
-	Actions.upgrade(_state, _state.player(), _mine())
+	Actions.upgrade(_state, _state.player(), _mine(), "ads")
 	assert_eq(Economy.spare_power(_state, _state.player()), spare - 1)
 
 
 func test_work_survives_saving() -> void:
-	Actions.upgrade(_state, _state.player(), _mine())
+	Actions.upgrade(_state, _state.player(), _mine(), "ads")
 	Actions.research(_state.player(), "concrete")
 	TurnRunner.end_turn(_state)
 	var copy := GameState.from_data(bytes_to_var(var_to_bytes(_state.to_data())))

@@ -35,11 +35,12 @@ static func play(
 	_calm(corp, state)
 	_consider_war(state, corp, war_chance)
 	if state.rng.randf() < scheme_chance:
-		_scheme(state, corp, moves)
+		for i in Economy.scheme_limit(state, corp):
+			_scheme(state, corp, moves)
 	_invest(state, corp, moves)
 	_run_team(state, corp, moves)
 	_learn(state, corp)
-	_research(corp, moves)
+	_research(state, corp, moves)
 	if state.turn in Rules.ELECTION_TURNS:
 		Elections.pledge(state, corp, state.rng.randi_range(50, 100))
 	set_tiers(state, corp)
@@ -50,7 +51,7 @@ static func play(
 static func set_tiers(state: GameState, corp: Corp) -> void:
 	for district in state.owned_by(corp):
 		var best := 0
-		for tier in Rules.TIER_INCOME.size():
+		for tier in district.harshest_tier() + 1:
 			if district.anger + Economy.anger_change(state, district, tier) <= SAFE_ANGER:
 				best = tier
 		Actions.set_tier(corp, district, best)
@@ -69,7 +70,7 @@ static func _invest(state: GameState, corp: Corp, moves: Array[Dictionary]) -> v
 			return
 		var district: District = best.district
 		if best.industry == "upgrade":
-			Actions.upgrade(state, corp, district)
+			Actions.upgrade(state, corp, district, _favorite(state, district))
 			var goal := "Started level %d" % (district.level + 1)
 			_note(moves, "upgrade", "build", district.title(), goal, district.index)
 		else:
@@ -96,7 +97,10 @@ static func _investments(state: GameState, corp: Corp) -> Array[Dictionary]:
 		if district.owner == corp.index and district.level < Rules.MAX_LEVEL:
 			if not Refusals.upgrade(state, corp, district).is_empty() or district.building > 0:
 				continue
-			var cost := Economy.upgrade_cost(corp, district)
+			var project := Trees.needed_project(district)
+			if project and not corp.has_tech(project):
+				continue
+			var cost := Economy.upgrade_cost(state, corp, district)
 			options.append({"district": district, "industry": "upgrade", "cost": cost})
 		elif district.owner == District.NOBODY and not district.refuses(corp.index, state.turn):
 			if district.is_vacant() and corp.materials < Rules.BUILD_MATERIALS:
@@ -116,6 +120,7 @@ static func _gain(state: GameState, corp: Corp, option: Dictionary) -> float:
 	var before := district.to_data()
 	var worth := _quarterly_worth(state, corp)
 	if option.industry == "upgrade":
+		district.next_branch = _favorite(state, district)
 		district.upgrade()
 	else:
 		district.owner = corp.index
@@ -136,8 +141,25 @@ static func _quarterly_worth(state: GameState, corp: Corp) -> float:
 	return Economy.corp_income(state, corp) + UNIT_VALUE * units + POWER_VALUE * spare
 
 
-static func _research(corp: Corp, moves: Array[Dictionary]) -> void:
-	for tech: String in Rules.TECHS:
+## The branch it picks for a district. It differs between games but not within one.
+static func _favorite(state: GameState, district: District) -> String:
+	var branches: Array = Trees.BRANCHES[district.industry].keys()
+	return branches[posmod(state.rng.seed + district.index, branches.size())]
+
+
+## Works toward the last building of a district it has upgraded, and otherwise on anything open.
+static func _research(state: GameState, corp: Corp, moves: Array[Dictionary]) -> void:
+	var order: Array[String] = []
+	for district in state.owned_by(corp):
+		if district.branch and district.level < Rules.MAX_LEVEL:
+			var goal: String = Trees.BRANCHES[district.industry][district.branch].needs
+			if not corp.has_tech(goal):
+				order.append(goal)
+				order.append_array(Trees.PROJECTS[goal].needs)
+	var rest: Array = Trees.PROJECTS.keys()
+	while not rest.is_empty():
+		order.append(rest.pop_at(state.rng.randi_range(0, rest.size() - 1)))
+	for tech in order:
 		if Costs.research_cost(corp, tech) > maxi(corp.cash - RUSH_RESERVE, 0):
 			continue
 		if Actions.research(corp, tech):
@@ -166,11 +188,14 @@ static func _run_team(state: GameState, corp: Corp, moves: Array[Dictionary]) ->
 		)
 		var spare := corp.materials - Rules.TRAIN_MATERIALS
 		var can_spare := spare >= MATERIAL_RESERVE or state.is_at_war()
-		if corp.team_level < wanted and can_spare and corp.cash >= Rules.TRAIN_COST + TEAM_RESERVE:
-			if WarActions.train_team(corp):
-				_note(
-					moves, "train", "mercs", "Mercs", "Training to level %d" % (corp.team_level + 1)
-				)
+		if (
+			corp.team_level < wanted
+			and can_spare
+			and corp.cash >= Economy.train_cost(state, corp) + TEAM_RESERVE
+		):
+			if WarActions.train_team(state, corp):
+				var goal := "Training to level %d" % (corp.team_level + 1)
+				_note(moves, "train", "mercs", "Mercs", goal)
 	if state.rng.randf() < NEW_PLAN_CHANCE:
 		WarActions.set_plan(corp, Rules.PLANS[state.rng.randi_range(0, Rules.PLANS.size() - 1)])
 
@@ -208,10 +233,10 @@ static func _scheme(state: GameState, corp: Corp, moves: Array[Dictionary]) -> v
 	for district in targets:
 		if not Actions.can_stir(state, corp, district) or district.anger < SAFE_ANGER / 2.0:
 			continue
-		if Economy.stir_chance(state, district) < WORST_ODDS:
+		if Economy.stir_odds(state, corp, district) < WORST_ODDS:
 			continue
 		if Actions.stir(state, corp, district) == "worked":
-			var what := "Agents added %d anger" % Rules.STIR_ANGER
+			var what := "Agents added %d anger" % Economy.stir_anger(corp)
 			_note(moves, "agents", "molotov", district.title(), what, district.index, "bad")
 		else:
 			var what := "Their agents were caught"
