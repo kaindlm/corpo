@@ -1,142 +1,154 @@
 class_name StreetTraffic
 extends Node3D
-## Cars around every district, more of them where it earns more, and trucks that carry
-## materials from a corp's factories to its other districts.
+## Draws the traffic that TrafficFlow moves, with the traffic lights and the garages it uses.
 
 const Shaders := preload("gritty_shaders.gd")
-const MOST_CARS := 44
-## Cars around a district that earns nothing, and how many more for each million it earns.
-const FEWEST_CARS := 6
-const CARS_PER_MILLION := 1.1
-## How far the two lanes are from the middle of a district.
-const LANES: Array[float] = [45.0, 49.0]
-const TRUCK_LANE := 53.0
-const TAXI := Color(0.85, 0.5, 0.06)
-const CAR_COLORS: Array[Color] = [
-	Color(0.62, 0.62, 0.62),
-	Color(0.16, 0.17, 0.2),
-	Color(0.55, 0.09, 0.06),
-	Color(0.1, 0.22, 0.45),
-	Color(0.6, 0.56, 0.46),
-	Color(0.12, 0.34, 0.33),
-]
-const VAN_COLORS: Array[Color] = [Color(0.66, 0.65, 0.6), Color(0.3, 0.4, 0.34)]
-const WEDGE_COLORS: Array[Color] = [
-	Color(0.2, 0.6, 0.75), Color(0.65, 0.16, 0.45), Color(0.5, 0.5, 0.54)
-]
-## Which kind of car comes after which, over and over.
-const ORDER: Array[String] = ["sedan", "taxi", "wedge", "sedan", "van", "sedan", "taxi", "wedge"]
-const GOODS := Color(1.0, 0.42, 0.08)
-const TRUCK_SPEED := 9.0
-## Metres between trucks from a factory of level 1. A bigger one sends them closer together.
-const TRUCK_GAP := 60.0
-const MOST_TRUCKS := 60
+const LifeShaders := preload("street_life_shaders.gd")
+const MOST := TrafficFlow.MOST_IN_ALL + TrafficFlow.MOST_TRUCKS + 8
+const GO := Color(0.1, 1.0, 0.35)
+const WAIT := Color(1.0, 0.1, 0.06)
+const CONCRETE := Color(0.4, 0.39, 0.37)
+## How far the masts stand from the middle of the avenue.
+const MAST_AT := 16.4
+## Flashing cars at once.
+const SIRENS := 3
+## Everything in the city, so that no part disappears while the camera moves.
+const REACH := AABB(Vector3(-320, 0, -320), Vector3(640, 20, 640))
 
 var materials: Array[ShaderMaterial] = []
+var flow := TrafficFlow.new(Rules.COLUMNS)
 
+var _paint := Shaders.make(Vehicles.SHADER)
 var _near := {
 	"sedan": Vehicles.sedan(),
 	"taxi": Vehicles.taxi(),
 	"wedge": Vehicles.wedge(),
 	"van": Vehicles.van(),
+	"truck": Vehicles.truck(),
+	"police": Vehicles.police(),
+	"ambulance": Vehicles.ambulance(),
 }
 var _far := Vehicles.far_car()
 var _cars := {}
-var _under := MultiMesh.new()
-var _trucks := Convoys.new(Vehicles.truck(), MOST_TRUCKS, TRUCK_SPEED)
+var _under: MultiMesh
+var _under_trucks: MultiMesh
+var _lights: MultiMesh
+var _garages: MultiMesh
+var _sirens: Array[MeshInstance3D] = []
 
 
 func _init() -> void:
-	var paint := Shaders.make(Vehicles.SHADER)
 	var on_road := Shaders.make(Vehicles.ON_ROAD)
-	for material: ShaderMaterial in [paint, on_road]:
-		material.set_shader_parameter("circles", 1.0)
-		materials.append(material)
+	materials = [_paint, on_road]
 	for kind: String in _near:
-		_cars[kind] = MultiMesh.new()
-		_add_shown(_cars[kind], _far, paint)
-	_add_shown(_under, Vehicles.on_road(Vehicles.CAR, 1.95), on_road)
-	_trucks.add_shade(Vehicles.on_road(Vehicles.TRUCK, 2.6))
-	materials.append_array(_trucks.materials)
-	add_child(_trucks)
+		_cars[kind] = add_many(_near[kind], _paint, MOST)
+	_under = add_many(Vehicles.on_road(4.6, 1.95), on_road, MOST)
+	_under_trucks = add_many(Vehicles.on_road(11.4, 2.6), on_road, TrafficFlow.MOST_TRUCKS)
+	_garages = add_many(Vehicles.garage(), _paint, Rules.DISTRICTS * 4)
+	_add_lights()
+	for i in SIRENS:
+		var flash := Shaders.make(LifeShaders.FLASH)
+		flash.set_shader_parameter("seed", i * 0.3)
+		materials.append(flash)
+		_sirens.append(BlockView.make_sprite(Vector3.ZERO, Vector2(13, 12), flash))
+		add_child(_sirens[-1])
 
 
-func show_state(state: GameState) -> void:
-	for cars: MultiMesh in _cars.values() + [_under]:
-		cars.visible_instance_count = 0
-	for district in state.districts:
-		for i in cars_for(state, district):
-			_add_car(district.index, i)
-	_trucks.clear()
-	for factory in state.districts:
-		if factory.industry != "factory" or factory.owner == District.NOBODY:
-			continue
-		if factory.anger >= Rules.STRIKE:
-			continue
-		for other in state.districts:
-			if other.owner == factory.owner and other != factory:
-				var path := CityLayout.route(factory.index, other.index, TRUCK_LANE)
-				_trucks.add(path, TRUCK_GAP / factory.level, GOODS)
+func _process(delta: float) -> void:
+	flow.step(delta)
+	_draw()
+
+
+func show_state(state: GameState, is_new := true) -> void:
+	flow.show_state(state, is_new)
+	_show_garages()
+	_draw()
 
 
 ## Swaps the cars for simpler ones, for when the camera is far away.
 func show_far(on: bool) -> void:
 	for kind: String in _cars:
-		var wanted: ArrayMesh = _far if on else _near[kind]
+		var wanted: ArrayMesh = _far if on and kind != "truck" else _near[kind]
 		if _cars[kind].mesh != wanted:
 			_cars[kind].mesh = wanted
 
 
 func trucks() -> int:
-	return _trucks.count()
+	return _cars["truck"].visible_instance_count
 
 
-## How many cars drive now, all kinds together.
+## How many vehicles drive now, trucks included.
 func cars() -> int:
-	return _under.visible_instance_count
+	return flow.sim.cars.size()
 
 
-static func cars_for(state: GameState, district: District) -> int:
-	if district.is_vacant() or district.anger >= Rules.STRIKE:
-		return FEWEST_CARS
-	var earned := Economy.income(state, district)
-	return clampi(FEWEST_CARS + roundi(earned * CARS_PER_MILLION), FEWEST_CARS, MOST_CARS)
-
-
-## Every car keeps its place, kind and color when others join or leave.
-func _add_car(district: int, number: int) -> void:
-	var pick := number + district * 3
-	var kind := ORDER[pick % ORDER.size()]
-	var color := TAXI
-	if kind == "van":
-		color = VAN_COLORS[district % VAN_COLORS.size()]
-	elif kind == "wedge":
-		color = WEDGE_COLORS[(pick / ORDER.size() + district) % WEDGE_COLORS.size()]
-	elif kind == "sedan":
-		color = CAR_COLORS[(number * 5 + district) % CAR_COLORS.size()]
-	# Cars in one lane keep one speed, so they never drive through each other. The steps
-	# spread them out however few of them show.
-	var lane := number % LANES.size()
-	var start := fposmod(number * 0.381966 + district * 0.17, 1.0)
-	var custom := Color(start, 7.0 + 2.5 * lane, LANES[lane], 0)
-	for list: MultiMesh in [_cars[kind], _under]:
-		var at := list.visible_instance_count
-		list.set_instance_transform(at, Transform3D(Basis(), CityLayout.middle(district)))
-		list.set_instance_color(at, color)
-		list.set_instance_custom_data(at, custom)
-		list.visible_instance_count = at + 1
-
-
-func _add_shown(cars: MultiMesh, mesh: ArrayMesh, material: ShaderMaterial) -> void:
-	cars.transform_format = MultiMesh.TRANSFORM_3D
-	cars.use_colors = true
-	cars.use_custom_data = true
-	cars.mesh = mesh
-	cars.instance_count = MOST_CARS * Rules.DISTRICTS
-	cars.visible_instance_count = 0
+## Many copies of one model, which all_at then places.
+func add_many(mesh: Mesh, material: ShaderMaterial, most: int) -> MultiMesh:
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.use_colors = true
+	many.mesh = mesh
+	many.instance_count = most
+	many.visible_instance_count = 0
 	var shown := MultiMeshInstance3D.new()
-	shown.multimesh = cars
+	shown.multimesh = many
 	shown.material_override = material
 	shown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	shown.custom_aabb = AABB(Vector3(-180, 0, -180), Vector3(360, 5, 360))
+	shown.custom_aabb = REACH
 	add_child(shown)
+	return many
+
+
+static func put(many: MultiMesh, at: Transform3D, color := Color.WHITE) -> void:
+	var i := many.visible_instance_count
+	many.set_instance_transform(i, at)
+	many.set_instance_color(i, color)
+	many.visible_instance_count = i + 1
+
+
+func _draw() -> void:
+	for many: MultiMesh in _cars.values() + [_under, _under_trucks]:
+		many.visible_instance_count = 0
+	var flashing := 0
+	for car in flow.sim.cars:
+		var spot := flow.sim.spot(car)
+		var color := car.color
+		# The shader shows brake lights when the alpha is 2.
+		color.a = 2.0 if car.braking else 1.0
+		put(_cars[car.kind], spot, color)
+		put(_under_trucks if car.kind == "truck" else _under, spot)
+		if car.is_urgent and car.kind != "wedge" and flashing < SIRENS:
+			_sirens[flashing].position = spot.origin + Vector3.UP * 1.8
+			flashing += 1
+	for i in SIRENS:
+		_sirens[i].visible = i < flashing
+	var at := 0
+	for crossing in flow.sim.crossings.size():
+		for way in 4:
+			var is_green := flow.sim.is_green(crossing, way)
+			_lights.set_instance_color(at, GO if is_green else WAIT)
+			at += 1
+
+
+func _show_garages() -> void:
+	var net := flow.sim.net
+	_garages.visible_instance_count = 0
+	for district in Rules.DISTRICTS:
+		if not flow.is_settled(district):
+			continue
+		for side in 4:
+			var road := net.roads[net.beside(district, side)]
+			var out := RoadNetwork.FORWARD[(side + 3) % 4]
+			var turned := Basis(Vector3.UP, atan2(out.x, out.z))
+			put(_garages, Transform3D(turned, road.at(RoadNetwork.LONG / 2, 30.5)), CONCRETE)
+
+
+func _add_lights() -> void:
+	var net := flow.sim.net
+	_lights = add_many(Vehicles.signal_mast(), _paint, flow.sim.crossings.size() * 4)
+	for crossing in flow.sim.crossings.size():
+		for way in 4:
+			var road := net.roads[net.arriving(crossing, way)]
+			var ahead := RoadNetwork.FORWARD[way]
+			var turned := Basis(Vector3.UP, atan2(ahead.x, ahead.z))
+			put(_lights, Transform3D(turned, road.at(road.long - 5.0, MAST_AT)), WAIT)

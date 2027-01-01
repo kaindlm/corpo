@@ -13,44 +13,17 @@ const GLOW := 4.0
 const GLASS := 5.0
 const METAL := 6.0
 const LEAF := 7.0
+const RED_BEACON := 8.0
+const BLUE_BEACON := 9.0
 
-## With circles on, each car drives round the square whose half side is in INSTANCE_CUSTOM.z,
-## so moving them costs the processor nothing. INSTANCE_CUSTOM.x is where it starts, y its speed.
-const MOTION := "
-uniform float circles = 0.0;
-vec3 on_the_road(vec3 vertex, vec4 custom, inout vec3 normal) {
-	float side = custom.z * 2.0;
-	float far = mod(custom.x * side * 4.0 + clock * custom.y, side * 4.0);
-	float leg = floor(far / side);
-	float along = far - leg * side - side * 0.5;
-	// Clockwise from above, so that the curb is on the right.
-	float turn = -leg * 1.5707963;
-	vec2 ahead = vec2(cos(turn), -sin(turn));
-	vec2 right = vec2(-ahead.y, ahead.x);
-	// The model faces +Z with its left side at +X.
-	vec2 spot = ahead * (along + vertex.z) + right * (-vertex.x - side * 0.5);
-	vec2 flat_normal = ahead * normal.z - right * normal.x;
-	normal = vec3(flat_normal.x, normal.y, flat_normal.y);
-	return vec3(spot.x, vertex.y, spot.y);
-}
-"
-const SHADER := (
-	"
+const SHADER := "
 shader_type spatial;
 render_mode unshaded;
 #include_shared
-"
-	+ MOTION
-	+ "
 varying vec3 place;
 varying vec3 color;
 void vertex() {
-	vec3 normal = NORMAL;
-	if (circles > 0.5) {
-		VERTEX = on_the_road(VERTEX, INSTANCE_CUSTOM, normal);
-	} else {
-		normal = normalize(mat3(MODEL_MATRIX) * normal);
-	}
+	vec3 normal = normalize(mat3(MODEL_MATRIX) * NORMAL);
 	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float part = UV.x;
 	float light = 0.25 + 0.6 * max(normal.y, 0.0) + 0.42 * max(normal.x, 0.0);
@@ -60,34 +33,29 @@ void vertex() {
 	color = COLOR.rgb * light + vec3(0.10, 0.11, 0.12) * shine;
 	color = part > 0.5 ? vec3(0.035, 0.037, 0.042) * light : color;
 	color = part > 1.5 ? vec3(1.6, 1.4, 1.05) : color;
-	color = part > 2.5 ? vec3(1.1, 0.05, 0.03) : color;
+	color = part > 2.5 ? vec3(0.9, 0.04, 0.025) * (COLOR.a > 1.5 ? 2.2 : 1.0) : color;
 	color = part > 3.5 ? COLOR.rgb * 1.7 : color;
 	color = part > 4.5 ? vec3(0.03, 0.045, 0.055) + vec3(0.14, 0.19, 0.22) * shine : color;
 	color = part > 5.5 ? vec3(0.34, 0.34, 0.33) * light : color;
 	color = part > 6.5 ? vec3(0.13, 0.22, 0.08) * light : color;
+	/* Red and blue beacons take turns. */
+	float beat = fract(clock * 1.6 + place.x * 0.01);
+	color = part > 7.5 ? vec3(2.6, 0.06, 0.05) * (beat < 0.5 ? 1.0 : 0.12) : color;
+	color = part > 8.5 ? vec3(0.08, 0.3, 2.8) * (beat < 0.5 ? 0.12 : 1.0) : color;
 }
 void fragment() {
 	float away = smoothstep(clear_radius, clear_radius + 24.0, length(place.xz - vec2(24.0)));
 	ALBEDO = mix(color * 0.45, SMOG, smog_at(place) * mix(0.6, 1.0, away));
 }
 "
-)
 ## The shade under a vehicle and the beam in front of it, both flat on the road. UV runs across
 ## each of them, and UV2.x is 1 for the beam.
-const ON_ROAD := (
-	"
+const ON_ROAD := "
 shader_type spatial;
 render_mode unshaded, blend_premul_alpha, depth_draw_never, shadows_disabled;
 #include_shared
-"
-	+ MOTION
-	+ "
 varying float beam;
 void vertex() {
-	vec3 normal = NORMAL;
-	if (circles > 0.5) {
-		VERTEX = on_the_road(VERTEX, INSTANCE_CUSTOM, normal);
-	}
 	beam = UV2.x;
 }
 void fragment() {
@@ -98,7 +66,6 @@ void fragment() {
 	ALPHA = shade * (1.0 - beam);
 }
 "
-)
 
 const CAR := 4.5
 const TRUCK := 11.4
@@ -169,6 +136,85 @@ static func van() -> ArrayMesh:
 	add_box(tool, Vector3(1.0, 0.4, 1.1), Vector3(0.2, 2.58, -1.2), DARK)
 	add_box(tool, Vector3(0.7, 0.3, 0.7), Vector3(-0.3, 2.53, 0.2), METAL)
 	add_box(tool, Vector3(0.05, 1.5, 0.05), Vector3(0, 1.3, -2.47), DARK)
+	return _finish(tool)
+
+
+## White with dark ends, and a bar of beacons on the roof.
+static func police() -> ArrayMesh:
+	var tool := _start()
+	_add_sedan(tool)
+	add_box(tool, Vector3(1.5, 0.05, 1.0), Vector3(0, 0.86, 1.62), DARK)
+	add_box(tool, Vector3(1.5, 0.05, 0.42), Vector3(0, 0.99, -1.98), DARK)
+	for side: float in [-1.0, 1.0]:
+		add_box(tool, Vector3(0.03, 0.14, 3.6), Vector3(side * 0.97, 0.72, 0), GLOW)
+	_add_beacons(tool, Vector3(0, 1.57, -0.25))
+	return _finish(tool)
+
+
+static func ambulance() -> ArrayMesh:
+	var tool := _start()
+	var outline: Array[Vector2] = [
+		Vector2(-2.5, 0.35),
+		Vector2(2.5, 0.35),
+		Vector2(2.55, 1.0),
+		Vector2(1.9, 1.3),
+		Vector2(1.5, 2.1),
+		Vector2(1.1, 2.6),
+		Vector2(-2.5, 2.6),
+	]
+	_add_body(tool, outline, 1.02, 0.03)
+	_add_screen(tool, Vector2(1.88, 1.34), Vector2(1.53, 2.04), 1.0)
+	_add_side_windows(tool, [[Vector2(0.75, 1.35), Vector2(1.7, 1.35), 2.0]], 1.0)
+	_add_wheels(tool, 1.6, 0.4, 0.94)
+	_add_lights(tool, 2.55, 0.8)
+	_add_bumpers(tool, 2.55)
+	# A cross on the roof, for those who look down on it.
+	add_box(tool, Vector3(0.36, 0.06, 1.5), Vector3(0, 2.62, -1.0), TAIL)
+	add_box(tool, Vector3(1.3, 0.06, 0.4), Vector3(0, 2.62, -1.0), TAIL)
+	for side: float in [-1.0, 1.0]:
+		add_box(tool, Vector3(0.05, 0.28, 4.4), Vector3(side * 1.03, 1.05, -0.2), TAIL)
+	_add_beacons(tool, Vector3(0, 2.68, 0.75))
+	return _finish(tool)
+
+
+static func _add_beacons(tool: SurfaceTool, at: Vector3) -> void:
+	add_box(tool, Vector3(0.66, 0.2, 0.36), at + Vector3.LEFT * 0.36, RED_BEACON)
+	add_box(tool, Vector3(0.66, 0.2, 0.36), at + Vector3.RIGHT * 0.36, BLUE_BEACON)
+
+
+## The way down to the parking under a district. It fills its side street and opens along +Z:
+## cars come out on its left and drive in on its right, as seen from the avenue.
+static func garage() -> ArrayMesh:
+	var tool := _start()
+	const DEEP := 13.0
+	const HIGH := 4.7
+	add_box(tool, Vector3(12.4, 0.5, DEEP), Vector3(0, HIGH, 0), PAINT)
+	add_box(tool, Vector3(12.4, HIGH, 0.4), Vector3(0, HIGH / 2, -DEEP / 2 + 0.2), DARK)
+	for x: float in [-6.0, 0.0, 6.0]:
+		add_box(tool, Vector3(0.5, HIGH, DEEP), Vector3(x, HIGH / 2, 0), PAINT)
+	add_box(tool, Vector3(11.4, 0.06, DEEP - 0.4), Vector3(0, 0.06, 0), DARK)
+	# What can be seen from above: a garden with a skylight, and the lamps over both lanes.
+	for side: float in [-1.0, 1.0]:
+		add_box(tool, Vector3(4.6, 0.6, DEEP - 3.2), Vector3(side * 3.2, HIGH + 0.5, -0.9), LEAF)
+		add_box(tool, Vector3(3.6, 0.16, 0.3), Vector3(side * 3.0, HIGH - 0.4, DEEP / 2), LAMP)
+	add_box(tool, Vector3(0.9, 0.2, DEEP - 4.0), Vector3(0, HIGH + 0.35, -0.9), LAMP)
+	add_box(tool, Vector3(12.4, 1.1, 0.3), Vector3(0, HIGH + 0.3, DEEP / 2 + 0.1), DARK)
+	for i in 3:
+		var at := Vector3(-3.0 + (i - 1) * 1.1, HIGH + 0.3, DEEP / 2 + 0.28)
+		add_box(tool, Vector3(0.7, 0.4, 0.06), at, GLOW)
+	return _finish(tool)
+
+
+## A mast at the curb with its light over the lanes. The light takes the color of the instance.
+## Cars come from behind it, and the curb is on their right.
+static func signal_mast() -> ArrayMesh:
+	var tool := _start()
+	add_box(tool, Vector3(0.24, 6.0, 0.24), Vector3(0, 3.0, 0), METAL)
+	add_box(tool, Vector3(8.4, 0.18, 0.18), Vector3(4.2, 6.0, 0), METAL)
+	for x: float in [4.0, 8.0]:
+		add_box(tool, Vector3(0.62, 1.3, 0.5), Vector3(x, 5.9, 0), DARK)
+		add_box(tool, Vector3(0.46, 0.5, 0.62), Vector3(x, 6.1, 0), GLOW)
+		add_box(tool, Vector3(0.5, 0.12, 0.5), Vector3(x, 6.6, 0), GLOW)
 	return _finish(tool)
 
 

@@ -51,48 +51,42 @@ func test_a_main_building_grows_with_its_district() -> void:
 	assert_true(view.homes[DistrictView.FRONT].visible)
 
 
-func test_the_middle_of_every_district_belongs_to_it_and_avenues_run_between() -> void:
+func test_the_middle_of_every_district_belongs_to_it() -> void:
 	for i in Rules.DISTRICTS:
 		assert_eq(CityLayout.district_at(CityLayout.middle(i)), i)
-	for path_end in range(1, Rules.DISTRICTS):
-		var path := CityLayout.route(0, path_end, StreetTraffic.TRUCK_LANE)
-		for i in path.size() - 1:
-			var step := path[i + 1] - path[i]
-			assert_true(is_zero_approx(step.x) or is_zero_approx(step.z), "trucks follow streets")
 
 
 func test_more_income_brings_more_cars_and_a_strike_empties_the_street() -> void:
 	var state := _empty_state()
-	assert_eq(StreetTraffic.cars_for(state, state.districts[4]), StreetTraffic.FEWEST_CARS)
+	assert_eq(TrafficFlow.cars_for(state, state.districts[4]), TrafficFlow.FEWEST_CARS)
 	var district := _give(state, 4, "media")
-	var few := StreetTraffic.cars_for(state, district)
+	var few := TrafficFlow.cars_for(state, district)
 	district.level = 3
-	assert_gt(StreetTraffic.cars_for(state, district), few)
-	assert_lte(StreetTraffic.cars_for(state, district), StreetTraffic.MOST_CARS)
+	assert_gt(TrafficFlow.cars_for(state, district), few)
+	assert_lte(TrafficFlow.cars_for(state, district), TrafficFlow.MOST_CARS)
 	district.anger = Rules.STRIKE
-	assert_eq(StreetTraffic.cars_for(state, district), StreetTraffic.FEWEST_CARS)
+	assert_eq(TrafficFlow.cars_for(state, district), TrafficFlow.FEWEST_CARS)
 
 
 func test_trucks_run_from_a_working_factory_to_its_corps_other_districts() -> void:
 	var state := _empty_state()
-	var street := StreetTraffic.new()
-	add_child_autofree(street)
+	var flow := TrafficFlow.new(Rules.COLUMNS)
 	var factory := _give(state, 0, "factory")
-	street.show_state(state)
-	assert_eq(street.trucks(), 0, "there is nowhere to go")
+	flow.show_state(state, true)
+	assert_eq(flow.orders().size(), 0, "there is nowhere to go")
 	_give(state, 8, "clinic", 1)
-	street.show_state(state)
-	assert_eq(street.trucks(), 0, "the rival gets none")
+	flow.show_state(state, true)
+	assert_eq(flow.orders().size(), 0, "the rival gets none")
 	_give(state, 2, "clinic")
-	street.show_state(state)
-	var some := street.trucks()
-	assert_gt(some, 0)
+	flow.show_state(state, true)
+	assert_eq(flow.orders(), [Vector2i(0, 2)] as Array[Vector2i])
+	assert_eq(flow.sim.cars.filter(func(car: TrafficCar) -> bool: return car.order >= 0).size(), 1)
 	factory.level = 3
-	street.show_state(state)
-	assert_gt(street.trucks(), some)
+	flow.show_state(state, false)
+	assert_eq(flow.orders().size(), 3)
 	factory.anger = Rules.STRIKE
-	street.show_state(state)
-	assert_eq(street.trucks(), 0)
+	flow.show_state(state, false)
+	assert_eq(flow.orders().size(), 0)
 
 
 func test_clinics_send_couriers_and_security_sends_patrols() -> void:
@@ -149,23 +143,75 @@ func test_factories_smoke_over_their_neighbors_until_a_strike() -> void:
 	assert_eq(smoke.puffs(), 0)
 
 
-func test_every_car_around_a_district_is_drawn_near_and_far() -> void:
+func test_every_car_is_drawn_near_and_far() -> void:
 	var state := _empty_state()
 	_give(state, 4, "media", 0, 3)
 	var street := StreetTraffic.new()
 	add_child_autofree(street)
 	street.show_state(state)
-	var wanted := 0
-	for district in state.districts:
-		wanted += StreetTraffic.cars_for(state, district)
 	for far: bool in [false, true]:
 		street.show_far(far)
 		var shown := 0
 		for kind: String in street._cars:
 			shown += street._cars[kind].visible_instance_count
-			assert_gt(street._cars[kind].visible_instance_count, 0, kind)
-		assert_eq(shown, wanted)
-		assert_eq(street.cars(), wanted, "each one has its shade and lights")
+		assert_gt(shown, 0)
+		assert_eq(shown, street.cars())
+
+
+func test_protests_close_a_street_and_strikes_close_two() -> void:
+	_start()
+	var state := _empty_state()
+	var city := _main.city
+	var net := city._street.flow.sim.net
+	var district := _give(state, 4, "media")
+	city.show_state(state)
+	assert_eq(city._gatherings.count(true), 0)
+	district.anger = Rules.PROTEST
+	city.show_state(state)
+	assert_eq(city._gatherings.count(true), 1)
+	assert_true(net.roads[net.beside(4, StreetCrowds.SIDES[0])].closed)
+	assert_false(net.roads[net.beside(4, StreetCrowds.SIDES[1])].closed)
+	district.anger = Rules.STRIKE
+	city.show_state(state)
+	assert_eq(city._gatherings.count(true), 2)
+	district.anger = StreetCrowds.CALM + 1
+	city.show_state(state)
+	assert_eq(city._gatherings.count(true), 0)
+	# They need a moment to go home before the cars come back.
+	for i in 12:
+		city._gatherings._process(1.0)
+	assert_false(net.roads[net.beside(4, StreetCrowds.SIDES[0])].closed)
+
+
+func test_protesters_wait_until_the_cars_have_left() -> void:
+	_start()
+	var state := _empty_state()
+	var city := _main.city
+	var district := _give(state, 4, "media", 0, 3)
+	district.anger = StreetCrowds.CALM + 1
+	city.show_state(state)
+	var flow := city._street.flow
+	var road := flow.sim.net.beside(4, StreetCrowds.SIDES[0])
+	var car := TrafficCar.new("van", Color.WHITE, 9.0)
+	car.goal = flow.sim.net.ways_out()[0]
+	flow.sim.clear()
+	assert_true(flow.sim.place(car, road, 1, 20.0))
+	district.anger = Rules.PROTEST
+	city.show_state(state)
+	city._gatherings._process(1.0)
+	assert_eq(city._gatherings._gatherings[0].arrived, 0.0)
+	flow.sim.clear()
+	city._gatherings._process(1.0)
+	assert_gt(city._gatherings._gatherings[0].arrived, 0.0)
+
+
+func test_calm_people_hold_a_market() -> void:
+	var district := District.new()
+	district.industry = "housing"
+	district.anger = StreetCrowds.CALM
+	assert_true(StreetCrowds.has_market(district))
+	district.anger = StreetCrowds.CALM + 1
+	assert_false(StreetCrowds.has_market(district))
 
 
 func test_cars_up_close_have_more_detail_than_from_afar() -> void:
@@ -189,5 +235,5 @@ func test_medians_leave_room_for_the_trucks() -> void:
 	add_child_autofree(medians)
 	assert_gt(medians.multimesh.instance_count, 0)
 	var truck := Vehicles.truck().get_aabb().size.x / 2
-	var lane := CityLayout.AVENUE - StreetTraffic.TRUCK_LANE
+	var lane: float = RoadNetwork.LANES[0]
 	assert_gt(lane - truck, Medians.WIDE / 2)

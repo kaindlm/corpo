@@ -34,6 +34,8 @@ var _around: Array[BlockView] = []
 var _surfaces: CitySurfaces
 var _crowd := StreetLife.new()
 var _street := StreetTraffic.new()
+var _gatherings: StreetCrowds
+var _shown: GameState
 var _air: AirTraffic
 var _smoke := Smoke.new()
 var _mirror_view := SubViewport.new()
@@ -113,7 +115,10 @@ func _notification(what: int) -> void:
 func show_state(state: GameState) -> void:
 	for i in _districts.size():
 		_districts[i].show_district(state, state.districts[i])
-	_street.show_state(state)
+	var is_new := state != _shown
+	_shown = state
+	_gatherings.show_state(state, is_new)
+	_street.show_state(state, is_new)
 	_air.show_state(state)
 	_smoke.show_state(state)
 
@@ -243,6 +248,8 @@ func _add_traffic() -> void:
 	for material in _street.materials + _air.materials + _smoke.materials:
 		_surfaces.adopt(material)
 	add_child(_street)
+	_gatherings = StreetCrowds.new(_street.flow, _surfaces)
+	add_child(_gatherings)
 	add_child(_air)
 	add_child(_smoke)
 
@@ -264,7 +271,7 @@ func _add_blocks_around() -> void:
 func _add_block_around(at: Vector3, kind: Array) -> void:
 	var block := BlockView.new(_surfaces, false)
 	block.position = at
-	block.show_look(kind[0], kind[1])
+	block.show_look(kind[0], kind[1], "", _around.size())
 	block.set_lit(AROUND_LIGHT)
 	_around.append(block)
 	add_child(block)

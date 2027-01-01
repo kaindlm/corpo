@@ -5,7 +5,10 @@ extends RefCounted
 const Shaders := preload("gritty_shaders.gd")
 const Road := preload("road_shader.gd")
 const TEXTURES := "res://assets/city/textures/%s_%s.jpg"
-const ADS := "res://assets/city/ads/%s_ads.jpg"
+const ADS := "res://assets/city/ads/%s_%d.jpg"
+## How many images of ads each income level and each corp has.
+const AD_PAGES := 3
+const CORP_AD_PAGES := 2
 const BUILDING_ADS := "res://assets/city/buildings/%s_ads.jpg"
 const CORP_ADS := {"lagoon": "lagoon", "bridge": "ninth_bridge"}
 const SCROLL_SECONDS := 16.0
@@ -28,14 +31,14 @@ func _init(mirror: Texture2D) -> void:
 
 
 ## The materials for each part of a mesh. Signs show the ads of whoever is given: a corp or the
-## company in a main building. Otherwise they show those of the area.
-func dress(mesh: ArrayMesh, level: String, corp := "") -> Array[ShaderMaterial]:
+## company in a main building. Otherwise they show those of the area. page picks which ones.
+func dress(mesh: ArrayMesh, level: String, corp := "", page := 0) -> Array[ShaderMaterial]:
 	var list: Array[ShaderMaterial] = []
 	for i in mesh.get_surface_count():
 		var kind := mesh.surface_get_name(i)
-		var id := "%s %s %s" % [kind, level, corp if kind == "sign" else ""]
+		var id := "%s %s %s" % [kind, level, "%s %d" % [corp, page] if kind == "sign" else ""]
 		if id not in _made:
-			_made[id] = _make(kind, level, corp)
+			_made[id] = _make(kind, level, corp, page)
 			adopt(_made[id])
 		list.append(_made[id])
 	return list
@@ -75,6 +78,11 @@ static func is_ready() -> bool:
 	return _noise.get_image() != null and _pools.get_image() != null
 
 
+## The image with the ads of a level or a corp, by the name it has in CORP_ADS.
+static func ads_path(which: String, page: int) -> String:
+	return ADS % [which, page % (CORP_AD_PAGES if which in CORP_ADS.values() else AD_PAGES)]
+
+
 static func make_noise(frequency: float, octaves: int, gain: float, number: int) -> Texture2D:
 	var texture := NoiseTexture2D.new()
 	texture.seamless = true
@@ -88,7 +96,7 @@ static func make_noise(frequency: float, octaves: int, gain: float, number: int)
 	return texture
 
 
-func _make(kind: String, level: String, corp: String) -> ShaderMaterial:
+func _make(kind: String, level: String, corp: String, page: int) -> ShaderMaterial:
 	var code := Shaders.code_for(kind)
 	var material := Shaders.make(code)
 	if code in [Shaders.SURFACE, Shaders.STREET]:
@@ -105,7 +113,9 @@ func _make(kind: String, level: String, corp: String) -> ShaderMaterial:
 		material.set_shader_parameter("own_block_only", 1.0)
 		material.set_shader_parameter("puddles", PUDDLES)
 	if code == Shaders.SIGN:
-		var ads: String = ADS % CORP_ADS.get(corp, level)
+		var ads := ads_path(level, page)
+		if corp in CORP_ADS:
+			ads = ads_path(CORP_ADS[corp], page)
 		if corp in MainBuilding.MODELS.values():
 			ads = BUILDING_ADS % corp
 		material.set_shader_parameter("ads", load(ads))
