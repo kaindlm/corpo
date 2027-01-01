@@ -82,28 +82,36 @@ func test_services_open_with_the_level() -> void:
 	assert_true(Actions.set_tier(_player(), district, 3))
 
 
+func _finish(district: District) -> void:
+	while district.building:
+		Works.advance(_state)
+
+
 func test_the_first_upgrade_picks_a_branch_for_good() -> void:
 	var district := _own(4, "media")
 	_player().cash = 1000
-	_player().materials = 100
+	_player().influence = 100
 	assert_false(Actions.upgrade(_state, _player(), district), "no branch")
 	assert_false(Actions.upgrade(_state, _player(), district, "grid"), "another industry's branch")
 	assert_eq(_player().cash, 1000)
 	assert_true(Actions.upgrade(_state, _player(), district, "news"))
+	_finish(district)
 	assert_eq(district.branch, "news")
 	assert_true(Actions.upgrade(_state, _player(), district, "ads"))
+	_finish(district)
 	assert_eq(district.branch, "news")
 
 
 func test_the_last_level_needs_its_project() -> void:
 	var district := _own(4, "media", "news", 3)
 	_player().cash = 1000
-	_player().materials = 100
+	_player().influence = 100
 	assert_false(Actions.upgrade(_state, _player(), district))
 	_player().techs.append("combat")
 	assert_false(Actions.upgrade(_state, _player(), district), "the project of another branch")
 	_player().techs.append("sedatives")
 	assert_true(Actions.upgrade(_state, _player(), district))
+	_finish(district)
 	assert_eq(district.level, Rules.MAX_LEVEL)
 
 
@@ -115,6 +123,7 @@ func test_a_district_keeps_its_branch_when_it_changes_hands() -> void:
 
 
 func test_research_follows_the_tree() -> void:
+	_player().cash = 1000
 	assert_false(Actions.research(_player(), "scabs"))
 	assert_false(Actions.research(_player(), "tenants"), "another corp's own project")
 	_player().techs.append("concrete")
@@ -126,7 +135,7 @@ func test_research_follows_the_tree() -> void:
 
 func test_stealing_skips_the_steps_before() -> void:
 	_state.rival().techs.append("infantry")
-	assert_eq(Actions.stealable(_state, _player()), ["infantry"] as Array[String])
+	assert_eq(Schemes.stealable(_state, _player()), ["infantry"] as Array[String])
 
 
 func test_branches_that_raise_income() -> void:
@@ -227,7 +236,8 @@ func test_labs() -> void:
 	_player().science = 100
 	Actions.research(_player(), "concrete")
 	var cash := _player().cash
-	TurnRunner._finish_research(_state)
+	while _player().researching:
+		Works.advance(_state)
 	assert_eq(_player().cash, cash + 30)
 
 
@@ -351,11 +361,11 @@ func test_agents_and_listening_walls() -> void:
 	_player().techs.append("walls")
 	assert_almost_eq(Economy.steal_odds(_state, _player()), steal + 0.3, 0.001)
 	_player().cash = 1000
-	assert_ne(Actions.stir(_state, _player(), theirs), "")
-	assert_eq(Actions.stir(_state, _player(), theirs), "")
+	assert_ne(Schemes.stir(_state, _player(), theirs), "")
+	assert_eq(Schemes.stir(_state, _player(), theirs), "")
 	station.level = 4
-	assert_ne(Actions.stir(_state, _player(), theirs), "", "a second scheme")
-	assert_eq(Actions.stir(_state, _player(), theirs), "")
+	assert_ne(Schemes.stir(_state, _player(), theirs), "", "a second scheme")
+	assert_eq(Schemes.stir(_state, _player(), theirs), "")
 
 
 func test_projects_that_raise_income() -> void:

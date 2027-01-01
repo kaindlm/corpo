@@ -17,8 +17,9 @@
 | 2026-12-28 | The companies, ad lines and skins in `docs/world.md` | Matt approved Claude's draft; the names still need a trademark check before release |
 | 2026-12-28 | No live shadows in the full city view (Claude's recommendation) | On Matt's phone, nine blocks ran at 48 frames a second with them and 78 without |
 | 2026-12-28 | The advisor is a hologram that only says what the player is short of | Matt's choice, instead of advice on strategy |
-| 2026-12-29 | The advisor is filmed to picture sheets instead of drawn live (Claude's choice) | A phone only has to show pictures; changing a line means running `art/advisor` again |
 | 2026-12-29 | The game lowers the city's detail by itself when a phone is too slow (Claude's choice) | The full city hasn't been measured on a phone, and slower phones than Matt's need it |
 | 2026-12-29 | The advisor also walks a new player through the first game | Matt missed the election and where to hire mercs. It shows what exists and where to tap, and still gives no advice on strategy |
 | 2026-12-29 | The advisor is a realistic hologram woman, animated from one picture (`art/advisor/face.png`) instead of a 3D model | Matt made the picture with ChatGPT and approved the animation; five drawn or 3D faces didn't work. OpenAI's terms give Matt the output. She looks close to Microsoft's Cortana, so her hair and suit should change before a public release |
 | 2026-12-29 | Each kind of district has three branches, and the pick at level 2 is for good | Matt chose three over two, with Rome: Total War as the example. What the branches do is Claude's design |
+| 2027-01-01 | The advisor speaks with the Kokoro 82M voice (Apache 2.0), recorded ahead by `art/advisor/speak.py` | Matt agreed to try a free computer voice. Recording it means the model stays out of the app |
+| 2027-01-01 | A shader bends one picture of the advisor while the game runs, instead of playing filmed sheets (Claude's choice) | Her lips follow the voice, a new line only needs a small sound file, and 13 MB of pictures are gone |

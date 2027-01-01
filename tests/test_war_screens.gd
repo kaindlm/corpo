@@ -13,9 +13,14 @@ func test_hire_a_team_and_fight_a_war() -> void:
 	assert_string_contains(_fact("Fight for it").note, "need a merc team")
 	_main.open_mercs()
 	_press("Hire a team")
+	assert_not_null(_fact("Training"))
+	Works.advance(state)
+	state.player().materials = 50
+	_main.refresh()
+	_main.open_mercs()
 	_press("Raid")
 	_press("Train")
-	assert_eq(state.player().team_level, 2)
+	assert_eq(state.player().training_left, Rules.TRAIN_TIME)
 	assert_eq(state.player().plan, "raid")
 	_main.open_district(0)
 	_take("Fight for it")
@@ -39,15 +44,14 @@ func test_every_fact_in_a_war_has_something_to_say() -> void:
 		assert_lte(fact.get_global_rect().end.x, _main._ui.size.x, fact.title)
 
 
-func test_a_war_alert_opens_the_mercs() -> void:
+func test_war_news_opens_the_mercs() -> void:
 	_start()
 	_main.state.war = {
 		"attacker": GameState.RIVAL, "aim": "district", "target": 8, "score": 0.0, "turns": 0
 	}
-	_main.state.alerts = [Alerts.war_declared(_main.state)]
-	_main.open_next_alert()
-	assert_string_contains(_main.state.alerts[0].text, _main.state.districts[8].title())
-	_press("Open mercs")
+	var line := Recap.war_declared(_main.state)
+	assert_string_contains(line.result, _main.state.districts[8].title())
+	_main._follow(line.goto)
 	assert_not_null(_fact("War score"))
 
 

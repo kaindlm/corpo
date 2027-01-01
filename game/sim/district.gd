@@ -13,6 +13,8 @@ const FIELDS: Array[String] = [
 	"tier",
 	"anger",
 	"campaigned",
+	"building",
+	"opening",
 	"income_level",
 	"drift",
 	"population",
@@ -32,6 +34,10 @@ var next_branch := ""
 var tier := 0
 var anger := Rules.START_ANGER
 var campaigned := false
+## Quarters until an upgrade or a new building is done, or 0. See Works.
+var building := 0
+## Whether that is a new building, which earns and makes nothing yet.
+var opening := false
 ## An index into Rules.INCOME_LEVELS, from slums to high.
 var income_level := 0
 ## Points toward the next income level, up or down.
@@ -40,6 +46,13 @@ var population := Rules.START_POPULATION
 ## The corp this district threw out, and the turn when it will talk to them again.
 var grudge_against := NOBODY
 var grudge_until := 0
+## Who runs it for its owner, or null while it is independent.
+var leader: Leader
+
+
+## What the leader's skills give of one thing. See Skills.
+func skill(what: String) -> float:
+	return leader.sum(what) if leader else 0.0
 
 
 func title() -> String:
@@ -48,6 +61,11 @@ func title() -> String:
 
 func is_vacant() -> bool:
 	return industry.is_empty()
+
+
+## Whether it has this industry and is open for business.
+func runs(kind: String) -> bool:
+	return industry == kind and not opening
 
 
 func tier_name(which := tier) -> String:
@@ -72,6 +90,11 @@ func has_top(which: String) -> bool:
 	return branch == which and level >= Rules.MAX_LEVEL
 
 
+## Some districts never strike. See Trees.
+func is_on_strike() -> bool:
+	return anger >= Rules.STRIKE and not has_top("robots")
+
+
 ## The harshest tier its level allows.
 func harshest_tier() -> int:
 	var best := 0
@@ -89,6 +112,10 @@ func upgrade() -> void:
 	income_level = mini(income_level + 1, Rules.INCOME_LEVELS.size() - 1)
 
 
+func appoint_leader() -> void:
+	leader = Leader.appoint("leader", index * 2 + owner)
+
+
 func add_anger(amount: int) -> void:
 	anger = clampi(anger + amount, 0, Rules.REVOLT)
 
@@ -97,6 +124,7 @@ func to_data() -> Dictionary:
 	var data := {}
 	for field in FIELDS:
 		data[field] = get(field)
+	data.leader = leader.to_data() if leader else {}
 	return data
 
 
@@ -104,4 +132,5 @@ static func from_data(data: Dictionary) -> District:
 	var district := District.new()
 	for field in FIELDS:
 		district.set(field, data[field])
+	district.leader = Leader.from_data(data.leader)
 	return district

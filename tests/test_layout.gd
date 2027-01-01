@@ -84,7 +84,7 @@ func test_results_bring_every_district_into_view() -> void:
 	# Without a window the screen is square, which no phone is.
 	var window := get_tree().root
 	var before := window.size
-	window.size = Vector2i(1280, 720)
+	window.size = Vector2i(1560, 720)
 	_start()
 	for index: int in [0, 2, 6]:
 		_main.state.districts[index].owner = GameState.PLAYER
@@ -95,7 +95,8 @@ func test_results_bring_every_district_into_view() -> void:
 	_main.open_next_alert()
 	await wait_seconds(CityView.LOOK_TIME + 0.4)
 	var free := _main._hud.free_area()
-	free.end.y = _main._strip.position.y
+	free.size.x = free.end.x - _main._recap.get_rect().end.x
+	free.position.x = _main._recap.get_rect().end.x
 	free = free.grow(2 - MapLabel.RING)
 	for index: int in [0, 2, 6, 8]:
 		assert_true(free.has_point(_main.city.middle(index)), str(index))

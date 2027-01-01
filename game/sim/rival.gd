@@ -3,6 +3,8 @@ extends RefCounted
 ## Plays one turn for a computer corp, using the same Actions as the player.
 
 const RESERVE := 12
+## Cash it keeps when it buys the science that is missing for a project.
+const RUSH_RESERVE := 60
 const SAFE_ANGER := 48
 ## How often it schemes. Raising this is the simplest way to make a harder rival.
 const SCHEME_CHANCE := 0.5
@@ -10,6 +12,8 @@ const SCHEME_CHANCE := 0.5
 const LONGEST_PAYBACK := 9.0
 ## What it thinks a unit of science, materials or influence is worth, in millions of dollars.
 const UNIT_VALUE := 2.0
+const POWER_VALUE := 4.0
+const SPARE_POWER := 3
 ## It won't send agents into a district with worse odds than this.
 const WORST_ODDS := 0.3
 ## How often it starts a war when it can and its team is at least as good as the other one.
@@ -23,11 +27,11 @@ const FIRST_TEAM_TURN := 4
 const TURNS_PER_TEAM_LEVEL := 7
 
 
-## Returns what the other corps would notice, as sentences.
+## Returns what the other corps would notice, as lines of the Recap. "kind" names the move.
 static func play(
 	state: GameState, corp: Corp, scheme_chance := SCHEME_CHANCE, war_chance := WAR_CHANCE
-) -> Array[String]:
-	var moves: Array[String] = []
+) -> Array[Dictionary]:
+	var moves: Array[Dictionary] = []
 	_calm(corp, state)
 	_consider_war(state, corp, war_chance)
 	if state.rng.randf() < scheme_chance:
@@ -35,6 +39,7 @@ static func play(
 			_scheme(state, corp, moves)
 	_invest(state, corp, moves)
 	_run_team(state, corp, moves)
+	_learn(state, corp)
 	_research(state, corp, moves)
 	if state.turn in Rules.ELECTION_TURNS:
 		Elections.pledge(state, corp, state.rng.randi_range(50, 100))
@@ -58,7 +63,7 @@ static func _calm(corp: Corp, state: GameState) -> void:
 			Actions.campaign(corp, district)
 
 
-static func _invest(state: GameState, corp: Corp, moves: Array[String]) -> void:
+static func _invest(state: GameState, corp: Corp, moves: Array[Dictionary]) -> void:
 	for i in Rules.DISTRICTS:
 		var best := _best_investment(state, corp)
 		if best.is_empty() or corp.cash - best.cost < RESERVE:
@@ -66,11 +71,13 @@ static func _invest(state: GameState, corp: Corp, moves: Array[String]) -> void:
 		var district: District = best.district
 		if best.industry == "upgrade":
 			Actions.upgrade(state, corp, district, _favorite(state, district))
-			moves.append("It upgraded %s to level %d." % [district.title(), district.level])
+			var goal := "Started level %d" % (district.level + 1)
+			_note(moves, "upgrade", "build", district.title(), goal, district.index)
 		else:
 			Actions.buy(state, corp, district, best.industry)
 			var kind: String = Rules.INDUSTRIES[district.industry].name.to_lower()
-			moves.append("It bought %s (%s)." % [district.title(), kind])
+			var what := ("Started a %s building" if district.opening else "Bought (%s)") % kind
+			_note(moves, "buy", district.industry, district.title(), what, district.index)
 
 
 static func _best_investment(state: GameState, corp: Corp) -> Dictionary:
@@ -88,10 +95,10 @@ static func _investments(state: GameState, corp: Corp) -> Array[Dictionary]:
 	var options: Array[Dictionary] = []
 	for district in state.districts:
 		if district.owner == corp.index and district.level < Rules.MAX_LEVEL:
+			if not Refusals.upgrade(state, corp, district).is_empty() or district.building > 0:
+				continue
 			var project := Trees.needed_project(district)
 			if project and not corp.has_tech(project):
-				continue
-			if corp.materials < Economy.upgrade_materials(corp, district):
 				continue
 			var cost := Economy.upgrade_cost(state, corp, district)
 			options.append({"district": district, "industry": "upgrade", "cost": cost})
@@ -101,6 +108,8 @@ static func _investments(state: GameState, corp: Corp) -> Array[Dictionary]:
 			var cost := Economy.price(state, corp, district)
 			var kinds: Array = Rules.INDUSTRIES.keys() if district.is_vacant() else [""]
 			for kind: String in kinds:
+				if kind and not Actions.can_build(state, corp, district, kind):
+					continue
 				options.append({"district": district, "industry": kind, "cost": cost})
 	return options
 
@@ -119,7 +128,7 @@ static func _gain(state: GameState, corp: Corp, option: Dictionary) -> float:
 		if district.is_vacant():
 			district.industry = option.industry
 	var gain := _quarterly_worth(state, corp) - worth
-	for field: String in before:
+	for field in District.FIELDS:
 		district.set(field, before[field])
 	return gain
 
@@ -127,7 +136,9 @@ static func _gain(state: GameState, corp: Corp, option: Dictionary) -> float:
 static func _quarterly_worth(state: GameState, corp: Corp) -> float:
 	var made := Economy.production(state, corp)
 	var units: int = made.science + made.materials + made.influence
-	return Economy.corp_income(state, corp) + UNIT_VALUE * units
+	# Without spare power nothing new can start, so the first points are worth more.
+	var spare := clampi(Economy.spare_power(state, corp), 0, SPARE_POWER)
+	return Economy.corp_income(state, corp) + UNIT_VALUE * units + POWER_VALUE * spare
 
 
 ## The branch it picks for a district. It differs between games but not within one.
@@ -137,7 +148,7 @@ static func _favorite(state: GameState, district: District) -> String:
 
 
 ## Works toward the last building of a district it has upgraded, and otherwise on anything open.
-static func _research(state: GameState, corp: Corp, moves: Array[String]) -> void:
+static func _research(state: GameState, corp: Corp, moves: Array[Dictionary]) -> void:
 	var order: Array[String] = []
 	for district in state.owned_by(corp):
 		if district.branch and district.level < Rules.MAX_LEVEL:
@@ -149,17 +160,28 @@ static func _research(state: GameState, corp: Corp, moves: Array[String]) -> voi
 	while not rest.is_empty():
 		order.append(rest.pop_at(state.rng.randi_range(0, rest.size() - 1)))
 	for tech in order:
+		if Costs.research_cost(corp, tech) > maxi(corp.cash - RUSH_RESERVE, 0):
+			continue
 		if Actions.research(corp, tech):
-			moves.append("It is researching %s." % Rules.TECHS[tech].name.to_lower())
+			_note(moves, "research", "science", Rules.TECHS[tech].name, "Research started")
 			return
 
 
-static func _run_team(state: GameState, corp: Corp, moves: Array[String]) -> void:
+static func _learn(state: GameState, corp: Corp) -> void:
+	for leader in Staff.of(state, corp):
+		while leader.points() > 0:
+			var open := leader.open_skills()
+			if open.is_empty():
+				break
+			Staff.learn(state, corp, leader, open[state.rng.randi_range(0, open.size() - 1)])
+
+
+static func _run_team(state: GameState, corp: Corp, moves: Array[Dictionary]) -> void:
 	var foe := state.opponent(corp)
 	if corp.team_level == 0:
 		if state.turn >= FIRST_TEAM_TURN and corp.cash >= Rules.TEAM_COST + TEAM_RESERVE:
-			WarActions.hire_team(corp)
-			moves.append("It hired a merc team.")
+			if WarActions.hire_team(corp):
+				_note(moves, "hire", "mercs", "Mercs", "Hired a team")
 	else:
 		var wanted := maxi(
 			foe.team_level + int(state.is_at_war()), 1 + state.turn / TURNS_PER_TEAM_LEVEL
@@ -172,7 +194,8 @@ static func _run_team(state: GameState, corp: Corp, moves: Array[String]) -> voi
 			and corp.cash >= Economy.train_cost(state, corp) + TEAM_RESERVE
 		):
 			if WarActions.train_team(state, corp):
-				moves.append("It trained its mercs to level %d." % corp.team_level)
+				var goal := "Training to level %d" % (corp.team_level + 1)
+				_note(moves, "train", "mercs", "Mercs", goal)
 	if state.rng.randf() < NEW_PLAN_CHANCE:
 		WarActions.set_plan(corp, Rules.PLANS[state.rng.randi_range(0, Rules.PLANS.size() - 1)])
 
@@ -192,26 +215,49 @@ static func _consider_war(state: GameState, corp: Corp, chance: float) -> void:
 	WarActions.declare_war(state, corp, "votes" if wants_votes else "money")
 
 
-static func _scheme(state: GameState, corp: Corp, moves: Array[String]) -> void:
+static func _scheme(state: GameState, corp: Corp, moves: Array[Dictionary]) -> void:
 	var targets := state.owned_by(state.opponent(corp))
 	targets.sort_custom(func(a: District, b: District) -> bool: return a.anger > b.anger)
 	for district in targets:
-		if Actions.force_sale(state, corp, district):
-			moves.append("It forced you to sell %s." % district.title())
+		if Schemes.force_sale(state, corp, district):
+			_note(
+				moves,
+				"force",
+				"gavel",
+				district.title(),
+				"Forced you to sell",
+				district.index,
+				"bad"
+			)
 			return
 	for district in targets:
-		if not Actions.can_stir(state, corp, district) or district.anger < SAFE_ANGER / 2.0:
+		if not Schemes.can_stir(state, corp, district) or district.anger < SAFE_ANGER / 2.0:
 			continue
 		if Economy.stir_odds(state, corp, district) < WORST_ODDS:
 			continue
-		if Actions.stir(state, corp, district) == "worked":
-			var line := "Its agents stirred up %s, adding %d anger."
-			moves.append(line % [district.title(), Economy.stir_anger(corp)])
+		if Schemes.stir(state, corp, district) == "worked":
+			var what := "Agents added %d anger" % Economy.stir_anger(corp)
+			_note(moves, "agents", "molotov", district.title(), what, district.index, "bad")
 		else:
-			moves.append("Its agents were caught in %s." % district.title())
+			var what := "Their agents were caught"
+			_note(moves, "agents", "siren", district.title(), what, district.index, "good")
 		return
-	var tech := Actions.steal(state, corp)
+	var tech := Schemes.steal(state, corp)
 	if tech == "caught":
-		moves.append("Its spies were caught in your labs.")
+		_note(moves, "steal", "siren", "Your labs", "Their spies were caught", "research", "good")
 	elif tech:
-		moves.append("It stole %s from you." % Rules.TECHS[tech].name.to_lower())
+		_note(moves, "steal", "thief", Rules.TECHS[tech].name, "Stolen from you", "research", "bad")
+
+
+static func _note(
+	moves: Array[Dictionary],
+	kind: String,
+	icon: String,
+	name: String,
+	result: String,
+	goto: Variant = "rival",
+	tone := ""
+) -> void:
+	var line := Recap.line(Recap.RIVAL, icon, name, result, goto, tone)
+	line.kind = kind
+	moves.append(line)

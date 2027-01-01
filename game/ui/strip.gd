@@ -7,8 +7,11 @@ const HEIGHT := 184.0
 const PADDING := 18
 ## Names under the icons at its end only show from this width. Matt's phone has it, a 16:9 one
 ## doesn't.
-const WIDE := 1000.0
+const WIDE := 1100.0
 const WIDE_ONLY := "WideOnly"
+## Below this, only the full screen of a district has its leader.
+const ROOMY := 950.0
+const ROOMY_ONLY := "RoomyOnly"
 
 ## Whether it takes the whole width. The main button is away then.
 var is_wide := false
@@ -51,6 +54,8 @@ func fit(area: Rect2) -> void:
 	_area = area
 	for part: Control in find_children(WIDE_ONLY, "", true, false):
 		part.visible = area.size.x >= WIDE
+	for part: Control in find_children(ROOMY_ONLY, "", true, false):
+		part.visible = area.size.x >= ROOMY
 	_refit()
 
 

@@ -9,6 +9,7 @@ signal rival_pressed
 signal mercs_pressed
 signal election_pressed
 signal turn_pressed
+signal recap_pressed
 
 const SPACE := 10.0
 const TURN_SIZE := Vector2(224, 92)
@@ -56,6 +57,8 @@ func show_state(state: GameState) -> void:
 	var clock := Fact.new(
 		"calendar", quarter, "Quarter %d of %d" % [state.turn, Rules.LAST_TURN], ending
 	)
+	if state.recap:
+		clock.pressed.connect(func() -> void: recap_pressed.emit())
 	_figures.add_child(clock)
 	var menu := Button.new()
 	menu.icon = Look.icon("menu")
@@ -76,18 +79,22 @@ func show_state(state: GameState) -> void:
 
 ## The main button works through the alerts and then ends the turn. It is away while a decision
 ## is open.
-func show_turn(state: GameState, reading_alert: bool) -> void:
+func show_turn(state: GameState, reading_alert: bool, reading_recap := false) -> void:
 	if _turn:
 		_turn.queue_free()
-	_turn = Look.button(turn_words(state, reading_alert), _press_turn, true)
+	_turn = Look.button(
+		"Done" if reading_recap and not reading_alert else turn_words(state, reading_alert),
+		_press_turn,
+		true
+	)
 	# These buttons lie on the map, and a tap that also reached it would close the panel again.
 	_turn.mouse_filter = Control.MOUSE_FILTER_STOP
 	_turn.visible = not (reading_alert and state.alerts[0].has("options"))
 	add_child(_turn)
 	_place_turn()
 	var results: Dictionary = {}
-	if reading_alert and state.alerts[0].has("earned"):
-		results = state.alerts[0].earned.districts
+	if reading_recap:
+		results = state.recap.earned.districts
 	for i in _labels.size():
 		var district := state.districts[i]
 		if results.has(i):

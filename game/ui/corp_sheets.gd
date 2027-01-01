@@ -26,7 +26,7 @@ static func rival(sheet: Sheet, state: GameState, act: Callable) -> void:
 	var steal := "Take a finished project you lack. You can run one scheme a quarter."
 	if blocked:
 		steal = blocked
-	elif Actions.stealable(state, player).is_empty():
+	elif Schemes.stealable(state, player).is_empty():
 		steal = "They have nothing you lack."
 	elif player.cash < Rules.STEAL_COST:
 		steal = "You can't afford it yet."
@@ -36,7 +36,7 @@ static func rival(sheet: Sheet, state: GameState, act: Callable) -> void:
 			ActionRow
 			. listed(
 				Fact.new("thief", "", "Steal research", steal),
-				act.bind(Actions.steal.bind(state, player), false),
+				act.bind(Schemes.steal.bind(state, player), false),
 				[
 					Fact.new(
 						"dice",
@@ -49,7 +49,7 @@ static func rival(sheet: Sheet, state: GameState, act: Callable) -> void:
 					)
 				],
 				Look.money(Rules.STEAL_COST),
-				not Actions.can_steal(state, player)
+				not Schemes.can_steal(state, player)
 			)
 			. refuse(Refusals.steal(state, player))
 		)
@@ -67,14 +67,14 @@ static func rival(sheet: Sheet, state: GameState, act: Callable) -> void:
 			ActionRow
 			. listed(
 				Fact.new("truce", "", "Buy a truce", truce),
-				act.bind(Actions.make_truce.bind(state, player), false),
+				act.bind(Schemes.make_truce.bind(state, player), false),
 				[
 					Fact.new(
 						"calendar", str(Rules.TRUCE_TURNS), "Length", "Quarters the truce lasts."
 					)
 				],
 				Look.money(Rules.TRUCE_COST),
-				not Actions.can_make_truce(state, player)
+				not Schemes.can_make_truce(state, player)
 			)
 			. refuse(Refusals.truce(state, player))
 		)
@@ -82,13 +82,20 @@ static func rival(sheet: Sheet, state: GameState, act: Callable) -> void:
 
 
 static func menu(
-	sheet: Sheet, toggle_music: Callable, toggle_walkthrough: Callable, new_game: Callable
+	sheet: Sheet,
+	toggle_music: Callable,
+	toggle_voice: Callable,
+	toggle_walkthrough: Callable,
+	new_game: Callable
 ) -> void:
 	sheet.heading("Menu")
 	sheet.split()
 	var state := "On" if SaveFile.is_music_on() else "Off"
 	var music := Fact.new("music", "", "Music", "Turns the music on or off.")
 	sheet.add(ActionRow.listed(music, toggle_music, [], state))
+	var voice := "On" if SaveFile.is_voice_on() else "Off"
+	var speech := Fact.new("talk", "", "Voice", "The advisor says her lines out loud.")
+	sheet.add(ActionRow.listed(speech, toggle_voice, [], voice))
 	var tour := "On" if SaveFile.is_walkthrough_on() else "Off"
 	var about := "The advisor shows you around in a new game. Turning it off stops it right away."
 	var talk := Fact.new("talk", "", "Walkthrough", about)

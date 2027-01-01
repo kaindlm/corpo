@@ -44,6 +44,15 @@ static func set_music_on(on: bool) -> void:
 	_set_setting("sound", "music", on)
 
 
+## Whether the advisor says her lines out loud.
+static func is_voice_on() -> bool:
+	return _setting("sound", "voice")
+
+
+static func set_voice_on(on: bool) -> void:
+	_set_setting("sound", "voice", on)
+
+
 ## Whether the next new game starts with the walkthrough.
 static func is_walkthrough_on() -> bool:
 	return _setting("game", "walkthrough")

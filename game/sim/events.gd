@@ -232,11 +232,11 @@ static func choose(state: GameState, alert: Dictionary, option: int) -> void:
 	district.add_anger(effects.get("anger", 0))
 	for i in int(effects.get("level", 0)):
 		if district.level < Rules.MAX_LEVEL:
+			Works.drop(district)
 			district.upgrade()
 	if effects.get("sell", false):
 		state.rival().cash -= int(effects.cash)
-		district.owner = GameState.RIVAL
-		district.tier = 0
+		Actions.transfer(district, state.rival())
 
 
 ## Says what an option will do, so the player never has to guess.

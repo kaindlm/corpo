@@ -16,7 +16,8 @@ static func fill(
 	var stock := "What you have."
 	var player := state.player()
 	facts.append(Fact.new("cash", Look.money(player.cash), "Cash", stock))
-	facts.append(Fact.new("materials", str(player.materials), "Materials", stock))
+	var resource := Costs.upgrade_resource(district)
+	facts.append(Fact.new(resource, str(player.get(resource)), resource.capitalize(), stock))
 	sheet.heading(district.title(), facts, Look.me)
 	var view := TreeView.new()
 	var note := TreeNote.new()
@@ -33,9 +34,15 @@ static func fill(
 
 ## Before the branch is picked nothing is selected for the player, because the pick is for good.
 static func first_choice(district: District) -> String:
-	if district.branch.is_empty():
+	var branch := _picked(district)
+	if branch.is_empty():
 		return ROOT
-	return "%s %d" % [district.branch, mini(district.level + 1, Rules.MAX_LEVEL)]
+	return "%s %d" % [branch, mini(district.level + 1, Rules.MAX_LEVEL)]
+
+
+## Its branch, or the one that is being built.
+static func _picked(district: District) -> String:
+	return district.branch if district.branch else district.next_branch
 
 
 static func nodes(player: Corp, district: District) -> Array[Dictionary]:
@@ -51,6 +58,9 @@ static func nodes(player: Corp, district: District) -> Array[Dictionary]:
 			"mark": "check",
 		}
 	]
+	if district.opening:
+		made[0].state = TreeView.State.RUNNING
+		made[0].merge(_work(district, Rules.BUILD_TIME), true)
 	for branch: String in branches:
 		var before := ROOT
 		for step in branches[branch].buildings.size():
@@ -66,6 +76,8 @@ static func nodes(player: Corp, district: District) -> Array[Dictionary]:
 			}
 			if node.state == TreeView.State.OWNED:
 				node.mark = "check"
+			elif node.state == TreeView.State.RUNNING:
+				node.merge(_work(district, Rules.UPGRADE_TIME[district.level]))
 			elif level == Rules.MAX_LEVEL and not player.has_tech(branches[branch].needs):
 				node.mark = Trees.PROJECTS[branches[branch].needs].icon
 			made.append(node)
@@ -73,13 +85,24 @@ static func nodes(player: Corp, district: District) -> Array[Dictionary]:
 	return made
 
 
+## The quarters left, for the node that is being built.
+static func _work(district: District, time: int) -> Dictionary:
+	return {
+		"figure": str(district.building),
+		"mark": "time",
+		"share": 1.0 - float(district.building) / time,
+	}
+
+
 static func _state(player: Corp, district: District, branch: String, level: int) -> TreeView.State:
-	if district.branch not in ["", branch]:
+	if _picked(district) not in ["", branch]:
 		return TreeView.State.CLOSED
 	if district.branch == branch and district.level >= level:
 		return TreeView.State.OWNED
-	if level > district.level + 1:
+	if level > district.level + 1 or district.opening:
 		return TreeView.State.LOCKED
+	if district.building > 0:
+		return TreeView.State.RUNNING
 	var project := Trees.needed_project(district)
 	if project and not player.has_tech(project):
 		return TreeView.State.LOCKED
@@ -121,6 +144,8 @@ static func _explain(
 		if district.branch.is_empty():
 			words += " The other branches close for good."
 		moves.append(DistrictSheet.upgrade_row(state, district, branch, act))
+	elif status == TreeView.State.RUNNING:
+		words += " Ready in %s." % Works.left_words(district.building)
 	elif status == TreeView.State.LOCKED and level == Rules.MAX_LEVEL:
 		if not state.player().has_tech(rule.needs):
 			moves.append(_research_row(rule.needs, open_research))

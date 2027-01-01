@@ -4,20 +4,27 @@ extends RefCounted
 
 
 static func can_hire_team(corp: Corp) -> bool:
-	return corp.team_level == 0 and corp.cash >= Rules.TEAM_COST
+	return (
+		corp.team_level == 0
+		and corp.training_left == 0
+		and corp.cash >= Rules.TEAM_COST
+		and corp.materials >= Rules.TEAM_MATERIALS
+	)
 
 
 static func hire_team(corp: Corp) -> bool:
 	if not can_hire_team(corp):
 		return false
 	corp.cash -= Rules.TEAM_COST
-	corp.team_level = 1
+	corp.materials -= Rules.TEAM_MATERIALS
+	corp.training_left = Rules.HIRE_TIME
 	return true
 
 
 static func can_train_team(state: GameState, corp: Corp) -> bool:
 	return (
 		corp.team_level > 0
+		and corp.training_left == 0
 		and corp.team_level < Economy.top_team_level(state, corp)
 		and corp.cash >= Economy.train_cost(state, corp)
 		and corp.materials >= Rules.TRAIN_MATERIALS
@@ -29,7 +36,7 @@ static func train_team(state: GameState, corp: Corp) -> bool:
 		return false
 	corp.cash -= Economy.train_cost(state, corp)
 	corp.materials -= Rules.TRAIN_MATERIALS
-	corp.team_level += 1
+	corp.training_left = Rules.TRAIN_TIME
 	return true
 
 
@@ -45,7 +52,7 @@ static func can_declare_war(state: GameState, corp: Corp) -> bool:
 		corp.team_level > 0
 		and not state.is_at_war()
 		and state.turn >= state.peace_until
-		and Actions.can_scheme(state, corp, Rules.WAR_COST)
+		and Schemes.can_scheme(state, corp, Rules.WAR_COST)
 	)
 
 

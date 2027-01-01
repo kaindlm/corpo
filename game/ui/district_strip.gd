@@ -2,20 +2,21 @@ class_name DistrictStrip
 extends RefCounted
 ## Fills the strip with a district and what the player can do there. DistrictSheet has the details.
 
-const NAME_WIDTH := 150.0
+const NAME_WIDTH := 140.0
 ## How much wider the first cell gets than the ones after it.
-const NAME_SHARE := 1.5
-const OFFER_WIDTH := 90.0
+const NAME_SHARE := 1.2
+const OFFER_WIDTH := 78.0
 
 
-## "act" takes a Callable that makes a move. "open_details" opens the district on a full screen, and
-## "open_tree" its upgrades.
+## "act" takes a Callable that makes a move. "open_details" opens the district on a full screen,
+## "open_leader" the one who runs it, and "open_tree" its upgrades.
 static func fill(
 	strip: Strip,
 	state: GameState,
 	district: District,
 	act: Callable,
 	open_details: Callable,
+	open_leader: Callable,
 	open_tree: Callable
 ) -> void:
 	strip.add(_name_cell(state, district, open_details))
@@ -29,6 +30,7 @@ static func fill(
 			strip.add(_service(state, district, tier, act))
 		strip.add(_upgrade(state, district, open_tree))
 		strip.add(_offer(DistrictSheet.campaign_row.bind(state, district, act)))
+		strip.add(_leader_cell(district.leader, open_leader))
 	elif district.owner == GameState.RIVAL:
 		strip.add(_offer(DistrictSheet.stir_row.bind(state, district, act), true))
 		strip.add(_offer(DistrictSheet.force_sale_row.bind(state, district, act), true))
@@ -84,6 +86,30 @@ static func _name_cell(state: GameState, district: District, open_details: Calla
 	return cell
 
 
+static func _leader_cell(leader: Leader, open: Callable) -> ActionRow:
+	var cell := ActionRow.new("Leader", open, false, false, true).as_cell()
+	cell.name = Strip.ROOMY_ONLY
+	cell.custom_minimum_size.x = OFFER_WIDTH
+	cell.size_flags_horizontal = Control.SIZE_FILL
+	cell.content.alignment = BoxContainer.ALIGNMENT_CENTER
+	cell.content.add_theme_constant_override("separation", 6)
+	var ink := Look.me if leader.points() > 0 else Look.text
+	var icon := Look.picture("leader", ink, 40)
+	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	cell.content.add_child(icon)
+	var title := Look.label(cell.title, Look.SMALL, Look.text, Look.DISPLAY)
+	title.name = Strip.WIDE_ONLY
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cell.content.add_child(title)
+	var words := "Rank %d" % leader.rank()
+	if leader.points() > 0:
+		words = "%d point%s" % [leader.points(), "" if leader.points() == 1 else "s"]
+	var figure := Look.label(words, Look.SMALL, ink, Look.TEXT_BOLD)
+	figure.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cell.content.add_child(figure)
+	return cell
+
+
 static func _service(state: GameState, district: District, tier: int, act: Callable) -> ActionRow:
 	var chosen := tier == district.tier
 	var locked := tier > district.harshest_tier()
@@ -115,7 +141,7 @@ static func _service(state: GameState, district: District, tier: int, act: Calla
 ## Opens the upgrade tree. Bright once the next level can be built.
 static func _upgrade(state: GameState, district: District, open_tree: Callable) -> ActionRow:
 	var row := DistrictSheet.tree_row(state, district, open_tree)
-	var can := Actions.can_upgrade(state, state.player(), district)
+	var can := district.building > 0 or Actions.can_upgrade(state, state.player(), district)
 	var cell := ActionRow.new(row.title, open_tree, false, false, true).as_cell()
 	var figure := row.price_words if row.price_words else "%d/%d" % [district.level, district.level]
 	_narrow(cell, row.about.icon, figure, can)

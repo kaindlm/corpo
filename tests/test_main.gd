@@ -299,6 +299,6 @@ func test_the_top_bar_warns_about_a_power_shortage() -> void:
 	_main.state.districts[8].level = 3
 	_main.state.districts[7].level = 3
 	_main.refresh()
-	assert_eq(_fact("Power").text, "6/4")
+	assert_eq(_fact("Power").text, "6/5")
 	assert_eq(_fact("Power").get_theme_color("font_color"), Look.WARNING)
-	assert_string_contains(_fact("Power").note, "33%")
+	assert_string_contains(_fact("Power").note, "17%")
