@@ -40,6 +40,9 @@ SIGN_LIGHT = {
 WHITE = (1, 1, 1)
 
 dice = random.Random(4)
+# The lanterns have chances of their own, so that they do not change the rest of a block.
+hung = random.Random(7)
+LANTERNS = [WARM, WARM, WARM, (1.0, 0.16, 0.06), (1.0, 0.36, 0.08), (0.2, 0.85, 0.7)]
 # Lets another block use its own surfaces in place of these. See high.py.
 swaps = {}
 quads = {name: [] for name in MATERIALS}
@@ -241,8 +244,21 @@ def cooler(at, along, out):
     rod("metal", at + along * 0.35, at + along * 0.35 - UP * dice.uniform(1, 4) + out * 0.06, 0.05, (0.2, 0.2, 0.2))
 
 
+def lantern(at, color=WARM, size=0.3):
+    """An LED lantern that hangs from a point, with a dark cap at both ends."""
+    at = np.array(at, dtype=float)
+    dark = (0.05, 0.05, 0.05)
+    rod("metal", at, at - UP * 0.12, 0.03, dark)
+    top = at - UP * 0.12
+    rod("metal", top, top - UP * 0.05, size * 0.75, dark, 8)
+    rod("light", top - UP * 0.05, top - UP * (0.05 + size * 1.25), size, color, 8, glow=tuple(c * 9 for c in color))
+    rod("metal", top - UP * (0.05 + size * 1.25), top - UP * (0.1 + size * 1.25), size * 0.75, dark, 8)
+
+
 def balcony(at, along, out, wide):
     wide += 0.5
+    if hung.random() < 0.45:
+        lantern(at + along * hung.choice([-0.3, 0.3]) * wide + out * 0.8 + UP * 2.3, hung.choice(LANTERNS))
     slab = np.abs(along) * wide + np.abs(out) * 0.95 + UP * 0.14
     box("concrete", slab, at + out * 0.47, (0.8, 0.78, 0.75))
     for i in range(9):
@@ -291,6 +307,8 @@ def fire_escape(low, along, out, floors):
         for i in range(11):
             foot = base + along * wide * i / 10 + out * deep
             rod("metal", foot, foot + UP, 0.035, iron)
+        if hung.random() < 0.6:
+            lantern(base + along * hung.uniform(0.6, wide - 0.6) + out * (deep - 0.15) - UP * 0.04, hung.choice(LANTERNS))
         for y in (0.5, 1.0):
             a = base + out * deep + UP * y
             rod("metal", a, a + along * wide, 0.05, iron)

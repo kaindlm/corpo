@@ -240,17 +240,48 @@ void fragment() {
 			near *= 0.7;
 		}
 	}
-	vec3 room = paint * near * COLOR.rgb * COLOR.a * (shop ? 3.6 : 7.0);
+	vec3 lamplight = COLOR.rgb * COLOR.a;
+	// One lit flat in seven has the television on. Its picture cuts from shot to shot and colors
+	// the room.
+	bool is_on = !shop && COLOR.a > 0.0 && fract(seed * 37.0) < 0.15;
+	vec3 screen = vec3(0.0);
+	if (is_on) {
+		float shot = floor(clock * (0.35 + 0.4 * fract(seed * 5.0)) + seed * 50.0);
+		// Most shots are a cold blue, some are a sunset or a football field.
+		float hue = hash(vec2(shot, seed));
+		vec3 tone = hue < 0.55 ? vec3(0.35, 0.6, 1.0) : vec3(0.95, 0.5, 0.22);
+		tone = hue > 0.8 ? vec3(0.35, 0.8, 0.4) : tone;
+		tone *= 0.6 + 0.6 * hash(vec2(seed, shot));
+		lamplight = tone * 0.42;
+		// It stands right behind the pane, or the camera would look over it.
+		vec2 tv = min(shape.xy * vec2(0.36, 0.3), vec2(0.62, 0.36));
+		vec2 on = (at.xy - shape.xy * vec2(0.5, 0.46)) / tv;
+		if (max(abs(on.x), abs(on.y)) < 1.12) {
+			near = 1.0;
+			paint = vec3(0.0);
+			if (max(abs(on.x), abs(on.y)) < 1.0) {
+				vec2 face = on - vec2(hash(vec2(shot, 2.0)) - 0.5, 0.1);
+				float person = step(length(face * vec2(1.5, 1.0)), 0.5);
+				float land = step(on.y, -0.35 + 0.3 * hash(vec2(shot, 5.0)));
+				screen = mix(tone * 1.5, tone * 0.3, land);
+				screen = mix(screen, vec3(1.0, 0.62, 0.42) * (0.4 + tone.b), person) * 0.95;
+			}
+		}
+	}
+	vec3 room = paint * near * lamplight * (shop ? 3.6 : 7.0) + screen;
 	float cloth = 0.0;
-	if (shape.w < 0.32) {
+	if (is_on) {
+		cloth = 0.0;
+	} else if (shape.w < 0.32) {
 		float open = 0.12 + 0.3 * fract(seed * 11.0);
 		cloth = 1.0 - smoothstep(open - 0.02, open, min(UV.x, 1.0 - UV.x + 0.1 * fract(seed * 3.0)));
 		vec3 folds = vec3(0.8, 0.6, 0.4) * (0.6 + 0.4 * sin(UV.x * 90.0));
-		room = mix(room, COLOR.rgb * COLOR.a * folds, cloth);
+		room = mix(room, lamplight * folds, cloth);
 	} else if (shape.w < 0.55) {
 		cloth = step(1.0 - 0.9 * fract(seed * 7.0), UV.y);
-		float slat = step(0.45, fract(UV.y * shape.y / 0.09));
-		room = mix(room, mix(room * 0.5, COLOR.rgb * COLOR.a * vec3(0.9, 0.72, 0.5), slat), cloth);
+		float slat = UV.y * shape.y / 0.09;
+		slat = mix(step(0.45, fract(slat)), 0.55, smoothstep(0.3, 0.7, fwidth(slat)));
+		room = mix(room, mix(room * 0.5, lamplight * vec3(0.9, 0.72, 0.5), slat), cloth);
 	}
 	float dust = texture(noise, place.xy / 2.7 + place.z / 2.7).r;
 	float dirt = 0.25 + 0.75 * smoothstep(0.35, 0.8, dust);

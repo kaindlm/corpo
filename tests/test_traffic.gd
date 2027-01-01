@@ -75,6 +75,48 @@ func test_no_car_ever_drives_through_another_even_in_a_chase() -> void:
 	assert_lt(worst, 0.3, "metres")
 
 
+func _is_before_line(sim: TrafficSim, car: TrafficCar) -> bool:
+	var line := sim.net.roads[car.road].long - RoadNetwork.STOP
+	return car.place == TrafficCar.ROAD and car.far + car.long / 2 <= line + 0.1
+
+
+func test_no_car_drives_on_when_its_light_is_red() -> void:
+	var flow := _flow()
+	var sim := flow.sim
+	var shown := {}
+	var crossed := 0
+	var on_red := 0
+	for i in int(120 / STEP):
+		var waiting := sim.cars.filter(
+			func(car: TrafficCar) -> bool: return _is_before_line(sim, car)
+		)
+		flow.step(STEP)
+		for car: TrafficCar in waiting:
+			if car.is_urgent or car.place == TrafficCar.GONE or _is_before_line(sim, car):
+				continue
+			if car.entering or sim.net.roads[car.road].to < 0:
+				continue
+			var road := sim.net.roads[car.road]
+			crossed += 1
+			var light := sim.light(road.to, road.way, car.turn == RoadNetwork.LEFT)
+			on_red += int(light == TrafficSim.RED_LIGHT)
+		for crossing in sim.crossings.size():
+			var lights := []
+			for way in 4:
+				for for_left: bool in [false, true]:
+					var light := sim.light(crossing, way, for_left)
+					var before: int = shown.get([crossing, way, for_left], light)
+					if light != before:
+						var next := [TrafficSim.GREEN_LIGHT, TrafficSim.RED_LIGHT]
+						assert_eq(light, next[before] if before < 2 else TrafficSim.YELLOW_LIGHT)
+					shown[[crossing, way, for_left]] = light
+					if light != TrafficSim.RED_LIGHT:
+						lights.append([way % 2, for_left])
+			assert_true(lights.all(func(one: Array) -> bool: return one == lights[0]))
+	assert_gt(crossed, 200)
+	assert_eq(on_red, 0)
+
+
 func test_traffic_keeps_moving_and_cars_arrive() -> void:
 	var flow := _flow()
 	var first := flow.sim.cars.duplicate()
