@@ -23,3 +23,6 @@
 | 2026-12-29 | Each kind of district has three branches, and the pick at level 2 is for good | Matt chose three over two, with Rome: Total War as the example. What the branches do is Claude's design |
 | 2027-01-01 | The advisor speaks with the Kokoro 82M voice (Apache 2.0), recorded ahead by `art/advisor/speak.py` | Matt agreed to try a free computer voice. Recording it means the model stays out of the app |
 | 2027-01-01 | A shader bends one picture of the advisor while the game runs, instead of playing filmed sheets (Claude's choice) | Her lips follow the voice, a new line only needs a small sound file, and 13 MB of pictures are gone |
+| 2027-01-01 | Building, upgrades, research and merc training take whole quarters and are paid at the start | Matt's request for a sense of progress. Times are short counts of quarters, tied neither to one city nor to 24 quarters, because the game will grow past both |
+| 2027-01-01 | One leader per district and one captain per merc team share one skill system (Claude's choice) | Matt asked for both. One system is less to learn, and leaders can go without touching the mercs |
+| 2027-01-01 | Saved games from before build times can't be continued (Claude's choice) | Nearly every rule changed, and no version has been released |

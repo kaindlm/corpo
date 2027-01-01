@@ -139,7 +139,7 @@ static func election_due(state: GameState) -> Dictionary:
 static func board(state: GameState, met: bool, earned: int, target: int) -> Dictionary:
 	var result := "$%dM of $%dM" % [earned, target]
 	if met:
-		result += ", bonus $%dM" % Rules.BOARD_BONUS
+		result += ", +$%dM" % Rules.BOARD_BONUS
 	else:
 		result += ", miss %d of %d" % [state.player().strikes, Rules.BOARD_PATIENCE]
 	return line(CITY, "target", "Board target", result, null, "good" if met else "bad")
